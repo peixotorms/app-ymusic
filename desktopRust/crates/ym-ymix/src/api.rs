@@ -87,11 +87,6 @@ pub enum YmixError {
     Refusal(YmixRefusal),
     /// The service was never reached, or the connection broke: the network category.
     Network(reqwest::Error),
-    /// A gateway or proxy answered `status` (502–504) for the service, without the service's own reason:
-    /// the service is away (a deploy, a restart). The network category: the user can only try again.
-    Gateway {
-        status: u16,
-    },
     /// An answer that is not what the contract says.
     Technical {
         code: &'static str,
@@ -120,13 +115,13 @@ impl YmixError {
         match self {
             YmixError::CaptchaRequired(_) | YmixError::InvalidUrl(_) | YmixError::Precondition(_) => None,
             YmixError::Refusal(refusal) => Some(refusal.code()),
-            YmixError::Network(_) | YmixError::Gateway { .. } | YmixError::Socket { .. } => Some("network".to_owned()),
+            YmixError::Network(_) | YmixError::Socket { .. } => Some("network".to_owned()),
             YmixError::Technical { code, .. } => Some((*code).to_owned()),
         }
     }
 
     pub fn is_network(&self) -> bool {
-        matches!(self, YmixError::Network(_) | YmixError::Gateway { .. } | YmixError::Socket { .. })
+        matches!(self, YmixError::Network(_) | YmixError::Socket { .. })
     }
 
     pub fn refusal(&self) -> Option<&YmixRefusal> {
@@ -148,7 +143,6 @@ impl fmt::Display for YmixError {
                 write!(formatter, "{UNKNOWN_REFUSAL_CODE} ymix service refused: {} {}", refusal.status, refusal.reason)
             }
             YmixError::Network(error) => write!(formatter, "network: ymix service: {error}"),
-            YmixError::Gateway { status } => write!(formatter, "network: ymix service: a gateway answered {status}"),
             YmixError::Technical { code, message, .. } => write!(formatter, "{code} {message}"),
             YmixError::InvalidUrl(url) => write!(formatter, "not a url: {url}"),
             YmixError::Socket { status: Some(status), source } => {
@@ -175,8 +169,7 @@ pub type YmixResult<T> = Result<T, YmixError>;
 
 /// The ymix room service as the app sees it (docs/ymix/room-protocol.md). Failure is returned:
 /// `CaptchaRequired` for a 428 (vote / chat), `Refusal` for a refusal, `Network` when the
-/// service was never reached, `Gateway` for a 502–504 without a reason, and `Technical` (R33xxx)
-/// for an answer off the contract.
+/// service was never reached, and `Technical` (R33xxx) for an answer off the contract.
 pub trait YmixApi: Send + Sync {
     /// The server clock, epoch ms, as the service at `origin` tells it (a leaf's origin; `None` = the
     /// API host).
@@ -546,18 +539,13 @@ async fn answer(response: reqwest::Response) -> YmixResult<Option<JsonObject>> {
             YmixError::technical("R33004", format!("ymix service: {} body is not JSON", status.as_u16()), Some(cause))
         });
     }
-    let gateway = matches!(status.as_u16(), 502..=504);
-    let failure = match read_object(response).await {
-        Ok(failure) => failure,
-        Err(_) if gateway => return Err(YmixError::Gateway { status: status.as_u16() }),
-        Err(cause) => {
-            return Err(YmixError::technical(
-                "R33001",
-                format!("ymix service answered {} without a JSON reason", status.as_u16()),
-                Some(cause),
-            ));
-        }
-    };
+    let failure = read_object(response).await.map_err(|cause| {
+        YmixError::technical(
+            "R33001",
+            format!("ymix service answered {} without a JSON reason", status.as_u16()),
+            Some(cause),
+        )
+    })?;
     let reason = string_or_none(&failure, "error");
     if let (428, Some("captcha"), Some(ticket)) =
         (status.as_u16(), reason.as_deref(), string_or_none(&failure, "captcha"))
@@ -570,7 +558,6 @@ async fn answer(response: reqwest::Response) -> YmixResult<Option<JsonObject>> {
             status: status.as_u16(),
             until: models::long_or_none(&failure, "until"),
         })),
-        None if gateway => Err(YmixError::Gateway { status: status.as_u16() }),
         None => Err(YmixError::technical(
             "R33002",
             format!("ymix service answered {} without a reason", status.as_u16()),
