@@ -8,8 +8,6 @@ import kmpcommon.log.debug
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import platform.Foundation.NSDate
@@ -27,10 +25,7 @@ import platform.MediaPlayer.MPNowPlayingInfoPropertyPlaybackRate
 import platform.MediaPlayer.MPNowPlayingPlaybackStatePaused
 import platform.MediaPlayer.MPNowPlayingPlaybackStatePlaying
 import platform.MediaPlayer.MPNowPlayingPlaybackStateStopped
-import platform.MediaPlayer.MPRemoteCommand
 import platform.MediaPlayer.MPRemoteCommandCenter
-import platform.MediaPlayer.MPRemoteCommandEvent
-import platform.MediaPlayer.MPRemoteCommandHandlerStatusCommandFailed
 import platform.MediaPlayer.MPRemoteCommandHandlerStatusSuccess
 import platform.UIKit.UIImage
 import kotlin.math.abs
@@ -38,14 +33,12 @@ import kotlin.math.abs
 /**
  * iOS counterpart of Android MediaSession / desktop [io.ymusic.desktop.media.connectMediaSession]:
  * lock screen, Control Center, headset buttons. Does not touch AVAudioSession — that stays
- * `.playback` so background audio keeps running. Skip and seek are disabled while [liveLocked], and
- * one that arrives anyway is refused.
+ * `.playback` so background audio keeps running.
  */
 @OptIn(ExperimentalForeignApi::class)
 fun connectIosMediaSession(
     player: Player,
     scope: CoroutineScope,
-    liveLocked: StateFlow<Boolean>,
     logger: Logger? = null,
     imageLoader: ImageLoader? = null,
 ) {
@@ -53,24 +46,9 @@ fun connectIosMediaSession(
     commands.playCommand.setEnabled(true)
     commands.pauseCommand.setEnabled(true)
     commands.togglePlayPauseCommand.setEnabled(true)
-    val transport = listOf(
-        commands.nextTrackCommand,
-        commands.previousTrackCommand,
-        commands.changePlaybackPositionCommand,
-    )
-    scope.launch(start = CoroutineStart.UNDISPATCHED) {
-        liveLocked.collect { locked -> transport.forEach { it.setEnabled(!locked) } }
-    }
-    fun MPRemoteCommand.addTransportHandler(action: (MPRemoteCommandEvent?) -> Unit) {
-        addTargetWithHandler { event ->
-            if (liveLocked.value) {
-                MPRemoteCommandHandlerStatusCommandFailed
-            } else {
-                action(event)
-                MPRemoteCommandHandlerStatusSuccess
-            }
-        }
-    }
+    commands.nextTrackCommand.setEnabled(true)
+    commands.previousTrackCommand.setEnabled(true)
+    commands.changePlaybackPositionCommand.setEnabled(true)
     commands.playCommand.addTargetWithHandler { _ ->
         scope.launch { player.play() }
         MPRemoteCommandHandlerStatusSuccess
@@ -83,15 +61,18 @@ fun connectIosMediaSession(
         scope.launch { player.togglePlay() }
         MPRemoteCommandHandlerStatusSuccess
     }
-    commands.nextTrackCommand.addTransportHandler { _ ->
+    commands.nextTrackCommand.addTargetWithHandler { _ ->
         scope.launch { player.skipNext() }
+        MPRemoteCommandHandlerStatusSuccess
     }
-    commands.previousTrackCommand.addTransportHandler { _ ->
+    commands.previousTrackCommand.addTargetWithHandler { _ ->
         scope.launch { player.skipPrev() }
+        MPRemoteCommandHandlerStatusSuccess
     }
-    commands.changePlaybackPositionCommand.addTransportHandler { event ->
+    commands.changePlaybackPositionCommand.addTargetWithHandler { event ->
         val seconds = (event as? MPChangePlaybackPositionCommandEvent)?.positionTime ?: 0.0
         scope.launch { player.seekTo((seconds * 1000.0).toLong()) }
+        MPRemoteCommandHandlerStatusSuccess
     }
     logger?.log(Logger.Level.INFO, "MPRemoteCommandCenter hooked")
 
@@ -100,8 +81,7 @@ fun connectIosMediaSession(
         var lastAtMs = 0L
         var artUrl: String? = null
         var art: MPMediaItemArtwork? = null
-        val engineSpeed = combine(player.config, player.rateLocked) { config, locked -> if (locked) 1f else config.speed }
-        combine(player.status, player.queue, player.progress, engineSpeed) { status, queue, progress, speed ->
+        combine(player.status, player.queue, player.progress, player.config) { status, queue, progress, config ->
             NowPlayingSnap(
                 title = queue.currentItem?.displayTitle,
                 artist = queue.currentItem?.displaySubtitle,
@@ -109,7 +89,7 @@ fun connectIosMediaSession(
                 playing = status.state.isPlaying(),
                 positionMs = progress.positionMs,
                 durationMs = progress.durationMs.takeIf { it > 0 },
-                speed = speed,
+                speed = config.speed,
                 hasItem = queue.currentItem != null,
             )
         }.collect { state ->

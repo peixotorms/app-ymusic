@@ -18,16 +18,14 @@ const ORIGIN = "https://www.youtube.com";
  * ENGINE's own (the pick, else the session's server-echoed answer); only a page YouTube leaves
  * empty in some regions passes [gl] — and the session supplies clientVersion + visitorData. A 403 is
  * retried once against a freshly-scraped session. The parsed body comes back via the streaming parser.
- * `fieldMask` rides as `X-Goog-FieldMask`: YouTube answers only those fields.
  */
 export async function innertubeJson(
   endpoint: string,
   fields: Record<string, unknown>,
   log?: JsLogger,
   gl?: string,
-  fieldMask?: string,
 ): Promise<Record<string, unknown>> {
-  const res = await innertubeResponse(endpoint, fields, log, gl, fieldMask);
+  const res = await innertubeResponse(endpoint, fields, log, gl);
   if (!res.ok) {
     res.close();
     throw JsEngineErrorImpl.httpStatus("yt " + endpoint, res.status, "E20140");
@@ -58,14 +56,13 @@ async function innertubeResponse(
   fields: Record<string, unknown>,
   log?: JsLogger,
   gl?: string,
-  fieldMask?: string,
 ): Promise<HttpResponse> {
   let session = await getSession(SESSION_MAX_AGE_MS);
-  let res = await post(endpoint, fields, session, log, gl, fieldMask);
+  let res = await post(endpoint, fields, session, log, gl);
   if (res.status === 403) {
     res.close();
     session = await getSession(0); // rotate: re-scrape the homepage, then retry once
-    res = await post(endpoint, fields, session, log, gl, fieldMask);
+    res = await post(endpoint, fields, session, log, gl);
   }
   return res;
 }
@@ -76,7 +73,6 @@ async function post(
   session: YtSession,
   log?: JsLogger,
   gl?: string,
-  fieldMask?: string,
 ): Promise<HttpResponse> {
   const locale = await effectiveLocale();
   const client: Record<string, unknown> = {
@@ -105,7 +101,6 @@ async function post(
     .setHeader("Referer", ORIGIN + "/")
     .setHeaderSanitized("X-Goog-Visitor-Id", session.visitorData)
     .logger((log ?? jsLogger("yt")).fork(endpoint));
-  if (fieldMask !== undefined) builder.setHeader("X-Goog-FieldMask", fieldMask);
 
   return executeWithCookies(url, builder, {
     sessionIndex: session.sessionIndex,

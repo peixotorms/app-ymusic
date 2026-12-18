@@ -865,15 +865,12 @@ private fun itemActions(item: YtFeedItem, coordinator: PlaybackCoordinator): Ite
     val removeFromYtPlaylist = LocalRemoveFromYtPlaylist.current
     val share = LocalShareYoutube.current
     val subscribe = if (item.kind == YtFeedItem.KIND_CHANNEL) rememberChannelSubscriber(coordinator) else null
-    val queueNext = stringResource(Res.string.queue_next)
-    val queueLast = stringResource(Res.string.queue_last)
-    val liveLocked = LocalLiveLocked.current
     val entries = if (item.kind == YtFeedItem.KIND_VIDEO) {
         buildList {
             add(stringResource(Res.string.menu_play_single) to { coordinator.playSingle(item) })
             add(stringResource(Res.string.menu_start_radio) to { coordinator.playNow(item) })
-            add(queueNext to { coordinator.playNext(item) })
-            add(queueLast to { coordinator.playLater(item) })
+            add(stringResource(Res.string.queue_next) to { coordinator.playNext(item) })
+            add(stringResource(Res.string.queue_last) to { coordinator.playLater(item) })
             if (ytPlaylists != null) {
                 add(stringResource(Res.string.menu_add_to_playlist) to { ytPlaylists.addToPlaylist(item.id) })
             }
@@ -907,8 +904,8 @@ private fun itemActions(item: YtFeedItem, coordinator: PlaybackCoordinator): Ite
     // Keyed by everything the entries capture (a new capture joins the keys): equal inputs hand back the same instance,
     // so the row can skip.
     val labels = entries.map { it.first }
-    return remember(item, coordinator, downloadLauncher, quickPreset, removeFromTopTracks, ytPlaylists, removeFromYtPlaylist, share, subscribe, labels, liveLocked) {
-        ItemActions(entries, disabled = if (liveLocked) setOf(queueNext, queueLast) else emptySet())
+    return remember(item, coordinator, downloadLauncher, quickPreset, removeFromTopTracks, ytPlaylists, removeFromYtPlaylist, share, subscribe, labels) {
+        ItemActions(entries)
     }
 }
 

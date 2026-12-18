@@ -379,12 +379,8 @@ fn persistable<'queue>(
     Some((Cow::Owned(kept), index))
 }
 
-/// The session of the persistable queue; `None` when there is no current item or nothing is kept
-/// (a ymix live queue keeps nothing).
+/// The session of the persistable queue; `None` when there is no current item or nothing is kept.
 fn snapshot(playback: &Playback, playing: bool, temporary: &HashSet<PathBuf>) -> Option<Snapshot> {
-    if playback.queue_id.starts_with(crate::ymix_live::YMIX_QUEUE_PREFIX) {
-        return None;
-    }
     let (queue, index) = persistable(&playback.queue, playback.index, temporary)?;
     let item = queue.get(index)?;
     let size = queue.len();

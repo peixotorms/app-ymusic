@@ -87,15 +87,6 @@ internal class QueueController(private val random: Random = Random.Default) {
 
     val hasUpNext: Boolean get() = upNext.isNotEmpty()
 
-    /** [Player.setOrderLocked]; [state] keeps the user's loop mode and shuffle. */
-    var orderLocked = false
-
-    /** The loop mode next/previous follow: [QueueState.loopMode], [LoopMode.None] while [orderLocked]. */
-    val effectiveLoopMode: LoopMode get() = if (orderLocked) LoopMode.None else state.loopMode
-
-    /** Whether next/previous shuffle: [QueueState.shuffle], off while [orderLocked]. */
-    val effectiveShuffle: Boolean get() = state.shuffle && !orderLocked
-
     fun setQueue(items: List<PlayableItem>, playIndex: Int, queueId: String? = null) {
         val index = if (items.isEmpty()) -1 else playIndex.coerceIn(0, items.lastIndex)
         state = state.copy(items = items, currentIndex = index, queueId = queueId.takeIf { index >= 0 })
@@ -134,15 +125,15 @@ internal class QueueController(private val random: Random = Random.Default) {
     fun peekNext(userInitiated: Boolean): Int? {
         val items = state.items
         if (items.isEmpty()) return null
-        if (!userInitiated && effectiveLoopMode == LoopMode.One) return state.currentIndex
+        if (!userInitiated && state.loopMode == LoopMode.One) return state.currentIndex
         upNext.firstOrNull()?.let { return it }
-        return if (effectiveShuffle) peekShuffled() else nextLinear()
+        return if (state.shuffle) peekShuffled() else nextLinear()
     }
 
     /** Make [index] (from [peekNext]) the current item, updating shuffle history. */
     fun commitNext(index: Int) {
         val unplayed = state.items.indices - played.toSet()
-        if (effectiveShuffle && unplayed.isEmpty()) played.clear()
+        if (state.shuffle && unplayed.isEmpty()) played.clear()
         advanceTo(index)
     }
 
@@ -163,7 +154,7 @@ internal class QueueController(private val random: Random = Random.Default) {
     fun previous(): Int? {
         val items = state.items
         if (items.isEmpty()) return null
-        if (effectiveShuffle) {
+        if (state.shuffle) {
             if (played.size < 2) return null
             upNext.clear()
             played.removeAt(played.lastIndex)
@@ -173,7 +164,7 @@ internal class QueueController(private val random: Random = Random.Default) {
         }
         val prev = when {
             state.currentIndex > 0 -> state.currentIndex - 1
-            effectiveLoopMode == LoopMode.All -> items.lastIndex
+            state.loopMode == LoopMode.All -> items.lastIndex
             else -> return null
         }
         upNext.clear()
@@ -304,7 +295,7 @@ internal class QueueController(private val random: Random = Random.Default) {
         val next = state.currentIndex + 1
         return when {
             next <= state.items.lastIndex -> next
-            effectiveLoopMode == LoopMode.All -> 0
+            state.loopMode == LoopMode.All -> 0
             else -> null
         }
     }
@@ -313,7 +304,7 @@ internal class QueueController(private val random: Random = Random.Default) {
         val all = state.items.indices
         val unplayed = all - played.toSet()
         if (unplayed.isNotEmpty()) return unplayed.elementAt(random.nextInt(unplayed.size))
-        if (effectiveLoopMode != LoopMode.All) return null
+        if (state.loopMode != LoopMode.All) return null
         // Every item played: restart the shuffle cycle, avoiding an immediate repeat when possible.
         val candidates = if (state.items.size > 1) all - state.currentIndex else all.toList()
         return candidates.elementAt(random.nextInt(candidates.count()))

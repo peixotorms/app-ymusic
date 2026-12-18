@@ -5,7 +5,6 @@ import platform.Foundation.NSDateFormatter
 import platform.Foundation.NSDateFormatterNoStyle
 import platform.Foundation.NSDateFormatterShortStyle
 import platform.Foundation.NSLocale
-import platform.Foundation.NSLocaleCountryCode
 import platform.Foundation.NSUserDefaults
 import platform.Foundation.currentLocale
 import platform.Foundation.dateWithTimeIntervalSince1970
@@ -36,6 +35,3 @@ internal actual fun formatTimeOfDay(epochMs: Long): String {
     formatter.timeStyle = NSDateFormatterShortStyle
     return formatter.stringFromDate(NSDate.dateWithTimeIntervalSince1970(epochMs / 1000.0))
 }
-
-internal actual fun countryDisplayName(code: String): String =
-    NSLocale.currentLocale.displayNameForKey(NSLocaleCountryCode, value = code) ?: code

@@ -9,7 +9,6 @@ import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -93,14 +92,12 @@ interface DesktopMediaSession {
 /**
  * Wire [player] to the OS media surface: state flows out on every identity change (track, playing,
  * duration, speed) and on position jumps the OS cannot extrapolate (seeks); commands flow back in
- * on [scope]'s main dispatcher, seeks and skips dropped while [liveLocked]. Returns null when this OS
- * has no backend.
+ * on [scope]'s main dispatcher. Returns null when this OS has no backend.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 fun connectMediaSession(
     player: Player,
     scope: CoroutineScope,
-    liveLocked: StateFlow<Boolean>,
     imageLoader: ImageLoader? = null,
     logger: Logger? = null,
     onRaise: () -> Unit = {},
@@ -120,15 +117,15 @@ fun connectMediaSession(
             }
 
             override fun next() {
-                scope.launch { if (!liveLocked.value) player.skipNext() }
+                scope.launch { player.skipNext() }
             }
 
             override fun previous() {
-                scope.launch { if (!liveLocked.value) player.skipPrev() }
+                scope.launch { player.skipPrev() }
             }
 
             override fun seekTo(positionMs: Long) {
-                scope.launch { if (!liveLocked.value) player.seekTo(positionMs) }
+                scope.launch { player.seekTo(positionMs) }
             }
 
             override fun raise() {
@@ -148,8 +145,7 @@ fun connectMediaSession(
     scope.launch {
         var last: MediaSessionState? = null
         var lastAtMs = 0L
-        val speed = combine(player.config, player.rateLocked) { config, locked -> if (locked) 1f else config.speed }
-        combine(player.status, player.queue, player.progress, speed, localArtwork) { status, queue, progress, speed, art ->
+        combine(player.status, player.queue, player.progress, player.config, localArtwork) { status, queue, progress, config, art ->
             val item = queue.currentItem
             val video = item as? PlayableItem.YtMedia
             MediaSessionState(
@@ -161,7 +157,7 @@ fun connectMediaSession(
                 playing = status.state.isPlaying(),
                 positionMs = progress.positionMs,
                 durationMs = progress.durationMs.takeIf { it > 0 },
-                speed = speed,
+                speed = config.speed,
                 hasItem = item != null,
             )
         }.collect { state ->

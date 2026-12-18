@@ -64,8 +64,9 @@ val remoteConfigBaseUrl: String = localServerUrl()
     ?: providers.gradleProperty("ymusic.remoteConfigUrl").orNull
     ?: remoteConfigUrl()
 
-// The ymix server on this machine with -PuseLocalServerIp, in place of remote config's ymixUrl ("" otherwise).
-val devYmixUrl: String = localYmixServerUrl().orEmpty()
+// local.server.ip with -PuseLocalServerIp, else "": a released build must not depend on
+// (or reveal) where it was built.
+val localIp: String = localServerIp()
 
 // Dev and test runs exec the ffmpeg staged from the sibling ffmpeg-build through
 // -Dio.ymusic.ffmpeg. A packaged build never sees this property: it uses the copy packed next to
@@ -227,7 +228,7 @@ val generateBuildConfig by tasks.registering {
     inputs.property("versionCode", desktopVersionCode)
     inputs.property("updatePublicKey", updatePublicKeyValue)
     inputs.property("remoteConfigBaseUrl", remoteConfigBaseUrl)
-    inputs.property("devYmixUrl", devYmixUrl)
+    inputs.property("localIp", localIp)
     inputs.property("bundlePublicKey", bundlePublicKeyValue)
     outputs.dir(outDir)
     doLast {
@@ -255,8 +256,8 @@ val generateBuildConfig by tasks.registering {
             // Base url of the remote config service. Empty = no request, compiled-in defaults.
             internal const val REMOTE_CONFIG_URL = "$remoteConfigBaseUrl"
 
-            // The ymix server on this machine with -PuseLocalServerIp, in place of remote config's ymixUrl ("" otherwise).
-            internal const val DEV_YMIX_URL = "$devYmixUrl"
+            // local.server.ip with -PuseLocalServerIp ("" otherwise).
+            internal const val LOCAL_IP = "$localIp"
 
             // The key remote engine/player bundles must be signed with. Empty = shipped bundles only.
             internal const val BUNDLE_PUBLIC_KEY = "$bundlePublicKeyValue"
