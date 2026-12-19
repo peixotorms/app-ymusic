@@ -24,14 +24,10 @@ kotlin {
 
     android {
         namespace = "io.ymusic.download"
-        compileSdk = Versions.compileSdk
+        compileSdk { version = release(Versions.compileSdk) { minorApiLevel = Versions.compileSdkMinor } }
         minSdk = Versions.minSdk
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
-
-    withIosTargets()
-    withMacosTargets()
-    withLinuxTargets()
 
     applyDefaultHierarchyTemplate()
 
@@ -50,7 +46,6 @@ kotlin {
         }
 
         // Null-safe on hosts with no native target configured (e.g. Windows).
-        findByName("nativeMain")?.dependencies { implementation(Libs.SqlDelight.nativeDriver) }
         jvmMain.dependencies { implementation(Libs.SqlDelight.sqliteDriver) }
         androidMain.dependencies { implementation(Libs.SqlDelight.androidDriver) }
 
@@ -60,6 +55,5 @@ kotlin {
         }
 
         jvmTest.dependencies { implementation(Libs.SqlDelight.sqliteDriver) }
-        findByName("nativeTest")?.dependencies { implementation(Libs.SqlDelight.nativeDriver) }
     }
 }

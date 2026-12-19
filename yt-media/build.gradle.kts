@@ -24,14 +24,10 @@ kotlin {
 
     android {
         namespace = "io.ymusic.ytmedia"
-        compileSdk = Versions.compileSdk
+        compileSdk { version = release(Versions.compileSdk) { minorApiLevel = Versions.compileSdkMinor } }
         minSdk = Versions.minSdk
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
-
-    withIosTargets()
-    withMacosTargets()
-    withLinuxTargets()
 
     applyDefaultHierarchyTemplate()
 
@@ -52,7 +48,6 @@ kotlin {
 
         // Platform SqlDelight drivers (jvm = JDBC, android = AndroidSqliteDriver, apple/linux = sqliter),
         // same split as :dynamic-engine's DiskCacheStore. Null-safe on hosts with no native target.
-        findByName("nativeMain")?.dependencies { implementation(Libs.SqlDelight.nativeDriver) }
         jvmMain.dependencies { implementation(Libs.SqlDelight.sqliteDriver) }
         androidMain.dependencies { implementation(Libs.SqlDelight.androidDriver) }
 
@@ -63,6 +58,5 @@ kotlin {
 
         // In-memory SQLite drivers for the SegmentIndex tests (JVM = JDBC, native = sqliter).
         jvmTest.dependencies { implementation(Libs.SqlDelight.sqliteDriver) }
-        findByName("nativeTest")?.dependencies { implementation(Libs.SqlDelight.nativeDriver) }
     }
 }

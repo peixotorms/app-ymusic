@@ -199,6 +199,11 @@
     <string name="menu_remove_from_playlist">प्लेलिस्टमधून काढा</string>
     <string name="playlist_delete_title">प्लेलिस्ट हटवायची?</string>
     <string name="playlist_delete_message">“%1$s” काढली जाईल. गाणी तुमच्या लायब्ररीत राहतील.</string>
+    <plurals name="playlist_remove_selected_title">
+        <item quantity="one">प्लेलिस्टमधून %1$d गाणे काढायचे?</item>
+        <item quantity="other">प्लेलिस्टमधून %1$d गाणी काढायची?</item>
+    </plurals>
+    <string name="playlist_remove_selected_message">गाणी तुमच्या लायब्ररीत राहतील.</string>
     <string name="add_to_playlist_new">नवीन प्लेलिस्ट…</string>
     <string name="playlist_recent_play">अलीकडे प्ले केलेले</string>
     <string name="playlist_top_tracks">टॉप ट्रॅक</string>
@@ -275,6 +280,10 @@
     <string name="cd_search">शोधा</string>
     <string name="cd_back">मागे</string>
     <string name="cd_clear">साफ करा</string>
+    <string name="cd_voice_search">आवाजाने शोधा</string>
+    <string name="voice_search_press_ok">आवाजाने शोधण्यासाठी OK दाबा</string>
+    <string name="voice_search_listening">ऐकत आहे…</string>
+    <string name="voice_search_missed">समजले नाही. पुन्हा प्रयत्न करण्यासाठी OK दाबा</string>
     <string name="cd_close">बंद करा</string>
     <string name="cd_more">अधिक</string>
     <string name="cd_collapse">लहान करा</string>
@@ -284,10 +293,14 @@
     <string name="cd_download">डाउनलोड करा</string>
     <string name="cd_fullscreen">पूर्ण स्क्रीन</string>
     <string name="cd_exit_fullscreen">पूर्ण स्क्रीनमधून बाहेर पडा</string>
+    <string name="cd_show_queue">रांग दाखवा</string>
+    <string name="cd_hide_queue">रांग लपवा</string>
     <string name="cd_fit_video">व्हिडिओ फिट करा</string>
     <string name="cd_fill_video">स्क्रीन भरा</string>
-    <string name="cd_lock_rotation">फिरवणे लॉक करा</string>
-    <string name="cd_unlock_rotation">फिरवणे अनलॉक करा</string>
+    <string name="cd_screen_rotation">स्क्रीन फिरवणे</string>
+    <string name="rotation_lock_landscape">लँडस्केपमध्ये लॉक करा</string>
+    <string name="rotation_lock_portrait">पोर्ट्रेटमध्ये लॉक करा</string>
+    <string name="rotation_free">मुक्तपणे फिरवा</string>
     <string name="cd_rewind10">10 सेकंद मागे</string>
     <string name="cd_forward10">10 सेकंद पुढे</string>
     <string name="cd_repeat_off">पुन्हा करा: बंद</string>
@@ -392,6 +405,8 @@
     <string name="settings_audio_focus_apps">इतर अ‍ॅप्स आवाज वाजवतात तेव्हा थांबवा</string>
     <string name="settings_sponsor_block">SponsorBlock</string>
     <string name="settings_sponsor_block_hint">YouTube व्हिडिओमधील प्रायोजित भाग आपोआप वगळा. एखाद्या व्हिडिओसाठी प्लेअर स्क्रीनवरून बंद करा. (https://sponsor.ajay.app, CC BY-NC-SA 4.0)</string>
+    <string name="settings_stable_volume">स्थिर व्हॉल्यूम</string>
+    <string name="settings_stable_volume_hint">मोठे आणि हळू भाग समान करते आणि प्रत्येक गाणे साधारण सारख्या आवाजात वाजवते.</string>
     <string name="sponsor_block_included">या व्हिडिओसाठी SponsorBlock सुरू केले</string>
     <string name="sponsor_block_excluded">या व्हिडिओसाठी SponsorBlock बंद केले</string>
     <string name="settings_sound">आवाज</string>
@@ -510,6 +525,13 @@
     <string name="dialog_ok">ठीक आहे</string>
     <string name="folder_picker_disabled">सिस्टमचे Files ॲप बंद आहे. फोल्डर निवडण्यासाठी ते सुरू करा.</string>
     <string name="folder_picker_open_settings">सेटिंग्ज उघडा</string>
+    <string name="folder_picker_title">संगीत फोल्डर निवडा</string>
+    <string name="folder_picker_use_folder">हे फोल्डर वापरा</string>
+    <string name="folder_picker_empty">येथे कोणतेही फोल्डर नाहीत</string>
+    <string name="folder_picker_storage_denied">फोल्डर निवडण्यासाठी सेटिंग्जमध्ये तुमच्या संगीत फाइलचा ॲक्सेस द्या.</string>
+    <string name="folder_picker_companion_message">या डिव्हाइसमध्ये फोल्डर निवडक नाही. फोल्डर निवडण्यासाठी या लिंकवरून YMusic साठीचे छोटे साहाय्यक ॲप YMusic Files डाउनलोड करून इंस्टॉल करा, नंतर पुन्हा प्रयत्न करा.</string>
+    <string name="folder_picker_companion_update">YMusic च्या या आवृत्तीसोबत काम करण्यासाठी YMusic Files अपडेट करणे आवश्यक आहे. या लिंकवरून नवीनतम आवृत्ती डाउनलोड करून इंस्टॉल करा, नंतर पुन्हा प्रयत्न करा.</string>
+    <string name="folder_picker_companion_open">लिंक उघडा</string>
     <string name="folder_picker_missing">या डिव्हाइसमध्ये फोल्डर पिकर नाही, त्यामुळे फोल्डर निवडता येत नाही.</string>
     <string name="error_supervised_account">हे Google खाते देखरेखीखाली आहे, त्यामुळे येथे YouTube वापरता येत नाही. साइन आउट करा किंवा दुसऱ्या खात्यावर जा.</string>
     <string name="settings_player_cache">प्लेअर कॅशे</string>
@@ -622,8 +644,10 @@
     <string name="download_quality_medium">मध्यम</string>
     <string name="download_quality_best">सर्वोत्तम</string>
     <string name="download_kbps">%1$d kbps</string>
-    <string name="downloads_select">निवडा</string>
-    <string name="downloads_selected_count">%1$d निवडले</string>
+    <plurals name="downloads_selected_count">
+        <item quantity="one">%1$d निवडले</item>
+        <item quantity="other">%1$d निवडले</item>
+    </plurals>
     <string name="settings_audio_buffer_ahead">आगाऊ ऑडिओ बफर</string>
     <string name="cast_play_on">यावर प्ले करा</string>
     <string name="cast_this_device">हे डिव्हाइस</string>
@@ -656,4 +680,33 @@
     <string name="cast_volume_down">Volume down</string>
     <string name="cast_mute">Mute</string>
     <string name="cast_unmute">Unmute</string>
+
+    <!-- Windows refused a native library (desktop) -->
+    <string name="native_blocked">Windows ने YMusic चा एक भाग ब्लॉक केला आहे.</string>
+    <string name="media_engine_unavailable">येथे संगीत आणि व्हिडिओ प्ले होऊ शकत नाहीत, पण तुम्ही अजूनही ब्राउझ आणि शोध करू शकता.</string>
+    <string name="native_blocked_help">कार्यालयीन किंवा शाळेच्या PC वर, तुमच्या अ‍ॅडमिनिस्ट्रेटरला YMusic ला परवानगी देण्यास सांगा. तुमच्या स्वतःच्या PC वर, Windows Security मध्ये Smart App Control तपासा.</string>
+    <!-- A feed reloading in place (desktop) -->
+    <string name="a11y_refreshing">रिफ्रेश होत आहे</string>
+    <string name="a11y_loading">लोड होत आहे</string>
+    <!-- Download manager multi-select -->
+    <string name="select_all">सर्व निवडा</string>
+    <string name="downloads_action_select">निवडा</string>
+    <plurals name="downloads_remove_selected_title">
+        <item quantity="one">यादीतून %1$d डाउनलोड काढायचे?</item>
+        <item quantity="other">यादीतून %1$d डाउनलोड काढायचे?</item>
+    </plurals>
+    <string name="downloads_remove_selected_message">पूर्ण झालेल्या फाइल या डिव्हाइसवर राहतील.</string>
+    <plurals name="downloads_delete_selected_title">
+        <item quantity="one">%1$d फाइल हटवायची?</item>
+        <item quantity="other">%1$d फाइल हटवायच्या?</item>
+    </plurals>
+    <string name="downloads_delete_selected_message">हटवलेल्या फाइल परत मिळवता येत नाहीत.</string>
+    <string name="downloads_cancel_selected">डाउनलोड रद्द करा</string>
+    <plurals name="downloads_cancel_selected_title">
+        <item quantity="one">%1$d डाउनलोड रद्द करायचे?</item>
+        <item quantity="other">%1$d डाउनलोड रद्द करायचे?</item>
+    </plurals>
+    <string name="downloads_cancel_selected_message">आतापर्यंत डाउनलोड झालेले हटवले जाईल.</string>
+    <string name="downloads_cancel_selected_keep">ठेवा</string>
+    <string name="data_dir_unusable">YMusic त्याचे डेटा फोल्डर, %1$s, उघडू शकत नाही. हे असे फोल्डर आहे ज्यात तुम्ही लिहू शकता याची खात्री करा, नंतर YMusic पुन्हा उघडा. (%2$s)</string>
 </resources>

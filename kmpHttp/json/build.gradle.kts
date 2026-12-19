@@ -14,15 +14,6 @@ kotlin {
         }
     }
 
-    withAppleTargets {
-        binaries.framework {
-            baseName = "kmpHttpJson"
-            isStatic = true
-        }
-    }
-
-    withLinuxTargets()
-
     applyDefaultHierarchyTemplate()
 
     sourceSets {

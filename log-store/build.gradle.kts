@@ -23,14 +23,10 @@ kotlin {
 
     android {
         namespace = "io.ymusic.logstore"
-        compileSdk = Versions.compileSdk
+        compileSdk { version = release(Versions.compileSdk) { minorApiLevel = Versions.compileSdkMinor } }
         minSdk = Versions.minSdk
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
-
-    withIosTargets()
-    withMacosTargets()
-    withLinuxTargets()
 
     applyDefaultHierarchyTemplate()
 
@@ -45,7 +41,6 @@ kotlin {
             implementation(Libs.Kotlinx.dateTime) // export: local wall time per line
         }
 
-        findByName("nativeMain")?.dependencies { implementation(Libs.SqlDelight.nativeDriver) }
         jvmMain.dependencies { implementation(Libs.SqlDelight.sqliteDriver) }
         androidMain.dependencies { implementation(Libs.SqlDelight.androidDriver) }
 

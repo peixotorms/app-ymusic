@@ -29,7 +29,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -49,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.ymusic.settings.anonymousDeviceId
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.feedback_app
@@ -69,11 +69,11 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun FeedbackScreen(graph: AppGraph, onDismiss: () -> Unit) {
     val deviceId by produceState("", graph) { value = graph.settings.anonymousDeviceId() }
-    val config by remember(graph) { graph.remoteConfig ?: emptyFlow() }.collectAsState(initial = null)
+    val config by remember(graph) { graph.remoteConfig ?: emptyFlow() }.collectAsStateWithLifecycle(initialValue = null)
     val links = AppLinks(config)
     val bundles = graph.runningBundles
-    bundles?.engineFlow?.collectAsState()
-    bundles?.playerFlow?.collectAsState()
+    bundles?.engineFlow?.collectAsStateWithLifecycle()
+    bundles?.playerFlow?.collectAsStateWithLifecycle()
     val info = FeedbackInfo(
         deviceId = deviceId,
         app = listOfNotNull(

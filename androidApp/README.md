@@ -7,7 +7,11 @@ Module detail for the one-line summary in the root [`AGENTS.md`](../AGENTS.md) �
 
 - **Home-screen widgets** — `PlayerWidgets` (Small / Compact / Large / Square, plain `RemoteViews`): live from `player.status × queue` once the graph is up; with an empty queue they show the newest "Play again" session and Play resumes it (`PlaybackService.playOrResume`); the play button sends the explicit Play/Pause its icon shows, never a toggle. Blur, palette and rounded crops are baked into bitmaps (RemoteViews can't), and the last track + its art are snapshotted to `filesDir/widget` so a refresh in a dead process still renders. Buttons are foreground-service starts of `PlaybackService` (a tap may revive the process).
 
-- **compileSdk** — 36 (okhttp 5.4 demands it for app modules).
+- **Folder pick** — the system tree picker (SAF `content://`). Where there is none (Android TV resolves it to `frameworkpackagestubs`, which only toasts): up to Android 10, `MainActivity.pickFolderByPath` asks for READ+WRITE_EXTERNAL_STORAGE and browses volume paths in `PathFolderPickerDialog`, yielding a `file://` folder; from Android 11, the YMusic Files helper ([android-saf](https://github.com/ymusic-io/android-saf), holds All files access) picks and returns an ordinary SAF tree. YMusic never downloads or installs it: `features.safHelperPackage` / `safHelperUrl` / `safHelperMinVersion` name it (built-in defaults `io.ymusic.android.saf`, the android-saf releases page, 1; the remote config may override them, `""` switches it off), and the user installs it from that link. `StorageCompanion` only checks it is installed and signed with YMusic's key. A download-location pick asks both fallbacks for a writable folder (`io.ymusic.android.saf.extra.WRITABLE` for the helper): "Use this folder" stays off on a folder that fails `canWrite()`. Every pick logs the folder it returned under `folder-pick`.
+
+- **Share targets** — `ShareActivity` behind the `.SharePlay` / `.ShareDownloadMp3` / `.ShareDownloadM4a` / `.ShareDownload` aliases. Play and Download (options dialog) forward the link to `MainActivity`. MP3 / M4A run commonUi's `quickDownloadLink` in the app scope and answer with a Toast, never opening the app; it falls back to `MainActivity` wherever App would show something (folder picker, re-download confirm, MP3 without ffmpeg, a link that isn't a video). Until that answer the activity stays up, invisible (window alpha 0, not touchable, so touches reach the app below): only a visible app may start the download's foreground service and the fallback activity.
+
+- **compileSdk** — 37.1 (Compose Multiplatform 1.13 demands it; okhttp 5.5 needs 37 for app modules).
 
 - **Not wired yet** — media store/SAF scanner.
 
@@ -27,8 +31,6 @@ The application ID identifies the installation and isolates Android-managed stor
 Keep the source namespace and Kotlin directory structure unchanged so upstream code can merge without a package-wide rename. Manifest components resolve to their existing `io.ymusic.android` classes inside the separately identified app. Internal action strings are used with explicit app components or media sessions and do not identify the installed package. Both apps may offer to handle the same YouTube links; Android's app preferences choose the handler.
 
 This is a new installation, with no migration or deletion of upstream data. The user signs in again, grants permissions, chooses a download folder, and enables the fork in Android Auto's launcher. Download folders selected through the system picker are shared storage: choose different folders to keep the two apps' downloaded files separate. Keep this fork's application ID and signing key stable for subsequent APK updates; version name and code do not need to differ from upstream when the application IDs differ.
-
-Windows and Linux retain their existing installation identities and data paths; the separate-installation behavior above applies to Android.
 
 ## Screen orientation
 

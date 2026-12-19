@@ -83,28 +83,12 @@ kotlin {
         }
     }
 
-    withAppleTargets {
-        binaries.framework {
-            baseName = "kmpHttp"
-            isStatic = true
-        }
-    }
-
-    withLinuxTargets()
-
     applyDefaultHierarchyTemplate()
 
     sourceSets {
         /**
          * commonMain
-         * ├── jvmMain
-         * └── nonJvmMain
-         *     └── nativeMain
-         *         ├── appleMain (UrlSession engine)
-         *         │   ├── iosMain
-         *         │   └── macosMain ─┐
-         *         ├── linuxMain ─────┤
-         *         └── desktopMain <──┘  (libcurl engine; depends on :kmpHttp:curl)
+         * └── jvmMain  (typealiases to OkHttp; Android consumers resolve this variant)
          */
         val commonMain by getting
         val commonTest by getting {
@@ -113,32 +97,6 @@ kotlin {
                 // Test-scoped cycle on purpose (testing depends on core's main): the jar under
                 // test lives there so it is not core's public surface.
                 implementation(project(":kmpHttp:testing"))
-            }
-        }
-
-        // Shared non-JVM code (native targets)
-        val nonJvmMain by creating {
-            dependsOn(commonMain)
-            dependencies {
-                implementation(Libs.Doist.normalizer)
-            }
-        }
-
-        // Null-safe on hosts that configure no Kotlin/Native target (e.g. Windows): nativeMain is
-        // only created by applyDefaultHierarchyTemplate when at least one native target exists.
-        findByName("nativeMain")?.let { nativeMain ->
-            nativeMain.dependsOn(nonJvmMain)
-
-            // Desktop-native (linux + macos): the libcurl HTTP engine, built on the :curl wrapper.
-            val desktopMain = create("desktopMain") {
-                dependsOn(nativeMain)
-                dependencies {
-                    implementation(project(":kmpHttp:curl"))
-                }
-            }
-            // Wire whichever desktop intermediates exist (depends on -PkmpTargets / host).
-            listOf("macosMain", "linuxMain").forEach { name ->
-                findByName(name)?.dependsOn(desktopMain)
             }
         }
 
@@ -154,49 +112,8 @@ kotlin {
             implementation(Libs.Kotlinx.coroutinesTest)
         }
 
-        // Shared non-JVM test code (mirrors nonJvmMain: commonTest <- nonJvmTest <- nativeTest).
-        val nonJvmTest by creating { dependsOn(commonTest) }
-        findByName("nativeTest")?.dependsOn(nonJvmTest)
-
-        // Desktop-native test source set: re-runs the shared SslTest against the explicit
-        // CurlKmpHttpClient (so curl SSL is exercised on macOS too, not just Linux).
-        val desktopTest by creating { dependsOn(commonTest) }
-        listOf("macosTest", "linuxTest").forEach { name ->
-            findByName(name)?.dependsOn(desktopTest)
-        }
-
         jvmMain.dependencies {
             api(Libs.OkHttp.core)
         }
     }
-}
-// iOS/tvOS/watchOS simulator tests: Kotlin/Native defaults to `simctl spawn --standalone`, which runs
-// the test binary OUTSIDE the simulator's launchd context — so `trustd` is unreachable and NSURLSession
-// can't validate public certs (this is what broke the one system-default-trust SSL case). Instead boot
-// the matching simulator and run the tests inside it (standalone = false), which makes trustd available.
-fun bootFirstAvailableSimulator(deviceType: String): String {
-    fun sh(cmd: String): String {
-        val p = ProcessBuilder("bash", "-c", cmd).redirectErrorStream(true).start()
-        val out = p.inputStream.bufferedReader().readText().trim()
-        p.waitFor()
-        return out
-    }
-    val udid = sh("xcrun simctl list devices available | grep -F '$deviceType' | head -1 | grep -oiE '[0-9a-f-]{36}'")
-    require(udid.isNotEmpty()) { "no available '$deviceType' simulator to run the tests" }
-    // Idempotent: boot if shut down, then wait until services (incl. trustd) are up.
-    sh("xcrun simctl boot '$udid' 2>/dev/null; xcrun simctl bootstatus '$udid' 2>/dev/null")
-    return udid
-}
-
-// Only matches when Apple simulator targets are configured (i.e. on a macOS host); on Linux there are
-// no such tasks, so this block — and any `xcrun` call — never runs. The device UDID is supplied as a
-// lazy provider so the boot happens at task execution, not during configuration.
-tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest>().configureEach {
-    standalone.set(false)
-    val deviceType = when {
-        name.startsWith("watchos") -> "Apple Watch"
-        name.startsWith("tvos") -> "Apple TV"
-        else -> "iPhone"
-    }
-    device.set(providers.provider { bootFirstAvailableSimulator(deviceType) })
 }

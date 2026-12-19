@@ -14,9 +14,8 @@ The app log: every line from every layer in one SQLite table (`logs.db`), writte
 - **Error events** — `claimUnsent(launch, limit)` marks the unsent lines among that launch's
   newest `limit` pending, in one transaction, so a line is never sent twice and a claim never reaches back
   past lines an earlier one took; `pending(limit, afterSeq)` pages
-  through claimed lines of every launch until `markSent` settles them. `:telemetry`'s `installErrorLogs` claims, for
-  each Sentry error event, the lines of the launch whose trace id the event carries, and a worker sends
-  whatever is pending.
+  through claimed lines of every launch until `markSent` settles them. Upstream's crash-reporting module used these to
+  attach log lines to error events; this fork has no crash reporting, so nothing claims or sends them.
 - **Feedback** — `exportGzip(fs, path)` dumps every line as text (local time, level, trail, message; a
   `--- launch <id> ---` header per app open) into a gzip file the Feedback report attaches.
 - **Drivers** — `androidLogDatabaseDriver(context)`, `jvmLogDatabaseDriver(path)`, `nativeLogDatabaseDriver()`.

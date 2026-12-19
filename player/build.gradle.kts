@@ -25,25 +25,9 @@ kotlin {
 
     android {
         namespace = "io.ymusic.player"
-        compileSdk = Versions.compileSdk
+        compileSdk { version = release(Versions.compileSdk) { minorApiLevel = Versions.compileSdkMinor } }
         minSdk = Versions.minSdk
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
-    }
-
-    // Apple (iOS device + simulator, macOS) share ONE AVPlayer backend (appleMain). Both macOS and
-    // iOS export a `Player.framework` so the native SwiftUI player-lab apps (spikes/macos-player-lab,
-    // spikes/ios-player-lab) can drive the AVFoundation local engine.
-    withIosTargets {
-        binaries.framework {
-            baseName = "Player"
-            isStatic = false
-        }
-    }
-    withMacosTargets {
-        binaries.framework {
-            baseName = "Player"
-            isStatic = false
-        }
     }
 
     applyDefaultHierarchyTemplate()
@@ -52,7 +36,6 @@ kotlin {
         /**
          * commonMain — the LocalPlayer interface + model + the expect factory. One responsibility:
          * play a SINGLE local file (load / play / pause / seek / stop). No queue, no gapless.
-         * ├── appleMain   → AVPlayer          (iOS + macOS)   [reference]
          * ├── androidMain → Media3 ExoPlayer                  [reference]
          * └── jvmMain     → in-process libav + Java Sound      [same packed libav as MSE]
          */
@@ -62,8 +45,7 @@ kotlin {
                 api(Libs.Kotlinx.coroutinesCore)
                 // JsonElement runtime only (no @Serializable/codegen) — MsePlayer catalog/status JSON.
                 api(project(":projectCommon")) // PlayerError implements projectcommon.error.CodedError
-                // `api` so KmpHttpClient (a public param of MsePlayer.create) exports through the
-                // Apple Player.framework.
+                // `api`: KmpHttpClient is a public param of MsePlayer.create.
                 api(project(":kmpHttp:core"))
                 // LocalMediaProxy is a public param of MsePlayer.create, so consumers (the app
                 // shells) must see the type to build one.

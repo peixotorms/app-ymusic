@@ -34,15 +34,16 @@ mse/src/androidMain/jniLibs/
 build-asan
 
 
-spikes/ios-player-lab/Resources/webview_ymusic.js
 # compose resources copied in by :androidApp copyComposeResources (AGP9 KMP-plugin workaround)
 androidApp/src/main/assets/composeResources/
 
 # Machine-local configuration and credentials
 local.properties
-# build keys and passwords, and the Android keystore: sealed into secrets.enc by ./encrypt.sh
+# build keys and passwords, and the Android keystore
 secrets.properties
-/signing/
+# no trailing slash: signing may be a link to a folder outside the checkout
+/signing
+
 
 # legacy app sources, kept locally for reference only
 /YMusicLegacy
@@ -69,4 +70,3 @@ gradle/gradle-daemon-jvm.properties
 *.p8
 *.cer
 *.mobileprovision
-spikes/ios-mse-lab

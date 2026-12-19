@@ -16,16 +16,10 @@ kotlin {
 
     android {
         namespace = "io.ymusic.mediascanner"
-        compileSdk = Versions.compileSdk
+        compileSdk { version = release(Versions.compileSdk) { minorApiLevel = Versions.compileSdkMinor } }
         minSdk = Versions.minSdk
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
-
-    // The store's sqliter driver is used transitively (via :media-store) rather than declared in this
-    // module's nativeMain, so the `-lsqlite3` linker flag its cinterop carries doesn't reach our native
-    // binaries automatically. State it explicitly so the test binaries (which build a real store) link.
-    withAppleTargets { binaries.all { linkerOpts("-lsqlite3") } }
-    withLinuxTargets { binaries.all { linkerOpts("-lsqlite3") } }
 
     applyDefaultHierarchyTemplate()
 
@@ -33,11 +27,7 @@ kotlin {
         /**
          * commonMain  (scan engine + DocumentsProvider/DocumentInfo + okio FileSystem provider +
          *              ffmpeg metadata extractor + no-op stubs — all cross-platform)
-         * ├── androidMain  (SafDocumentsProvider — Storage Access Framework)
-         * └── nativeMain   (nothing extra; the engine + okio provider are common)
-         *
-         * The scanner is a no-op on iOS/tvOS/watchOS not by source-set gating but by wiring: those
-         * apps construct a NoopDocumentsProvider + NoopMetadataExtractor (kmpFfmpeg can't run there).
+         * └── androidMain  (SafDocumentsProvider — Storage Access Framework)
          */
         val commonMain by getting {
             dependencies {

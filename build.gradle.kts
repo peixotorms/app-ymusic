@@ -8,9 +8,7 @@ plugins {
     // Kotlin compiler plugins - need explicit version (not bundled in kotlin-gradle-plugin)
     kotlin("plugin.compose") version Versions.kotlin apply false
     kotlin("plugin.serialization") version Versions.kotlin apply false
-    kotlin("plugin.allopen") version Versions.kotlin apply false
     id("org.jetbrains.compose") version Versions.composeMultiplatform apply false
-    id("org.jetbrains.kotlinx.benchmark") version Versions.kotlinxBenchmark apply false
     id("com.diffplug.spotless") version "8.8.0"
 }
 
@@ -45,18 +43,18 @@ spotless {
         targetExclude("**/build/**", "YMusicLegacy/**", "temp/**", "**/publicsuffix/PslDafsa.kt")
         // Spotless does not discover .editorconfig on its own — without the explicit path ktlint
         // runs on ktlint_official defaults and restructures code the config deliberately protects.
-        ktlint("1.5.0").setEditorConfigPath("$rootDir/.editorconfig")
+        ktlint("1.8.0").setEditorConfigPath("$rootDir/.editorconfig")
     }
     kotlinGradle {
         target("*.gradle.kts", "*/*.gradle.kts", "buildSrc/*.gradle.kts")
-        ktlint("1.5.0").setEditorConfigPath("$rootDir/.editorconfig")
+        ktlint("1.8.0").setEditorConfigPath("$rootDir/.editorconfig")
     }
 }
 
 // ---- ffmpeg packs from the sibling ffmpeg-build (see buildSrc/FfmpegBuild.kt) -----------------
 // Registered here rather than per module so the two staging directories have exactly one producer
 // each. Consumers depend on the one they need: :androidApp and :kmpFfmpeg's device tests on the
-// android ABI packs, :desktopApp's run and tests on the host pack (CLI + the same libav DSOs).
+// android ABI packs, the JVM unit tests on the host pack (CLI + the same libav DSOs).
 fun Project.registerFfmpegSync(name: String, packs: Map<String, String>, dir: File, what: String) =
     tasks.register<SyncFfmpeg>(name) {
         group = "build setup"
@@ -105,7 +103,6 @@ tasks.register("syncEngineJs") {
         ":engine-js:closureJs",
         ":engine-js:closurePlayerJs",
         ":androidApp:copyEngineJs",
-        ":desktopApp:stageEngineJs",
         ":dynamic-engine:generateEngineJsBundleKt",
         ":dynamic-engine:generateEnginePlayerJsBundleKt",
     )

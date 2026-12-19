@@ -14,22 +14,17 @@ kotlin {
 
     android {
         namespace = "io.ymusic.imageloader"
-        compileSdk = Versions.compileSdk
+        compileSdk { version = release(Versions.compileSdk) { minorApiLevel = Versions.compileSdkMinor } }
         minSdk = Versions.minSdk
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
-
-    // Same iOS gating as :commonUi (Compose MP has no x86_64-Apple targets).
-    withComposeIosTargets()
 
     applyDefaultHierarchyTemplate()
 
     sourceSets {
         /**
          * commonMain  (loader + LIFO queue + caches + AsyncImage composable, expect codec)
-         * ├── skikoMain    → Skia decode/encode (desktop + iOS share Compose's Skia backend)
-         * │   ├── jvmMain
-         * │   └── iosMain
+         * ├── skikoMain    → Skia decode/encode, used by jvmMain (the unit tests)
          * └── androidMain  → BitmapFactory subsampled decode
          */
         val commonMain by getting {
@@ -50,7 +45,6 @@ kotlin {
             dependsOn(commonMain)
         }
         jvmMain.get().dependsOn(skikoMain)
-        findByName("iosMain")?.dependsOn(skikoMain)
 
         val commonTest by getting {
             dependencies {

@@ -1,10 +1,13 @@
 # `:quickjs`
 
+> **Fork note:** this fork is Android only. Parts of this document that describe iOS, macOS, Linux-native or desktop code refer to upstream; that code is not in this repository. The JVM target exists only to run the unit tests. See [UPSTREAM_MERGING.md](../UPSTREAM_MERGING.md).
+
 Module detail for the one-line summary in the root [`AGENTS.md`](../AGENTS.md) — read this before working inside the module.
 
 - **Binding** — our own QuickJS binding (vendored Bellard QuickJS, VERSION 2026-06-04, plus marked "YMusic
-  patch" sites in `quickjs.c`: V8-shaped `Function.prototype.toString` / `Error.stack` / `eval(TrustedScript)`,
-  Chrome `Array#join` cycle guard, `JS_NewStringLatin1` for `atob`, and flat-string storage access
+  patch" sites in `quickjs.c`: V8-shaped `Function.prototype.toString` / `Error.stack` / `eval(TrustedScript)` / error messages,
+  Chrome `Array#join` cycle guard, `JS_NewStringLatin1` for `atob`, ephemeron marking of weak map
+  values in the cycle collector (`gc_scan`, `js_map_mark`), and flat-string storage access
   for the JSON encoder at the end of the file; re-apply on upgrade) replacing the abandoned quickjs-kt.
   Host extras sit outside the vendor tree: `__nativeFn` (`quickjs_hostfn.c`), WHATWG
   `atob`/`btoa`/`TextEncoder`/`TextDecoder`/`performance` (`quickjs_web.c`), MSE trampolines

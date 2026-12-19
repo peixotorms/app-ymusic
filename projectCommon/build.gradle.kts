@@ -16,8 +16,6 @@ kotlin {
     }
 
     // No android target: pure Kotlin, an Android KMP consumer resolves the `jvm` variant.
-    withAppleTargets()
-    withLinuxTargets()
 
     sourceSets {
         commonMain.dependencies {

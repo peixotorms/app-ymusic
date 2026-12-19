@@ -20,15 +20,11 @@ kotlin {
 
     android {
         namespace = "io.ymusic.ui"
-        compileSdk = Versions.compileSdk
+        compileSdk { version = release(Versions.compileSdk) { minorApiLevel = Versions.compileSdkMinor } }
         minSdk = Versions.minSdk
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+        androidResources { enable = true }
     }
-
-    // Shared Compose UI for iOS — arm64 device + arm64 simulator only (Compose MP has no iosX64).
-    // On this Intel host this compiles only under -PkmpTargets=all (cross-compiled for a device).
-    // :iosAppKotlin (the iOS shell / composition root) produces the framework the Xcode app embeds.
-    withComposeIosTargets()
 
     sourceSets {
         /**
@@ -71,18 +67,12 @@ kotlin {
             }
         }
 
-        // The system back bridge (PlatformBackHandler) — the only Android-specific dependency.
+        // The system back bridge (PlatformBackHandler) and the device-link QR drawing.
         val androidMain by getting {
             dependencies {
                 implementation(Libs.AndroidX.activityCompose)
+                implementation(Libs.Zxing.core)
                 implementation(Libs.SqlDelight.androidDriver)
-            }
-        }
-
-        // Lazy: iosMain only exists once the (host-gated) ios targets are configured.
-        sourceSets.matching { it.name == "iosMain" }.configureEach {
-            dependencies {
-                api(Libs.SqlDelight.nativeDriver)
             }
         }
 

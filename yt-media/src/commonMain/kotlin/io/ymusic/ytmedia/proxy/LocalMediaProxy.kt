@@ -19,7 +19,7 @@ import kmpcommon.log.debug
 import kmpcommon.uri.PercentEncoder
 import kmphttp.KmpHttpClient
 import kmphttp.RedirectOptions
-import kmphttp.RequestBodyX.asOneshotRequestBody
+import kmphttp.RequestBodyX.asRequestBody
 import kmphttp.RequestBuilder
 import kmphttp.asyncSource
 import kotlinx.atomicfu.atomic
@@ -70,6 +70,8 @@ class LocalMediaProxy(
      *  (the blank-video hack relies on the native format-switch path). Set false to fill-only (always
      *  forward SABR; the tee still caches) until the hit builder replays those control parts. */
     var serveSabrHits: Boolean = true,
+    /** Asked per request; false sends the request straight to the network, neither reading nor filling the cache. */
+    private val cacheEnabled: () -> Boolean = { true },
 ) {
     private val log = logger?.fork("mediaproxy")
 
@@ -106,8 +108,8 @@ class LocalMediaProxy(
      * [client] and teed back into the cache.
      *
      * [body] is taken. A SABR parse reads a [Buffer.peek] so the cursor stays at 0; a network miss
-     * then drains the same buffer into the forwarded request. A cache hit never reads it. The caller
-     * must not use [body] after this returns.
+     * then sends the same buffer as the forwarded request's body. A cache hit never reads it. The
+     * caller must not use [body] after this returns.
      *
      * [extraHeaders] are forwarded on a network miss (Cookie / Origin / Referer from engine-js).
      * Hop-by-hop headers are dropped.
@@ -118,7 +120,9 @@ class LocalMediaProxy(
         body: Buffer?,
         extraHeaders: List<Pair<String, String>> = emptyList(),
     ): ProxyResponse {
-        if (bypassCache.value || cache.blobs.maxSize <= 0) return forward(url, method, body, extraHeaders, fill = false)
+        if (!cacheEnabled() || bypassCache.value || cache.blobs.maxSize <= 0) {
+            return forward(url, method, body, extraHeaders, fill = false)
+        }
         val sabrReq = body?.let { parseSabrRequest(url, method, it.peek(), it.size) }
             ?.withAdaptiveFormatsHeader(extraHeaders)
         // A cache-serve fault must never fail the request — fall through to the network — but it's a real
@@ -208,7 +212,7 @@ class LocalMediaProxy(
         if (extraHeaders.none { it.first.equals("user-agent", ignoreCase = true) }) {
             builder.header("user-agent", userAgent)
         }
-        if (body != null) builder.method(method, body.asOneshotRequestBody(null, body.size)) else builder.get()
+        if (body != null) builder.method(method, body.asRequestBody()) else builder.get()
         val response = client.execute(builder.build(), RedirectOptions(followRedirects = true, followSslRedirects = true))
         val length = response.body.contentLength().takeIf { it >= 0 }
         val headers = buildList {

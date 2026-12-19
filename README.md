@@ -1,8 +1,10 @@
-# YMusic
+<p align="center">
+  <img src=".github/ymusic.png" alt="YMusic logo" width="112" height="112">
+</p>
 
-A music player for Android, Windows, and Linux. Stream from YouTube and YouTube Music, play local files, and download music for offline listening.
+A music player for Android phones, tablets, Android TV and Android Auto. Stream from YouTube and YouTube Music, play local files, and download music for offline listening.
 
-This is a personal fork of [YMusic V4](https://github.com/ymusic-io/YMusicV4), based on version 4.0.16.
+This is a personal, Android-only fork of [YMusic V4](https://github.com/ymusic-io/YMusicV4), last synced with upstream 4.0.29. The desktop and iOS apps, ymix rooms, ymusic accounts, the in-app updater and crash reporting are not part of this fork.
 
 ## Features
 
@@ -18,6 +20,8 @@ Automatic crash reporting and anonymous usage statistics are removed.
 Download builds from [Releases](https://github.com/peixotorms/app-ymusic/releases).
 
 See the [changelog](CHANGELOG.md) for dated changes, [build instructions](BUILDING.md) for development, and the [fork maintenance guide](UPSTREAM_MERGING.md) before merging upstream updates.
+
+</details>
 
 ## License
 

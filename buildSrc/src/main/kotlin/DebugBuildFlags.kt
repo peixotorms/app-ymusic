@@ -76,8 +76,6 @@ private fun Project.inferDebugBuildPackage(): String? {
     val roots = listOf(
         "src/commonMain/kotlin",
         "src/jvmMain/kotlin",
-        "src/iosMain/kotlin",
-        "src/desktopMain/kotlin",
         "src/main/kotlin",
     ).map { file(it) }.filter { it.isDirectory }
     val packages = roots.flatMap { root ->

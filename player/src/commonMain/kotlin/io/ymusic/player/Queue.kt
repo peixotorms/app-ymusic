@@ -173,6 +173,7 @@ internal class QueueController(private val random: Random = Random.Default) {
             state.loopMode == LoopMode.All -> items.lastIndex
             else -> return null
         }
+        upNext.clear()
         advanceTo(prev)
         return prev
     }

@@ -13,6 +13,7 @@ import io.ymusic.mse.MseLogBridge
 import io.ymusic.mse.MseVideoSurface
 import io.ymusic.mse.NativeMseFrame
 import io.ymusic.quickjs.PipeResetException
+import io.ymusic.quickjs.QuickJsException
 import io.ymusic.quickjs.asBufferedSource
 import io.ymusic.settings.SettingsStore
 import kmpcommon.log.Logger
@@ -26,6 +27,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import projectcommon.error.CodedError
 import projectcommon.json.boolOrNull
@@ -97,6 +99,9 @@ class DynamicEnginePlayer private constructor(
         bufferingSupported = response.boolOrNull("buffering") == true
         return response
     }
+
+    /** A setting player.js reads over the settings protocol changed: it pulls it again. Older bundles ignore it. */
+    fun notifySettingsChanged() = engine.fire("settings_changed")
 
     /** Display hole size in CSS pixels. YouTube ABR uses this as the viewport. Default 640×360. */
     suspend fun setViewport(width: Int, height: Int, logger: Logger? = null) {
@@ -192,7 +197,7 @@ class DynamicEnginePlayer private constructor(
         return engine.jsonCommand("player/status", { }, logger) { it.readObject() }
     }
 
-    /** Subscribe to event groups (`progress` / `state` / `picture`) until cancelled. */
+    /** Subscribe to event groups (`progress` / `state` / `picture` / `details` / `gain`) until cancelled. */
     suspend fun collectStatus(onStatus: (JsonObject) -> Unit, logger: Logger? = null) {
         collectJsonPipe("listen/player/status", onStatus, logger)
     }
@@ -297,6 +302,29 @@ class DynamicEnginePlayer private constructor(
             token
         }
 
+    /**
+     * A download's one re-mint of the session's content PO token. [ContentPoRemint.PlayerAccepted] when
+     * googlevideo already accepts the player's current token (the VM is left alone);
+     * [ContentPoRemint.Unavailable] when the session's re-mints are spent or the bundle predates them.
+     */
+    suspend fun remintContentPoToken(videoId: String, logger: Logger? = null): ContentPoRemint =
+        try {
+            engine.jsonCommand("player/remintPo", { w -> w.name("videoId").value(videoId) }, logger) { r ->
+                val o = r.readObject()
+                when (o.stringOrNull("status")) {
+                    "reminted" -> o.stringOrNull("contentPoToken")
+                        ?.takeIf { it.length >= 20 }
+                        ?.let { ContentPoRemint.Minted(it) }
+                        ?: error("missing contentPoToken")
+                    "accepted" -> ContentPoRemint.PlayerAccepted
+                    else -> ContentPoRemint.Unavailable
+                }
+            }
+        } catch (e: QuickJsException) {
+            if (e.message?.contains("no JS handler") != true) throw e
+            ContentPoRemint.Unavailable
+        }
+
     /** Android TextureView surface, iOS layer. The JVM binds the surface's presenter when its host is set. */
     fun setVideoSurface(surface: MseVideoSurface?) {
         nativeMse?.setVideoSurface(surface)
@@ -332,6 +360,7 @@ class DynamicEnginePlayer private constructor(
             cacheStore: CacheStore? = null,
             cookieJar: CookieJar = client.cookieJar,
             settings: SettingsStore? = null,
+            remoteFeature: (suspend (String) -> JsonElement?)? = null,
             videoSurface: MseVideoSurface? = null,
             main: DynamicEngineManager? = null,
             /** The health-checked player bundle's revision, once per session. */
@@ -340,7 +369,7 @@ class DynamicEnginePlayer private constructor(
             var nativeMse: NativeMseHost? = null
             val engine = try {
                 DynamicEngine.createEngine(
-                    client, appVersion, dispatcher, logger, engineJs, cacheStore, cookieJar, settings,
+                    client, appVersion, dispatcher, logger, engineJs, cacheStore, cookieJar, settings, remoteFeature,
                 ) { parked ->
                     if (videoSurface != null) nativeMse = bindNativeMse(this, videoSurface)
                     installMainProxy(parked) { cmd ->
@@ -415,4 +444,14 @@ private fun JsonObject.captionLines(): List<CaptionLine> {
         val id = o.intOrNull("id") ?: return@mapNotNull null
         CaptionLine(id = id, text = o.stringOrNull("text").orEmpty())
     }
+}
+
+/** What [DynamicEnginePlayer.remintContentPoToken] got. */
+sealed interface ContentPoRemint {
+    class Minted(val token: String) : ContentPoRemint
+
+    /** googlevideo accepts the player's current token, so a withheld download is not about the token. */
+    data object PlayerAccepted : ContentPoRemint
+
+    data object Unavailable : ContentPoRemint
 }

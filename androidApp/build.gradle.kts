@@ -15,8 +15,7 @@ val appAbis = FfmpegBuild.androidAbis(project)
 
 android {
     namespace = "io.ymusic.android"
-    // okhttp-android 5.4 (via :kmpHttp) demands API 36+ for apps; libraries stay on Versions.compileSdk.
-    compileSdk = 36
+    compileSdk { version = release(Versions.compileSdk) { minorApiLevel = Versions.compileSdkMinor } }
     // AGP strips the packaged .so files with this NDK and silently packs them unstripped if it's missing;
     // keep in step with NDK_VERSION in .github/workflows/release.yml.
     ndkVersion = "28.2.13676358"
@@ -25,7 +24,7 @@ android {
         applicationId = "io.github.peixotorms.ymusic"
         minSdk = Versions.minSdk
         targetSdk = Versions.targetSdk
-        versionCode = 22
+        versionCode = appVersionCode()
         versionName = appVersionName
         buildConfigField("String", "GIT_COMMIT", "\"${gitCommit()}\"")
         buildConfigField(
@@ -140,12 +139,14 @@ dependencies {
     implementation("org.nanohttpd:nanohttpd:2.3.1")
     implementation(project(":log-store")) // the app log (logs.db)
     // androidx.media.app.NotificationCompat.MediaStyle for the playback notification.
-    implementation("androidx.media:media:1.7.0")
+    implementation("androidx.media:media:1.8.0")
     implementation(compose.material3)
     implementation(compose.foundation)
+    implementation(compose.materialIconsExtended)
     implementation(compose.components.resources)
     implementation(Libs.AndroidX.biometric)
     implementation(Libs.AndroidX.palette) // widget colours from the cover
+    implementation(Libs.AndroidX.carApp) // CarConnection: Android Auto is projecting
     implementation(Libs.AndroidX.fragment)
     implementation(Libs.AndroidX.cameraCore)
     implementation(Libs.AndroidX.cameraCamera2)
@@ -169,21 +170,11 @@ val copyEngineJs by tasks.registering(Copy::class) {
     into(layout.projectDirectory.dir("src/main/assets"))
 }
 
-// :commonUi's compose resources: the compose plugin doesn't package them into an Android artifact
-// under AGP 9's com.android.kotlin.multiplatform.library, so the app ships them as assets itself
-// (the Android resource reader resolves "composeResources/<package>/…" from assets). Must copy the
-// PREPARED output, not the source dir — the runtime reads the converted strings.commonMain.cvr,
-// never raw strings.xml. Drop when the compose plugin learns the new AGP KMP plugin.
-val copyComposeResources by tasks.registering(Copy::class) {
-    dependsOn(":commonUi:prepareComposeResourcesTaskForCommonMain")
-    from(rootProject.file("commonUi/build/generated/compose/resourceGenerator/preparedResources/commonMain/composeResources"))
-    into(layout.projectDirectory.dir("src/main/assets/composeResources/io.ymusic.ui.resources"))
-}
 tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.configureEach {
-    dependsOn(copyComposeResources, copyEngineJs)
+    dependsOn(copyEngineJs)
 }
 
 // Release builds also read src/main/assets from lintVital's model writer — same staged inputs.
 tasks.matching { it.name.contains("lint", ignoreCase = true) }.configureEach {
-    dependsOn(copyComposeResources, copyEngineJs)
+    dependsOn(copyEngineJs)
 }

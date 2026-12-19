@@ -133,7 +133,7 @@ kotlin {
     // `android {}` block + `androidTarget {}` are gone).
     android {
         namespace = "kmpffmpeg"
-        compileSdk = Versions.compileSdk
+        compileSdk { version = release(Versions.compileSdk) { minorApiLevel = Versions.compileSdkMinor } }
         minSdk = Versions.minSdk
         // The instrumented tests exec a real ffmpeg binary shipped as lib/<abi>/libffmpeg.so. exec()
         // needs a real file on disk, so force the (test) APK to extract native libs into
@@ -172,21 +172,12 @@ kotlin {
         }
     }
 
-    // Full target matrix (like kmpHttp) so any consumer — including ones with watchOS/tvOS targets —
-    // can depend on this module. The real fork/exec impl runs on macOS + Linux; every non-macOS Apple
-    // target (iOS/tvOS/watchOS) is configured but its startProcess() throws (no child processes there).
-    withAppleTargets()
-    withLinuxTargets()
-
     applyDefaultHierarchyTemplate()
 
     sourceSets {
         /**
          * commonMain
-         * ├── jvmCommonMain       (ProcessBuilder — covers desktop JVM + Android)
-         * └── nativeMain
-         *     ├── posixMain        (fork/execve — macOS + Linux)         [real]
-         *     └── appleNoProcessMain (iOS/tvOS/watchOS — no child procs)  [throws]
+         * └── jvmCommonMain       (ProcessBuilder — covers the JVM unit tests + Android)
          */
         val commonMain by getting {
             dependencies {
@@ -202,25 +193,6 @@ kotlin {
         jvmMain.get().dependsOn(jvmCommonMain)
         androidMain.get().dependsOn(jvmCommonMain)
 
-        // Null-safe on hosts with no native target configured (e.g. Windows): nativeMain is only
-        // created by applyDefaultHierarchyTemplate when at least one native target exists.
-        findByName("nativeMain")?.let { nativeMain ->
-            // Desktop-native (macOS + Linux): one fork/execve-based implementation.
-            val posixMain = create("posixMain") { dependsOn(nativeMain) }
-            listOf("macosX64Main", "macosArm64Main", "linuxX64Main", "linuxArm64Main").forEach { name ->
-                findByName(name)?.dependsOn(posixMain)
-            }
-
-            // Every non-macOS Apple target: child processes are not permitted, so startProcess() throws.
-            // (macOS is Apple too but gets the real posixMain impl above, so this can't live in appleMain.)
-            val appleNoProcessMain = create("appleNoProcessMain") { dependsOn(nativeMain) }
-            listOf(
-                "iosArm64Main", "iosSimulatorArm64Main", "iosX64Main",
-                "tvosArm64Main", "tvosSimulatorArm64Main", "tvosX64Main",
-                "watchosArm64Main", "watchosDeviceArm64Main", "watchosSimulatorArm64Main", "watchosX64Main",
-            ).forEach { name -> findByName(name)?.dependsOn(appleNoProcessMain) }
-        }
-
         val commonTest by getting {
             dependencies {
                 implementation(kotlin("test"))
@@ -231,7 +203,7 @@ kotlin {
         // The shared smoke suite — the abstract FfmpegSmokeTest (its @Test methods), the check bodies,
         // and the FfmpegTestConfig — lives here, run by every desktop target that can spawn a process
         // (JVM and desktop-native). NOT in commonTest (iOS inherits that and can't exec). The concrete
-        // subclass (KmpProcessTest) is generated into jvmTest/posixTest.
+        // subclass (KmpProcessTest) is generated into jvmTest.
         val processTest by creating { dependsOn(commonTest) }
 
         // Host `actual` of FfmpegTestConfig = the build-time generated paths. Added straight to each
@@ -240,15 +212,6 @@ kotlin {
         jvmTest.get().apply {
             dependsOn(processTest)
             kotlin.srcDir(generateFfmpegTestConfig)
-        }
-
-        // Shared desktop-native test source set (mirrors posixMain).
-        val posixTest by creating {
-            dependsOn(processTest)
-            kotlin.srcDir(generateFfmpegTestConfig)
-        }
-        listOf("macosX64Test", "macosArm64Test", "linuxX64Test", "linuxArm64Test").forEach { name ->
-            findByName(name)?.dependsOn(posixTest)
         }
 
         // Instrumented (on-device) tests: the packaged binary per ABI and the ymix server

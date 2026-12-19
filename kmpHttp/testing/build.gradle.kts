@@ -14,8 +14,6 @@ kotlin {
 
     // The full apple set, matching :kmpHttp:core — its commonTest depends on this module, so
     // every target core compiles tests for must exist here too (watchos/tvos included).
-    withAppleTargets()
-    withLinuxTargets()
 
     applyDefaultHierarchyTemplate()
 

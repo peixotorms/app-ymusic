@@ -4,9 +4,13 @@ This file provides guidance to AI coding agents working with code in this reposi
 
 Machine-local dev notes are imported when present: @~/.agents/AGENTS.md
 
+## This fork
+
+This is an Android-only fork (phones, tablets, Android TV, Android Auto). `desktopApp/`, `desktopRust/`, `iosApp/`, `iosAppKotlin/`, `telemetry/`, `spikes/`, `tools/`, `playground/`, `compat/` and the Docker test image were removed in the 4.0.29 sync, together with ymix, ymusic accounts, the in-app updater and crash reporting. Read [`UPSTREAM_MERGING.md`](UPSTREAM_MERGING.md) before merging upstream. The shared modules have two targets only: Android (the app) and JVM. The JVM target is not a desktop app: it exists because the unit tests run on it (`./gradlew jvmTest`). The iOS, macOS and Linux native targets, their source sets (`iosMain`, `appleMain`, `nativeMain`, `nonJvmMain` and similar), `:kmpHttp:curl` and `:kmpHttp:json-benchmark` were removed; do not add them back.
+
 ## Project Overview
 
-YMusic V4 is a complete rewrite of `YMusicLegacy` (the previous YMusic Android app) on new tech stacks: Kotlin Multiplatform + Compose Multiplatform, targeting Android, desktop JVM, and iOS. The legacy sources are not published; if you have a copy it sits at `YMusicLegacy/` (gitignored) for reference.
+YMusic V4 is a complete rewrite of `YMusicLegacy` (the previous YMusic Android app) on new tech stacks: Kotlin Multiplatform + Compose Multiplatform, upstream targets Android, desktop and iOS; this fork ships Android only. The legacy sources are not published; if you have a copy it sits at `YMusicLegacy/` (gitignored) for reference.
 
 ## Modules
 
@@ -24,17 +28,14 @@ Each module has a one-line summary here; deeper detail lives in the module's own
 - **`:dynamic-engine`** — the engine host: `DynamicEngine` + `DynamicEngineManager` (remote-update) and `DynamicEnginePlayer` (JS MSE stubs → C `:mse`); host protocols http/cookies/cache/settings. → [`dynamic-engine/README.md`](dynamic-engine/README.md), protocol spec [`quickjs/HOST_PROTOCOLS.md`](quickjs/HOST_PROTOCOLS.md)
 - **`:quickjs`** — our own QuickJS binding (vendored Bellard QuickJS, V8-shaped toString/stack/eval(TrustedScript)): a duplex flow-controlled pipe transport (JNI on jvm/android, cinterop on Apple/linux) under a multiplexed `Pipe` layer in commonMain (`QuickJsRuntime`), streaming native JSON, bytecode precompile; ships NO JS (the `:engine-js` bundle is evaled once at create). → [`quickjs/README.md`](quickjs/README.md)
 - **`:player`** — the cross-platform playback layer: narrow `MediaEngine` SPI + `Player` facade, all tunables in one `PlaybackConfig` (audio-only = quality `"zero"`), one shared video container each engine owns its surface inside; backends AVFoundation / ExoPlayer / ffmpeg local (desktop) + MSE YouTube (Android/desktop/iOS). → [`player/README.md`](player/README.md)
-- **`:mse`** — C leftover+ffmpeg MSE host for JS `__mse*` (`mse/native`); QuickJS attaches host+vtable. JNI is `setVideoSurface`. JVM blits bitmaps, Android Media3 AudioSink + MediaCodec into TextureView (libav blit if that fails), iOS polls `copyFrame`. → [`mse/README.md`](mse/README.md)
+- **`:mse`** — C leftover+ffmpeg MSE host for JS `__mse*` (`mse/native`); QuickJS attaches host+vtable. JNI is `setVideoSurface`. Android: Media3 AudioSink + MediaCodec into TextureView (libav blit if that fails). The C is built for Android only in this fork; the JVM target only compiles. → [`mse/README.md`](mse/README.md)
 - **`:yt-media`** — pure-Kotlin googlevideo SABR/UMP protocol + the download logic and player cache built on it; knows nothing about WebView/JS/player — everything per video is fed in as plain data (`SabrStreamSpec`). → [`yt-media/README.md`](yt-media/README.md)
 - **`:download`** — the offline Download Manager: task queue + store over `:media-store`, SABR downloads via `:yt-media`, ffmpeg mux via `:kmpFfmpeg` (audio-only stays raw m4a, no ffmpeg).
 - **`:image-loader`** — our own simple Compose image loader: everything is a fetcher (network on DiskLruCache, file, custom schemes), view-size scaled decode, memory LRU + optional scaled disk cache, LIFO concurrency gate, `AsyncImage`. → [`image-loader/README.md`](image-loader/README.md)
 - **`:commonUi`** — the shared Compose Multiplatform app UI (drawer nav, Discover feed/search, Library, mini-player + Now Playing, settings) over `AppGraph`; localized into every `values-*` locale via compose-resources — NEVER hardcode UI text; a new string goes into ALL locales. → [`commonUi/README.md`](commonUi/README.md)
-- **`:desktopApp`** — the JVM desktop product shell (`./gradlew :desktopApp:run`): MSE YouTube + ffmpeg local engines, file-backed media store + scanner. → [`desktopApp/README.md`](desktopApp/README.md)
-- **`:androidApp`** — the Android product shell (plain AGP 9 application module) booting the shared `App` over ExoPlayer + MSE YouTube (WebView is login + cookie store). → [`androidApp/README.md`](androidApp/README.md)
-- **`iosApp`** *(not a Gradle module — the Xcode shell)* — the iOS product shell: SwiftUI `@main` hosting the same shared Compose `App` from the `:commonUi` framework, over AVFoundation local + MSE YouTube engines. → [`iosApp/README.md`](iosApp/README.md)
+- **`:androidApp`** — the Android product shell (plain AGP 9 application module) booting the shared `App` over ExoPlayer + MSE YouTube (WebView is login + cookie store); its `res/values-*` strings follow the same every-locale rule as `:commonUi`. → [`androidApp/README.md`](androidApp/README.md)
 - **`:log-store`** — the app log: one SQLite table (`logs.db`) every layer writes through `DbLogger`, read by the feedback export and by the lines an error event takes to Sentry. → [`log-store/README.md`](log-store/README.md)
 - **`:settings`** — typed key-value `SettingsStore` (StateFlow reads, per-key distinct), in-memory + JVM Properties-file impls, `AppSettings` descriptors (hl/gl/theme accent/uiLanguage — hl/gl is InnerTube content language/region, uiLanguage is the app chrome; kept independent). Android persistence = the shell's SharedPreferences-backed store (`androidApp/PrefsSettingsStore`).
-- **`:playground`** — Compose MP MSE YouTube lab (`YtMsePlayerScreen` + native blit hole) on JVM, iOS, and Android (`:playground-android`). → [`playground/README.md`](playground/README.md)
 
 ## Fork maintenance
 
@@ -106,6 +107,7 @@ Commit every change before the session ends. One logical change per commit.
 Never leave a working tree of mixed experiments uncommitted: later we cannot
 tell what used to work, what broke it, or why (engine-js vs native MSE vs player vs UI).
 
+- **One branch per feature or fix area**, cut from `master` and merged back with `git merge --no-ff`, so each change lands as a single merge commit — the one link its changelog line points to. Related work shares one branch (all of a topic's fixes and follow-ups, e.g. every local-thumbnail fix, as commits on one branch) — never a branch per small commit or stacked branch chains. Never batch unrelated work on one branch; a follow-up to an already-merged feature gets its own branch.
 - Message: what changed and why, not a diary of tool calls.
 - Do not mix unrelated work (engine-js vs `:mse` host vs player vs UI) in one commit.
 - Do not `git push` unless the user asks.
@@ -116,10 +118,10 @@ tell what used to work, what broke it, or why (engine-js vs native MSE vs player
 
 ### Release flow
 On the current working branch:
-1. Bump `ymusic.versionName` (`gradle.properties`) and versionCode +1 in `androidApp/build.gradle.kts`, `desktopApp/build.gradle.kts` (`desktopVersionCode`), `iosApp/iosApp/Info.plist`.
-2. In `CHANGELOG.md`, rename `## Unreleased` to the version.
+1. Bump `ymusic.versionName` and `ymusic.versionCode` +1 in `gradle.properties` — the app version. In this fork it follows the upstream release last synced with.
+2. In `CHANGELOG.md`, rename `## Unreleased` to the version. Sections go NEW, FIXED, IMPROVED. Each entry is one short user-readable line saying what is new or what was fixed — never why it broke or how it was fixed (advanced readers follow the link) — followed by its link: the branch's merge commit, plus single commits only for work that didn't come through its own branch.
 3. In `error-codes.txt`, flip shipped `-` rows to `D`.
-4. Tag the commit: `hotfix-v<version>` for a hotfix, `release-v<version>` for a release. The tag message is the update dialog's release notes, **per platform**: each platform's lines go under its `[android]` / `[macos]` / `[windows]` / `[linux]` header (repeat a line under each header it applies to); a message without headers goes to every platform, and an unknown header fails the release job. Each platform's notes: at most 7 lines of ≤40 chars (the dialog cuts off the rest), no title (the dialog shows the version); when there is more, the last line says so and points to the full changelog:
+4. Tag the commit: `hotfix-v<version>` for a hotfix, `release-v<version>` for a release, `prerelease-v<version>` for a test build (same full artifact set in a draft GitHub prerelease, no CHANGELOG section, Sentry environment `beta`; steps 1–3 don't apply). The tag message is the update dialog's release notes, **per platform**: each platform's lines go under its `[android]` / `[macos]` / `[windows]` / `[linux]` header (repeat a line under each header it applies to); a message without headers goes to every platform, and an unknown header fails the release job. Each platform's notes: at most 7 lines of ≤40 chars (the dialog cuts off the rest), no title (the dialog shows the version); when there is more, the last line says so and points to the full changelog:
    ```
    git tag -a release-v4.0.6 -m "[android]
    Fix: crash on picture-in-picture

@@ -8,9 +8,7 @@ plugins {
     id("com.android.kotlin.multiplatform.library")
 }
 
-// ---------------------------------------------------------------------------------------------
-// Native (Kotlin/Native) QuickJS static lib: compiled per Konan target and linked into the klib.
-// ---------------------------------------------------------------------------------------------
+// The vendored QuickJS C sources the JNI libraries (host JVM and Android NDK) are built from.
 val nativeSrc: File = run {
     val raw = (findProperty("quickjs.nativeDir") as String?)?.trim().orEmpty()
     if (raw.isEmpty()) {
@@ -23,54 +21,6 @@ val nativeSrc: File = run {
         resolved
     }
 }
-val nativeLibTasks = mutableListOf<TaskProvider<Exec>>()
-
-fun sdkPath(sdk: String): String =
-    ProcessBuilder("xcrun", "--sdk", sdk, "--show-sdk-path").start()
-        .inputStream.bufferedReader().readText().trim()
-
-// clang arch + sysroot per Konan target. Linux compiles with the host clang on a Linux CI box.
-fun clangArch(targetName: String): List<String> = when (targetName) {
-    "macosX64" -> listOf("-arch", "x86_64")
-    "macosArm64" -> listOf("-arch", "arm64")
-    "iosX64" -> listOf("-arch", "x86_64", "-isysroot", sdkPath("iphonesimulator"), "-mios-simulator-version-min=12.0")
-    "iosSimulatorArm64" -> listOf("-arch", "arm64", "-isysroot", sdkPath("iphonesimulator"), "-mios-simulator-version-min=12.0")
-    "iosArm64" -> listOf("-arch", "arm64", "-isysroot", sdkPath("iphoneos"), "-miphoneos-version-min=12.0")
-    else -> emptyList() // linuxX64: host clang on a Linux builder
-}
-
-fun nativeLibDir(targetName: String) =
-    layout.buildDirectory.dir("quickjs-native/$targetName").get().asFile
-
-fun registerNativeLib(targetName: String): TaskProvider<Exec> {
-    val taskName = "buildQjsCore${targetName.replaceFirstChar { it.uppercase() }}"
-    tasks.findByName(taskName)?.let {
-        @Suppress("UNCHECKED_CAST")
-        return tasks.named(taskName) as TaskProvider<Exec>
-    }
-    val out = nativeLibDir(targetName)
-    val task = tasks.register<Exec>(taskName) {
-        doFirst { out.mkdirs() }
-        inputs.dir(nativeSrc)
-        outputs.file(File(out, "libqjscore.a"))
-        workingDir(out)
-        val srcFiles = mutableListOf(
-            "quickjs/quickjs.c", "quickjs/cutils.c", "quickjs/libregexp.c",
-            "quickjs/libunicode.c", "quickjs/dtoa.c", "quickjs_native.c", "quickjs_json.c",
-            "quickjs_pipe.c", "quickjs_hostfn.c", "quickjs_web.c",
-            "quickjs_mse.c",
-        )
-        if (nativeSrc.resolve("quickjs_bg_trace.c").isFile) srcFiles += "quickjs_bg_trace.c"
-        val srcs = srcFiles.joinToString(" ") { "'${nativeSrc.resolve(it)}'" }
-        val arch = clangArch(targetName).joinToString(" ")
-        val cmd = "set -e; cc $arch -O2 -w -funsigned-char -DCONFIG_VERSION='\"2026-06-04\"' -D_GNU_SOURCE " +
-            "-I'${nativeSrc.resolve("quickjs")}' -I'$nativeSrc' -c $srcs && ar rcs libqjscore.a *.o"
-        commandLine("bash", "-c", cmd)
-    }
-    nativeLibTasks.add(task)
-    return task
-}
-
 kotlin {
     // expect/actual classes are Beta; opt in (same as the kmpHttp modules).
     targets.all {
@@ -90,7 +40,7 @@ kotlin {
 
     android {
         namespace = "io.ymusic.quickjs"
-        compileSdk = Versions.compileSdk
+        compileSdk { version = release(Versions.compileSdk) { minorApiLevel = Versions.compileSdkMinor } }
         minSdk = Versions.minSdk
         // Extract the .so to disk so System.loadLibrary always finds a real file.
         packaging { jniLibs { useLegacyPackaging = true } }
@@ -112,29 +62,6 @@ kotlin {
             }
         }
     }
-
-    // Same QuickJS cinterop for every native target (host-gated). The per-target static lib is
-    // embedded INTO the cinterop klib (konan `included/…`), so it propagates to consumers
-    // automatically — a downstream module links it with no linkerOpts of its own. (This is how
-    // quickjs-kt ships: its klib carries `default/targets/<t>/included/libquickjs_<t>.a`.)
-    val configureQuickJs: org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget.() -> Unit = {
-        val targetName = name
-        val libTask = registerNativeLib(targetName)
-        val libDir = nativeLibDir(targetName)
-        compilations.getByName("main").cinterops.create("qjs") {
-            defFile(project.file("native/cinterop/qjs.def"))
-            includeDirs(nativeSrc)
-            extraOpts("-libraryPath", libDir.absolutePath)
-        }
-        // cinterop reads libqjscore.a to embed it: build it first, and re-embed when it changes.
-        tasks.named("cinteropQjs${targetName.replaceFirstChar { it.uppercase() }}").configure {
-            dependsOn(libTask)
-            inputs.file(libDir.resolve("libqjscore.a"))
-        }
-    }
-    withMacosTargets(configureQuickJs)
-    withIosTargets(configureQuickJs)
-    withLinuxTargets(configureQuickJs)
 
     applyDefaultHierarchyTemplate()
 
@@ -168,9 +95,6 @@ kotlin {
         }
     }
 }
-
-// (The static lib now rides inside the cinterop klib — see configureQuickJs — so the final link
-// picks it up automatically, and cinterop's inputs.file tracks it for rebuilds. No per-link wiring.)
 
 // ---------------------------------------------------------------------------------------------
 // JVM JNI library (CMake): builds libquickjsjni for the host, bundled into the jar for consumers.

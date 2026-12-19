@@ -1,5 +1,7 @@
 # `:dynamic-engine`
 
+> **Fork note:** this fork is Android only. Parts of this document that describe iOS, macOS, Linux-native or desktop code refer to upstream; that code is not in this repository. The JVM target exists only to run the unit tests. See [UPSTREAM_MERGING.md](../UPSTREAM_MERGING.md).
+
 Module detail for the one-line summary in the root [`AGENTS.md`](../AGENTS.md) — read this before working inside the module.
 
 - **Role** — the engine host: wraps `:quickjs` (`DynamicEngine`) and serves host protocols to the
@@ -57,15 +59,15 @@ Module detail for the one-line summary in the root [`AGENTS.md`](../AGENTS.md) �
   plus native `:mse` (or pipe MSE in tests). App commands are
   `player/init|load|play|pause|seek|stop|setSpeed|status|mintPo`. Host opens `listen/player/status` and
   `listen/player/catalog` to subscribe (JS pushes; host close unsubscribes), same as
-  `player/caption`. Native MSE events: C/JNI `MseJsEventBridge.fire` → `DynamicEngine.fire` →
+  `player/caption`. The status `gain` group is base.js's loudness normalization: the value it writes to
+  the media element's `volume`, which the host multiplies into the app volume. Native MSE events: C/JNI `MseJsEventBridge.fire` → `DynamicEngine.fire` →
   `"event"` pipe → JS `ymix.onEvent`. Pass the scraping [DynamicEngineManager] as
   `main` so player JS `open("host/main/"+command)` is a one-way host proxy (homepage
   `get_player_config` for minter EVENT_ID + `ytAtN` program). Content PO is homepage minter
   (GenerateIT + OWL `wpc.m`) **before** `base.js`; KEVLAR_WATCH `Application.create` then
   `loadVideoById`. Minter internals stay on `HttpRequest`; eval'd `base.js` SABR uses `fetch`.
   `orig/env.raw.js` is the Chrome 151 snapshot surface (filled PDF `navigator.plugins`, not empty
-  `{length:5}`). Do **not** carry discover `CONFIG_BBD` traps. Playground **MSE** tab:
-  `./gradlew :playground:run`.
+  `{length:5}`). Do **not** carry discover `CONFIG_BBD` traps.
 
 - **Planned** — file / fs / sqlite; `base.js` bootstrap inside `DynamicEnginePlayer`.
 

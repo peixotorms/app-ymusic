@@ -1,5 +1,7 @@
 package io.ymusic.ui
 
+import io.ymusic.download.DownloadState
+import io.ymusic.download.DownloadTask
 import io.ymusic.dynamicengine.yt.YtFeedItem
 import io.ymusic.dynamicengine.yt.YtFeedPage
 import io.ymusic.dynamicengine.yt.YtThumb
@@ -13,11 +15,14 @@ import io.ymusic.player.PlayerError
 import io.ymusic.player.QueueOrigin
 import io.ymusic.player.QueueSource
 import io.ymusic.player.QueueState
+import io.ymusic.player.isEnded
 import io.ymusic.ui.playhistory.PlayAgainSession
 import kmpcommon.log.Logger
 import kmpcommon.log.info
 import kmpcommon.uri.Uri
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -73,6 +78,8 @@ class PlaybackCoordinator(
                         log.log(Logger.Level.WARN, "folder access lost id=$id: ${err.message}", err.cause)
                     } else if (err != null && err.code == "network") {
                         log.log(Logger.Level.WARN, "network id=$id: ${err.message}", err.cause)
+                    } else if (err != null && err.code == PlayerError.PLAYBACK_UNAVAILABLE) {
+                        log.log(Logger.Level.WARN, "playback unavailable id=$id: ${err.message}")
                     } else if (err != null) {
                         log.captureError(
                             TechnicalException(err.code, err.message ?: "player error", cause = err.cause),
@@ -153,19 +160,28 @@ class PlaybackCoordinator(
         )
     }
 
+    private var lastRequest: QueueRequest? = null
+    private var lastRequestQueueId: String? = null
+
     /** Play [video] now with its radio (a YouTube Mix) as the rest of the queue, loading as it plays;
      *  its related videos when YouTube has no radio for it. */
     fun playNow(video: YtFeedItem) {
-        player.setQueue(
-            listOf(video.toYtMedia()),
-            source = NextQueueSource.radio(graph.engines, video.id, log?.fork("queue-source")),
-            origin = QueueOrigin.Radio,
-        )
+        val items = listOf(video.toYtMedia())
+        startOnce(queueRequest(QueueOrigin.Radio, items, 0, "radio:${video.id}")) {
+            player.setQueue(
+                items,
+                source = NextQueueSource.radio(graph.engines, video.id, log?.fork("queue-source")),
+                origin = QueueOrigin.Radio,
+            )
+        }
     }
 
     /** Play [video] alone — no radio. */
     fun playSingle(video: YtFeedItem) {
-        player.setQueue(listOf(video.toYtMedia()), origin = QueueOrigin.Single)
+        val items = listOf(video.toYtMedia())
+        startOnce(queueRequest(QueueOrigin.Single, items, 0, null)) {
+            player.setQueue(items, origin = QueueOrigin.Single)
+        }
     }
 
     /** Play [videos] as the queue (a playlist page), starting at [startIndex]; [source] loads the rest of
@@ -175,14 +191,11 @@ class PlaybackCoordinator(
         if (all.isEmpty()) return
         val selected = startIndex.coerceIn(0, all.lastIndex)
         val offset = if (selected >= PlaylistQueueSource.LIMIT) minOf(selected, all.size - PlaylistQueueSource.LIMIT) else 0
-        val playable = all.drop(offset).take(PlaylistQueueSource.LIMIT)
-        player.setQueue(
-            playable.map { it.toYtMedia() },
-            playIndex = selected - offset,
-            shuffle = shuffle,
-            source = source,
-            origin = QueueOrigin.Playlist,
-        )
+        val items = all.drop(offset).take(PlaylistQueueSource.LIMIT).map { it.toYtMedia() }
+        val index = selected - offset
+        startOnce(queueRequest(QueueOrigin.Playlist, items, index, source?.let { "playlist" }, shuffle)) {
+            player.setQueue(items, playIndex = index, shuffle = shuffle, source = source, origin = QueueOrigin.Playlist)
+        }
     }
 
     /** Play the playlist at [url] from [videoId], [page] being its loaded first page; the rest of the list
@@ -201,25 +214,54 @@ class PlaybackCoordinator(
 
     /** Play local library [songs] as the queue, starting at [index]. [shuffle] null keeps the user's shuffle mode. */
     fun playLocal(songs: List<MediaStoreItem>, index: Int, shuffle: Boolean? = null) {
-        player.setQueue(songs.map { it.toLocalMedia() }, playIndex = index, origin = QueueOrigin.Library, shuffle = shuffle)
+        val items = songs.map { it.toLocalMedia() }
+        startOnce(queueRequest(QueueOrigin.Library, items, index, null, shuffle)) {
+            player.setQueue(items, playIndex = index, origin = QueueOrigin.Library, shuffle = shuffle)
+        }
     }
 
     /** Play just [song] now (queue of one). */
     fun playLocalSingle(song: MediaStoreItem) {
-        player.setQueue(listOf(song.toLocalMedia()), origin = QueueOrigin.Single)
+        val items = listOf(song.toLocalMedia())
+        startOnce(queueRequest(QueueOrigin.Single, items, 0, null)) {
+            player.setQueue(items, origin = QueueOrigin.Single)
+        }
     }
 
     /**
-     * Play a finished download now (queue of one). Its library item when the store has indexed it —
-     * same id, tags and embedded-cover art as the Library; else the file by uri with [videoId]'s
-     * thumbnail, resolved at the view size by the `art:` fetcher.
+     * Play the finished [downloads] as the queue, in order, starting at the one with [startId]. Each is its
+     * library item when the store has indexed it — same id, tags and embedded-cover art as the Library;
+     * else the file by uri with its video's thumbnail, resolved at the view size by the `art:` fetcher.
      */
-    suspend fun playDownloaded(uri: String, videoId: String, title: String, artist: String?) {
-        val item = mediaStore?.findItemByUri(Uri.parse(uri))?.toLocalMedia() ?: run {
-            val art = if (mediaStore != null) youtubeArtUrl(videoId) else youtubeThumbUrl(videoId)
-            PlayableItem.LocalMedia(uri = uri, title = title, artist = artist, thumbnailUrl = art)
+    suspend fun playDownloads(downloads: List<DownloadTask>, startId: String) {
+        val finished = downloads.mapNotNull { task -> task.fileUri?.takeIf { task.state == DownloadState.COMPLETED }?.let { task to it } }
+        val startIndex = finished.indexOfFirst { (task, _) -> task.id == startId }
+        if (startIndex < 0) return
+        val store = mediaStore
+        val downloadsLog = log?.fork("play-downloads")
+        val items = withContext(Dispatchers.IO) {
+            finished.map { (task, uri) ->
+                val libraryItem = try {
+                    store?.findItemByUri(Uri.parse(uri))
+                } catch (c: kotlinx.coroutines.CancellationException) {
+                    throw c
+                } catch (e: Exception) {
+                    downloadsLog?.log(Logger.Level.WARN, "library lookup failed", e)
+                    null
+                }
+                libraryItem?.toLocalMedia() ?: PlayableItem.LocalMedia(
+                    uri = uri,
+                    title = task.title,
+                    artist = task.artist,
+                    thumbnailUrl = if (store != null) youtubeArtUrl(task.videoId) else youtubeThumbUrl(task.videoId),
+                    loudnessGainDb = task.loudnessGainDb,
+                    videoId = task.videoId,
+                )
+            }
         }
-        player.setQueue(listOf(item), origin = QueueOrigin.Downloads)
+        startOnce(queueRequest(QueueOrigin.Downloads, items, startIndex, null)) {
+            player.setQueue(items, playIndex = startIndex, origin = QueueOrigin.Downloads)
+        }
     }
 
     /**
@@ -231,25 +273,57 @@ class PlaybackCoordinator(
         val store = playHistory?.playAgain ?: return false
         val (saved, items) = store.load(session.queueId) ?: return false
         if (items.isEmpty()) return false
-        player.setQueue(
-            items,
-            playIndex = saved.queueIndex.coerceIn(0, items.lastIndex),
-            startPositionMs = if (fromBeginning || !saved.resumesMidItem) 0L else saved.positionMs,
-            origin = QueueOrigin.Resume,
-            queueId = saved.queueId,
-            source = saved.sourceToken?.let { NextQueueSource.resume(it, graph.engines, items, log?.fork("queue-source")) },
-        )
+        val index = saved.queueIndex.coerceIn(0, items.lastIndex)
+        startOnce(queueRequest(QueueOrigin.Resume, items, index, "resume:${saved.queueId}:$fromBeginning")) {
+            player.setQueue(
+                items,
+                playIndex = index,
+                startPositionMs = if (fromBeginning || !saved.resumesMidItem) 0L else saved.positionMs,
+                origin = QueueOrigin.Resume,
+                queueId = saved.queueId,
+                source = saved.sourceToken?.let { NextQueueSource.resume(it, graph.engines, items, log?.fork("queue-source")) },
+            )
+        }
         return true
     }
 
-    /** Queue [song] right after the current item. */
-    fun queueLocalNext(song: MediaStoreItem) {
-        player.addToPlayNext(listOf(song.toLocalMedia()))
+    /**
+     * Child-proofing: runs [start] unless [request] repeats the last one while the queue it made is
+     * still on its item. A repeat tap then reloads nothing; a paused item resumes. An ended or failed
+     * item, a different item or a queue replaced since all start again.
+     */
+    private inline fun startOnce(request: QueueRequest, start: () -> Unit) {
+        // A TV goes straight to the full-screen video, as TV apps do.
+        if (platformIsTelevision) {
+            graph.nowPlayingQueueShown.value = false
+            graph.pip.fullscreenRequested.value = true
+            graph.pip.nowPlayingOpen.value = true
+        }
+        val queue = player.queue.value
+        val status = player.status.value
+        val repeat = request == lastRequest &&
+            queue.queueId != null &&
+            queue.queueId == lastRequestQueueId &&
+            itemId(queue.currentItem) == request.itemIds.getOrNull(request.index) &&
+            !status.state.isEnded() &&
+            status.error == null
+        if (repeat) {
+            if (!status.playWhenReady) player.play()
+            return
+        }
+        start()
+        lastRequest = request
+        lastRequestQueueId = player.queue.value.queueId
     }
 
-    /** Append [song] to the end of the queue. */
-    fun queueLocalLast(song: MediaStoreItem) {
-        player.add(listOf(song.toLocalMedia()))
+    /** Queue [songs], in order, right after the current item. */
+    fun queueLocalNext(songs: List<MediaStoreItem>) {
+        player.addToPlayNext(songs.map { it.toLocalMedia() })
+    }
+
+    /** Append [songs], in order, to the end of the queue. */
+    fun queueLocalLast(songs: List<MediaStoreItem>) {
+        player.add(songs.map { it.toLocalMedia() })
     }
 
     fun playNext(video: YtFeedItem) {
@@ -286,6 +360,18 @@ class PlaybackCoordinator(
         }
     }
 }
+
+/** What a play tap asked for, compared by value to spot a repeat tap ([PlaybackCoordinator.startOnce]). */
+private data class QueueRequest(
+    val origin: QueueOrigin,
+    val itemIds: List<String>,
+    val index: Int,
+    val source: String?,
+    val shuffle: Boolean? = null,
+)
+
+private fun queueRequest(origin: QueueOrigin, items: List<PlayableItem>, index: Int, source: String?, shuffle: Boolean? = null) =
+    QueueRequest(origin, items.map(::itemId), index, source, shuffle)
 
 /** One line per playback-state change — what a report needs for buffering / black screen / stuck. */
 private fun itemId(item: PlayableItem?): String = when (item) {
@@ -339,6 +425,8 @@ fun MediaStoreItem.toLocalMedia() = PlayableItem.LocalMedia(
     album = album,
     thumbnailUrl = localArtUrl(this),
     durationMs = durationMs,
+    loudnessGainDb = loudnessGainDb,
+    videoId = youtubeVid,
 )
 
 /** A scraped video as a self-describing queue item — keeps just what the UI + downloads need. */

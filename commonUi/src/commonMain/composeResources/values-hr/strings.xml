@@ -202,6 +202,12 @@
     <string name="menu_remove_from_playlist">Ukloni s popisa za reprodukciju</string>
     <string name="playlist_delete_title">Izbrisati popis?</string>
     <string name="playlist_delete_message">„%1$s” bit će uklonjen. Pjesme ostaju u vašoj zbirci.</string>
+    <plurals name="playlist_remove_selected_title">
+        <item quantity="one">Ukloniti %1$d pjesmu s popisa za reprodukciju?</item>
+        <item quantity="few">Ukloniti %1$d pjesme s popisa za reprodukciju?</item>
+        <item quantity="other">Ukloniti %1$d pjesama s popisa za reprodukciju?</item>
+    </plurals>
+    <string name="playlist_remove_selected_message">Pjesme ostaju u vašoj zbirci.</string>
     <string name="add_to_playlist_new">Novi popis…</string>
     <string name="playlist_recent_play">Nedavno reproducirano</string>
     <string name="playlist_top_tracks">Najbolje pjesme</string>
@@ -279,6 +285,10 @@
     <string name="cd_search">Traži</string>
     <string name="cd_back">Natrag</string>
     <string name="cd_clear">Očisti</string>
+    <string name="cd_voice_search">Glasovno pretraživanje</string>
+    <string name="voice_search_press_ok">Pritisnite OK za glasovno pretraživanje</string>
+    <string name="voice_search_listening">Slušam…</string>
+    <string name="voice_search_missed">Nije razumljivo. Pritisnite OK da biste pokušali ponovno</string>
     <string name="cd_close">Zatvori</string>
     <string name="cd_more">Više</string>
     <string name="cd_collapse">Sažmi</string>
@@ -288,10 +298,14 @@
     <string name="cd_download">Preuzmi</string>
     <string name="cd_fullscreen">Cijeli zaslon</string>
     <string name="cd_exit_fullscreen">Izađi iz cijelog zaslona</string>
+    <string name="cd_show_queue">Prikaži red</string>
+    <string name="cd_hide_queue">Sakrij red</string>
     <string name="cd_fit_video">Prilagodi videozapis</string>
     <string name="cd_fill_video">Ispuni zaslon</string>
-    <string name="cd_lock_rotation">Zaključaj rotaciju</string>
-    <string name="cd_unlock_rotation">Otključaj rotaciju</string>
+    <string name="cd_screen_rotation">Zakretanje zaslona</string>
+    <string name="rotation_lock_landscape">Zaključaj vodoravno</string>
+    <string name="rotation_lock_portrait">Zaključaj okomito</string>
+    <string name="rotation_free">Slobodno zakretanje</string>
     <string name="cd_rewind10">Premotaj 10 sekundi unatrag</string>
     <string name="cd_forward10">Premotaj 10 sekundi unaprijed</string>
     <string name="cd_repeat_off">Ponavljanje: isključeno</string>
@@ -396,6 +410,8 @@
     <string name="settings_audio_focus_apps">Pauziraj kada druge aplikacije reproduciraju zvuk</string>
     <string name="settings_sponsor_block">SponsorBlock</string>
     <string name="settings_sponsor_block_hint">Automatski preskače sponzorirane dijelove u YouTube videozapisima. Za pojedini videozapis isključite na zaslonu Sada svira. (https://sponsor.ajay.app, CC BY-NC-SA 4.0)</string>
+    <string name="settings_stable_volume">Stabilna glasnoća</string>
+    <string name="settings_stable_volume_hint">Ujednačuje glasne i tihe dijelove i reproducira svaku pjesmu sličnom glasnoćom.</string>
     <string name="sponsor_block_included">SponsorBlock uključen za ovaj videozapis</string>
     <string name="sponsor_block_excluded">SponsorBlock isključen za ovaj videozapis</string>
     <string name="settings_sound">Zvuk</string>
@@ -518,6 +534,13 @@
     <string name="dialog_ok">U redu</string>
     <string name="folder_picker_disabled">Sustavna aplikacija Datoteke je isključena. Uključite je da biste odabrali mapu.</string>
     <string name="folder_picker_open_settings">Otvori postavke</string>
+    <string name="folder_picker_title">Odaberite mapu s glazbom</string>
+    <string name="folder_picker_use_folder">Koristi ovu mapu</string>
+    <string name="folder_picker_empty">Ovdje nema mapa</string>
+    <string name="folder_picker_storage_denied">Da biste odabrali mapu, u postavkama dopustite pristup glazbenim datotekama.</string>
+    <string name="folder_picker_companion_message">Ovaj uređaj nema alat za odabir mapa. Za odabir mapa preuzmite i instalirajte YMusic Files, malu pomoćnu aplikaciju za YMusic, s ove poveznice pa pokušajte ponovno.</string>
+    <string name="folder_picker_companion_update">YMusic Files treba ažurirati da bi radio s ovom verzijom YMusica. Preuzmite i instalirajte najnoviju verziju s ove poveznice pa pokušajte ponovno.</string>
+    <string name="folder_picker_companion_open">Otvori poveznicu</string>
     <string name="folder_picker_missing">Ovaj uređaj nema alat za odabir mape, pa se mapa ne može odabrati.</string>
     <string name="error_supervised_account">Ovaj Google račun je pod nadzorom pa se YouTube ovdje ne može koristiti. Odjavite se ili prijeđite na drugi račun.</string>
     <string name="settings_player_cache">Predmemorija playera</string>
@@ -630,8 +653,11 @@
     <string name="download_quality_medium">Srednja</string>
     <string name="download_quality_best">Najbolja</string>
     <string name="download_kbps">%1$d kbps</string>
-    <string name="downloads_select">Odaberi</string>
-    <string name="downloads_selected_count">Odabrano: %1$d</string>
+    <plurals name="downloads_selected_count">
+        <item quantity="one">Odabrano: %1$d</item>
+        <item quantity="few">Odabrano: %1$d</item>
+        <item quantity="other">Odabrano: %1$d</item>
+    </plurals>
     <string name="settings_audio_buffer_ahead">Međuspremnik zvuka unaprijed</string>
     <string name="cast_play_on">Reproduciraj na</string>
     <string name="cast_this_device">Ovaj uređaj</string>
@@ -664,4 +690,36 @@
     <string name="cast_volume_down">Volume down</string>
     <string name="cast_mute">Mute</string>
     <string name="cast_unmute">Unmute</string>
+
+    <!-- Windows refused a native library (desktop) -->
+    <string name="native_blocked">Windows je blokirao dio aplikacije YMusic.</string>
+    <string name="media_engine_unavailable">Glazba i videozapisi ovdje se ne mogu reproducirati, ali i dalje možete pregledavati i pretraživati.</string>
+    <string name="native_blocked_help">Na poslovnom ili školskom računalu zamolite administratora da dopusti YMusic. Na vlastitom računalu provjerite Smart App Control u Sigurnosti sustava Windows.</string>
+    <!-- A feed reloading in place (desktop) -->
+    <string name="a11y_refreshing">Osvježavanje</string>
+    <string name="a11y_loading">Učitavanje</string>
+    <!-- Download manager multi-select -->
+    <string name="select_all">Odaberi sve</string>
+    <string name="downloads_action_select">Odaberi</string>
+    <plurals name="downloads_remove_selected_title">
+        <item quantity="one">Ukloniti %1$d preuzimanje s popisa?</item>
+        <item quantity="few">Ukloniti %1$d preuzimanja s popisa?</item>
+        <item quantity="other">Ukloniti %1$d preuzimanja s popisa?</item>
+    </plurals>
+    <string name="downloads_remove_selected_message">Dovršene datoteke ostaju na ovom uređaju.</string>
+    <plurals name="downloads_delete_selected_title">
+        <item quantity="one">Izbrisati %1$d datoteku?</item>
+        <item quantity="few">Izbrisati %1$d datoteke?</item>
+        <item quantity="other">Izbrisati %1$d datoteka?</item>
+    </plurals>
+    <string name="downloads_delete_selected_message">Izbrisane datoteke ne mogu se vratiti.</string>
+    <string name="downloads_cancel_selected">Otkaži preuzimanja</string>
+    <plurals name="downloads_cancel_selected_title">
+        <item quantity="one">Otkazati %1$d preuzimanje?</item>
+        <item quantity="few">Otkazati %1$d preuzimanja?</item>
+        <item quantity="other">Otkazati %1$d preuzimanja?</item>
+    </plurals>
+    <string name="downloads_cancel_selected_message">Dosad preuzeti sadržaj bit će izbrisan.</string>
+    <string name="downloads_cancel_selected_keep">Zadrži</string>
+    <string name="data_dir_unusable">YMusic ne može otvoriti svoju mapu s podacima, %1$s. Provjerite je li to mapa u koju možete pisati, a zatim ponovno otvorite YMusic. (%2$s)</string>
 </resources>

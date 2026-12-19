@@ -28,15 +28,10 @@ kotlin {
 
     android {
         namespace = "io.ymusic.mediastore"
-        compileSdk = Versions.compileSdk
+        compileSdk { version = release(Versions.compileSdk) { minorApiLevel = Versions.compileSdkMinor } }
         minSdk = Versions.minSdk
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
-
-    // Full native matrix (host-gated), matching :kmpHttp:core / :kmpFfmpeg. SQLDelight's native
-    // driver (sqliter) covers every one of these: apple (ios/macos/tvos/watchos) + linux.
-    withAppleTargets()
-    withLinuxTargets()
 
     applyDefaultHierarchyTemplate()
 
@@ -44,8 +39,7 @@ kotlin {
         /**
          * commonMain  (public API + models + impl + SQLDelight-generated DB)
          * ├── jvmMain      → JdbcSqliteDriver
-         * ├── androidMain  → AndroidSqliteDriver
-         * └── nativeMain   → NativeSqliteDriver (apple + linux)
+         * └── androidMain  → AndroidSqliteDriver
          */
         val commonMain by getting {
             dependencies {
@@ -67,14 +61,6 @@ kotlin {
             implementation(Libs.SqlDelight.androidDriver)
         }
 
-        // Null-safe on hosts with no native target configured (e.g. Windows).
-        findByName("nativeMain")?.dependencies {
-            // api (not implementation): the sqliter cinterop carries the `-lsqlite3` linker flag,
-            // which must reach any native binary that links this module (apps + :media-scanner's
-            // test binary) — a transitive `implementation` drops it and the link fails.
-            api(Libs.SqlDelight.nativeDriver)
-        }
-
         val commonTest by getting {
             dependencies {
                 implementation(kotlin("test"))
@@ -82,12 +68,9 @@ kotlin {
             }
         }
 
-        // Host test drivers (in-memory): JVM uses the JDBC driver; native uses sqliter in-memory.
+        // Host test driver (in-memory): the JDBC driver.
         jvmTest.dependencies {
             implementation(Libs.SqlDelight.sqliteDriver)
-        }
-        findByName("nativeTest")?.dependencies {
-            implementation(Libs.SqlDelight.nativeDriver)
         }
     }
 }

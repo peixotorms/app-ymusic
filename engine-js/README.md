@@ -74,8 +74,8 @@ Module detail for the one-line summary in the root [`AGENTS.md`](../AGENTS.md) �
     (`:dynamic-engine` `yt/…`, `DynamicEnginePlayer`) before calling a result change safe.
   - Kotlin side, same rules mirrored: a new decoder must tolerate the oldest bundle it may still run with (the
     shell's bundled `engine.js` is the floor), and must fail a job with an E-code, never crash the host.
-  - Verify, don't just reason: `compat/run.sh` runs today's bundles against the host of every shipped tag
-    ([`../compat/README.md`](../compat/README.md)); the release build runs it per tag before drafting a release.
+  - This fork ships its bundles inside the APK and loads no remote bundle, so a bundle only ever runs on the
+    host it was built with. Upstream's per-tag compatibility run (`compat/`) was removed.
 
 - **Headless WEB player** — `logic/player/` (raw `orig/env.raw.js` + PO minter `pot.ts` + `boot.ts`). Homepage
   `get_player_config` (live EVENT_ID + `ytAtN` program) → minter on `HttpRequest` → OWL slot → eval `base.js`

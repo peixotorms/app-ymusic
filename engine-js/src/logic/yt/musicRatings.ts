@@ -55,7 +55,7 @@ onAccept(
       );
       const status = musicRatingOf(root, videoId);
       if (status === undefined)
-        throw new JsEngineErrorImpl("YouTube Music omitted the requested song's rating", "E20165");
+        throw new JsEngineErrorImpl("YouTube Music omitted the requested song's rating", "E28001");
       rating = { "likeStatus": status, "canRate": true };
     }
     const pending = out.writeObjectAsJson(rating);
@@ -71,7 +71,7 @@ onAccept(
     const endpoint = ENDPOINTS[required(args, "status")];
     if (endpoint === undefined) throw JsEngineErrorImpl.parse("invalid YouTube Music rating");
     if (!(await isSignedIn()))
-      throw new JsEngineErrorImpl("YouTube Music rating requires sign-in", "E20166");
+      throw new JsEngineErrorImpl("YouTube Music rating requires sign-in", "E28002");
     const root = await musicJson(
       endpoint,
       { "target": { "videoId": videoId } },
@@ -81,7 +81,7 @@ onAccept(
       root["error"] !== undefined ||
       get(root, "responseContext", "mainAppWebResponseContext", "loggedOut") === true
     ) {
-      throw new JsEngineErrorImpl("YouTube Music rejected the rating", "E20167");
+      throw new JsEngineErrorImpl("YouTube Music rejected the rating", "E28003");
     }
     const pending = out.writeObjectAsJson({});
     if (pending) await pending;

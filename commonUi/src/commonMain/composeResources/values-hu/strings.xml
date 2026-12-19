@@ -199,6 +199,11 @@
     <string name="menu_remove_from_playlist">Eltávolítás a lejátszási listáról</string>
     <string name="playlist_delete_title">Törlöd a lejátszási listát?</string>
     <string name="playlist_delete_message">A(z) „%1$s” törlődik. A dalok a könyvtáradban maradnak.</string>
+    <plurals name="playlist_remove_selected_title">
+        <item quantity="one">Eltávolítasz %1$d dalt a lejátszási listáról?</item>
+        <item quantity="other">Eltávolítasz %1$d dalt a lejátszási listáról?</item>
+    </plurals>
+    <string name="playlist_remove_selected_message">A dalok a könyvtáradban maradnak.</string>
     <string name="add_to_playlist_new">Új lejátszási lista…</string>
     <string name="playlist_recent_play">Legutóbb játszott</string>
     <string name="playlist_top_tracks">Legjobb számok</string>
@@ -275,6 +280,10 @@
     <string name="cd_search">Keresés</string>
     <string name="cd_back">Vissza</string>
     <string name="cd_clear">Törlés</string>
+    <string name="cd_voice_search">Hangalapú keresés</string>
+    <string name="voice_search_press_ok">Nyomja meg az OK gombot a hangalapú kereséshez</string>
+    <string name="voice_search_listening">Figyelés…</string>
+    <string name="voice_search_missed">Nem sikerült értelmezni. Nyomja meg az OK gombot az újrapróbálkozáshoz</string>
     <string name="cd_close">Bezárás</string>
     <string name="cd_more">Továbbiak</string>
     <string name="cd_collapse">Összecsukás</string>
@@ -284,10 +293,14 @@
     <string name="cd_download">Letöltés</string>
     <string name="cd_fullscreen">Teljes képernyő</string>
     <string name="cd_exit_fullscreen">Kilépés a teljes képernyőből</string>
+    <string name="cd_show_queue">Sor megjelenítése</string>
+    <string name="cd_hide_queue">Sor elrejtése</string>
     <string name="cd_fit_video">Videó igazítása</string>
     <string name="cd_fill_video">Képernyő kitöltése</string>
-    <string name="cd_lock_rotation">Forgatás zárolása</string>
-    <string name="cd_unlock_rotation">Forgatás feloldása</string>
+    <string name="cd_screen_rotation">Képernyő elforgatása</string>
+    <string name="rotation_lock_landscape">Zárolás fekvő módban</string>
+    <string name="rotation_lock_portrait">Zárolás álló módban</string>
+    <string name="rotation_free">Szabad forgatás</string>
     <string name="cd_rewind10">10 másodperc vissza</string>
     <string name="cd_forward10">10 másodperc előre</string>
     <string name="cd_repeat_off">Ismétlés: ki</string>
@@ -392,6 +405,8 @@
     <string name="settings_audio_focus_apps">Szüneteltetés, ha más alkalmazás hangot játszik le</string>
     <string name="settings_sponsor_block">SponsorBlock</string>
     <string name="settings_sponsor_block_hint">A szponzorált részek automatikus átugrása a YouTube-videókban. Egy adott videónál a Most szól képernyőn kapcsolható ki. (https://sponsor.ajay.app, CC BY-NC-SA 4.0)</string>
+    <string name="settings_stable_volume">Stabil hangerő</string>
+    <string name="settings_stable_volume_hint">Kiegyenlíti a hangos és halk részeket, és minden dalt hasonló hangerővel játszik le.</string>
     <string name="sponsor_block_included">SponsorBlock bekapcsolva ehhez a videóhoz</string>
     <string name="sponsor_block_excluded">SponsorBlock kikapcsolva ehhez a videóhoz</string>
     <string name="settings_sound">Hang</string>
@@ -510,6 +525,13 @@
     <string name="dialog_ok">OK</string>
     <string name="folder_picker_disabled">A rendszer Fájlok alkalmazása ki van kapcsolva. Kapcsolja be mappa kiválasztásához.</string>
     <string name="folder_picker_open_settings">Beállítások megnyitása</string>
+    <string name="folder_picker_title">Zenemappa kiválasztása</string>
+    <string name="folder_picker_use_folder">Ennek a mappának a használata</string>
+    <string name="folder_picker_empty">Itt nincsenek mappák</string>
+    <string name="folder_picker_storage_denied">Mappa kiválasztásához engedélyezd a zenefájlokhoz való hozzáférést a beállításokban.</string>
+    <string name="folder_picker_companion_message">Ezen az eszközön nincs mappaválasztó. Mappák kiválasztásához töltsd le és telepítsd erről a linkről a YMusic Files-t, a YMusic kis segédalkalmazását, majd próbáld újra.</string>
+    <string name="folder_picker_companion_update">A YMusic Files frissítésre szorul, hogy működjön a YMusic ezen verziójával. Töltsd le és telepítsd a legújabb verziót erről a linkről, majd próbáld újra.</string>
+    <string name="folder_picker_companion_open">Link megnyitása</string>
     <string name="folder_picker_missing">Ezen az eszközön nincs mappaválasztó, ezért nem lehet mappát választani.</string>
     <string name="error_supervised_account">Ez a Google-fiók felügyelt, ezért a YouTube itt nem használható. Jelentkezz ki, vagy válts másik fiókra.</string>
     <string name="settings_player_cache">Lejátszó gyorsítótára</string>
@@ -622,8 +644,10 @@
     <string name="download_quality_medium">Közepes</string>
     <string name="download_quality_best">Legjobb</string>
     <string name="download_kbps">%1$d kbps</string>
-    <string name="downloads_select">Kijelölés</string>
-    <string name="downloads_selected_count">%1$d kijelölve</string>
+    <plurals name="downloads_selected_count">
+        <item quantity="one">%1$d kijelölve</item>
+        <item quantity="other">%1$d kijelölve</item>
+    </plurals>
     <string name="settings_audio_buffer_ahead">Hang előzetes pufferelése</string>
     <string name="cast_play_on">Lejátszás ezen</string>
     <string name="cast_this_device">Ez az eszköz</string>
@@ -656,4 +680,33 @@
     <string name="cast_volume_down">Volume down</string>
     <string name="cast_mute">Mute</string>
     <string name="cast_unmute">Unmute</string>
+
+    <!-- Windows refused a native library (desktop) -->
+    <string name="native_blocked">A Windows letiltotta a YMusic egy részét.</string>
+    <string name="media_engine_unavailable">A zene és a videók itt nem játszhatók le, de továbbra is böngészhetsz és kereshetsz.</string>
+    <string name="native_blocked_help">Munkahelyi vagy iskolai gépen kérd meg a rendszergazdát, hogy engedélyezze a YMusicot. A saját gépeden ellenőrizd a Smart App Control beállítást a Windows biztonságban.</string>
+    <!-- A feed reloading in place (desktop) -->
+    <string name="a11y_refreshing">Frissítés</string>
+    <string name="a11y_loading">Betöltés</string>
+    <!-- Download manager multi-select -->
+    <string name="select_all">Összes kijelölése</string>
+    <string name="downloads_action_select">Kijelölés</string>
+    <plurals name="downloads_remove_selected_title">
+        <item quantity="one">Eltávolítasz %1$d letöltést a listáról?</item>
+        <item quantity="other">Eltávolítasz %1$d letöltést a listáról?</item>
+    </plurals>
+    <string name="downloads_remove_selected_message">A befejezett fájlok ezen az eszközön maradnak.</string>
+    <plurals name="downloads_delete_selected_title">
+        <item quantity="one">Törölsz %1$d fájlt?</item>
+        <item quantity="other">Törölsz %1$d fájlt?</item>
+    </plurals>
+    <string name="downloads_delete_selected_message">A törölt fájlok nem állíthatók vissza.</string>
+    <string name="downloads_cancel_selected">Letöltések megszakítása</string>
+    <plurals name="downloads_cancel_selected_title">
+        <item quantity="one">Megszakítasz %1$d letöltést?</item>
+        <item quantity="other">Megszakítasz %1$d letöltést?</item>
+    </plurals>
+    <string name="downloads_cancel_selected_message">Az eddig letöltött rész törlődik.</string>
+    <string name="downloads_cancel_selected_keep">Megtartás</string>
+    <string name="data_dir_unusable">A YMusic nem tudja megnyitni az adatmappáját (%1$s). Győződj meg róla, hogy olyan mappa, amelybe írhatsz, majd nyisd meg újra a YMusicot. (%2$s)</string>
 </resources>

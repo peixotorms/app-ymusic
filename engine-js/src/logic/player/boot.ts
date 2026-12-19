@@ -7,25 +7,31 @@ import {
   installMseGlobals,
   installPlaybackQuality,
   isLiveDuration,
-  mseCreateObjectURL,
-  mseRevokeObjectURL,
   dumpDrain,
   onLoopAtEnd,
   resetDrainCounts,
 } from "../../protocol/mse";
-import { applyNavigatorLanguages, endLayoutProbes, installOrigEnv } from "./env";
+import {
+  applyChromeShapes,
+  applyNavigatorLanguages,
+  endLayoutProbes,
+  installOrigEnv,
+  startLayoutProbes,
+} from "./env";
 import { installMediaCapabilities } from "./media_caps";
-import { applyHostScreen } from "./device";
+import { applyHostScreen, withEnvScreen } from "./device";
 import { installXhr } from "../yt/xhr";
 import { installFetch } from "../yt/fetch";
 import { executeWithCookies } from "../yt/cookies";
 import { HttpRequest } from "../../protocol/http";
 import { utf8Encode } from "../../transport";
-import { minterFromConfig } from "./pot";
+import { currentMinterId, minterFromConfig, remint } from "./pot";
+import { remintForDownload, setRemintHook } from "./bg_dump";
 import { installPlayerAdStrip } from "./skip_ads";
 import { installSabrIntercept } from "../yt/sabr_http";
 import { installAdaptiveFormatsHeader } from "../yt/sabr_af";
 import { installWatchNextHarvest } from "./watch_next";
+import { installQoeBlock } from "./stats_qoe";
 import { isAudioOnly, setAudioOnly, setYmQuality, ymQuality } from "./audio_only";
 import { isYmLive } from "./live";
 import { channelUrl } from "../yt/parse";
@@ -38,8 +44,9 @@ import {
   onCaptionsChanged,
   selectedCaptionVss,
 } from "./captions";
-import { playerStorageReady } from "./storage";
+import { clearPlayerStorage, isBadStoredValue, playerStorageReady } from "./storage";
 import { applyViewport, viewportHeight, viewportWidth } from "./viewport";
+import { onStableVolumeChange, pullStableVolume, writeDrcPref } from "./stable_volume";
 
 import { playbackBuffer } from "./buffering";
 
@@ -98,6 +105,7 @@ type MoviePlayer = {
   "setAudioTrack"?(track: unknown): unknown;
   "loadVideoById"(id: string | Record<string, unknown>): unknown;
   "getVideoData"(): Record<string, unknown>;
+  "setDrcUserPreference"?(pref: number): void;
   "preloadVideoByPlayerVars"(
     vars: Record<string, unknown>,
     unused?: unknown,
@@ -240,6 +248,9 @@ function onHtmlPause(): void {
 function onHtmlEnded(): void {
   notifyListen("state");
 }
+function onHtmlVolumechange(): void {
+  notifyListen("gain");
+}
 
 function unbindHtmlMediaEvents(): void {
   const v = boundHtmlMedia;
@@ -250,6 +261,7 @@ function unbindHtmlMediaEvents(): void {
   v["removeEventListener"]("play", onHtmlPlay);
   v["removeEventListener"]("pause", onHtmlPause);
   v["removeEventListener"]("ended", onHtmlEnded);
+  v["removeEventListener"]("volumechange", onHtmlVolumechange);
   boundHtmlMedia = null;
 }
 
@@ -265,6 +277,7 @@ function bindHtmlMediaEvents(): void {
   v["addEventListener"]("play", onHtmlPlay);
   v["addEventListener"]("pause", onHtmlPause);
   v["addEventListener"]("ended", onHtmlEnded);
+  v["addEventListener"]("volumechange", onHtmlVolumechange);
 }
 
 let iframeListenBound = false;
@@ -382,82 +395,6 @@ function asNative<T extends Function>(name: string, impl: T): T {
   return impl;
 }
 
-/** e2e C URL is a constructor with createObjectURL. Engine URL is `{createObjectURL}` only. */
-function installNativeUrl(): void {
-  const g = globalThis as unknown as Record<string, unknown>;
-  function urlCtor(this: Record<string, unknown>, url: unknown, base?: unknown) {
-    const o: Record<string, unknown> = this && this !== globalThis ? this : {};
-    let href = String(url == null ? "" : url);
-    let b = "";
-    if (base != null) {
-      b = typeof base === "string" ? base : String((base as Record<string, unknown>)["href"] || "");
-    }
-    if (href.indexOf("://") < 0) {
-      if (href.indexOf("//") === 0) href = "https:" + href;
-      else if (href.charAt(0) === "/") href = "https://www.youtube.com" + href;
-      else href = (b || "https://www.youtube.com/") + href;
-    }
-    let protocol = "https:";
-    let hostname = "www.youtube.com";
-    let pathname = "/";
-    let search = "";
-    let hash = "";
-    const proto = href.indexOf("://");
-    if (proto >= 0) {
-      protocol = href.slice(0, proto + 1);
-      const rest = href.slice(proto + 3);
-      const slash = rest.indexOf("/");
-      const q = rest.indexOf("?");
-      const h = rest.indexOf("#");
-      let hostEnd = rest.length;
-      if (slash >= 0 && slash < hostEnd) hostEnd = slash;
-      if (q >= 0 && q < hostEnd) hostEnd = q;
-      if (h >= 0 && h < hostEnd) hostEnd = h;
-      hostname = rest.slice(0, hostEnd);
-      pathname = slash >= 0 ? rest.slice(slash) : "/";
-    } else {
-      pathname = href.charAt(0) === "/" ? href : "/" + href;
-    }
-    const qi = pathname.indexOf("?");
-    const hi = pathname.indexOf("#");
-    if (hi >= 0) {
-      hash = pathname.slice(hi);
-      pathname = pathname.slice(0, hi);
-    }
-    if (qi >= 0) {
-      search = pathname.slice(qi);
-      pathname = pathname.slice(0, qi);
-    }
-    o["href"] = href;
-    o["protocol"] = protocol;
-    o["host"] = hostname;
-    o["hostname"] = hostname;
-    o["port"] = "";
-    o["pathname"] = pathname || "/";
-    o["search"] = search;
-    o["hash"] = hash;
-    o["origin"] = protocol + "//" + hostname;
-    o["username"] = "";
-    o["password"] = "";
-    o["toString"] = function () {
-      return String(o["href"]);
-    };
-    o["toJSON"] = function () {
-      return String(o["href"]);
-    };
-    return o;
-  }
-  const ctor = asNative("URL", urlCtor) as unknown as Function & Record<string, unknown>;
-  ctor.prototype = urlCtor.prototype || {};
-  ctor["createObjectURL"] = asNative("createObjectURL", function (obj: unknown) {
-    return mseCreateObjectURL(obj as { __id?: number });
-  });
-  ctor["revokeObjectURL"] = asNative("revokeObjectURL", function (url: unknown) {
-    mseRevokeObjectURL(String(url == null ? "" : url));
-  });
-  g["URL"] = ctor;
-}
-
 function installPlayerTree(): void {
   if (document.getElementById("player")) return;
   const player = document.createElement("div");
@@ -480,18 +417,25 @@ export function setPlayerViewport(width: unknown, height: unknown): Record<strin
   return { "ok": true, "width": viewportWidth(), "height": viewportHeight() };
 }
 
-function owlSlot(): string {
+/** Every name base.js may look the shared instance up by: `havuokmhhs-<EVENT_ID>` under bg_ei_hr
+ *  (or its flag id) when EVENT_ID is set, else `-0` under bg_st_hr, else `-<timeOrigin>`. */
+function owlSlots(): string[] {
   const g = globalThis as unknown as Record<string, unknown>;
   const cfg = asRec(g["ytcfg"]);
-  const flags =
-    cfg && typeof cfg["get"] === "function"
-      ? asRec((cfg["get"] as (k: string) => unknown)("EXPERIMENT_FLAGS"))
-      : null;
-  if (flags && flags["bg_st_hr"]) return "havuokmhhs-0";
-  const perf = asRec(g["performance"]);
-  const originMs =
-    perf && typeof perf["timeOrigin"] === "number" ? (perf["timeOrigin"] as number) : 0;
-  return "havuokmhhs-" + Math.floor(originMs);
+  const get =
+    cfg && typeof cfg["get"] === "function" ? (cfg["get"] as (k: string) => unknown) : null;
+  const flags = get ? asRec(get("EXPERIMENT_FLAGS")) : null;
+  const slots: string[] = [];
+  const eventId = get ? get("EVENT_ID") : undefined;
+  if (typeof eventId === "string" && eventId) slots.push("havuokmhhs-" + eventId);
+  if (flags && flags["bg_st_hr"]) slots.push("havuokmhhs-0");
+  else {
+    const perf = asRec(g["performance"]);
+    const originMs =
+      perf && typeof perf["timeOrigin"] === "number" ? (perf["timeOrigin"] as number) : 0;
+    slots.push("havuokmhhs-" + Math.floor(originMs));
+  }
+  return slots;
 }
 
 function enableSharedOwlFlag(): void {
@@ -506,6 +450,8 @@ function enableSharedOwlFlag(): void {
   /* Bl(): server picks SABR itags; field 16/17 stay empty. Client filter instead. */
   flags["html5_enable_server_format_filter"] = false;
   flags["html5_enable_server_format_filter_for_drm"] = false;
+  /* Builds base.js's DRC module; yt-player-drc-pref alone turns it on or off. */
+  flags["html5_enable_drc"] = true;
   // Player fetch gzips /youtubei/v1/player when this is on; jsonObject() then
   // sees gzip magic (0x1f) instead of `{`.
   flags["wug_networking_gzip_request"] = false;
@@ -553,11 +499,13 @@ function installSharedOwl(mintFn: (id: Uint8Array) => unknown): void {
       return Promise.resolve(wpcHandle);
     },
   };
-  const slot = owlSlot();
-  let box = asRec(g[slot]);
-  if (!box) box = {};
-  box["bevasrs"] = bevasrs;
-  g[slot] = box;
+  const slots = owlSlots();
+  for (let i = 0; i < slots.length; i++) {
+    const slot = slots[i]!;
+    const box = asRec(g[slot]) || {};
+    box["bevasrs"] = bevasrs;
+    g[slot] = box;
+  }
 }
 
 type YtApp = {
@@ -637,9 +585,11 @@ function baseJsHead(res: HttpResponse): string {
   );
 }
 
-async function fetchPlayerConfig(): Promise<Record<string, unknown>> {
+async function fetchPlayerConfig(
+  fresh: boolean = freshPlayerConfig,
+): Promise<Record<string, unknown>> {
   return callMain("get_player_config", async (pipe) => {
-    const w = pipe.sink.writeObjectAsJson(freshPlayerConfig ? { "maxAge": 0 } : {});
+    const w = pipe.sink.writeObjectAsJson(fresh ? { "maxAge": 0 } : {});
     if (w) await w;
     const c = pipe.sink.close();
     if (c) await c;
@@ -766,6 +716,21 @@ export interface PlayerLoadOptions {
   audioBufferSeconds?: number;
 }
 
+/** A re-mint's BotGuard run sees the env the first snapshot saw: desktop geometry, real layout. */
+function asFirstMint<T>(fn: () => Promise<T>): Promise<T> {
+  startLayoutProbes();
+  return withEnvScreen(fn).then(
+    function (value) {
+      endLayoutProbes();
+      return value;
+    },
+    function (e: unknown) {
+      endLayoutProbes();
+      throw e;
+    },
+  );
+}
+
 class Player {
   private player: YtApp | null = null;
   private speed = 1;
@@ -775,6 +740,8 @@ class Player {
   /** The live seek bar's 0, in media ms, as last reported: a bar position is relative to it. */
   private barStartMs = 0;
   private mintFn: ((id: Uint8Array) => unknown) | null = null;
+  /** The minter each download's content token came from, by videoId. */
+  private downloadMinters = new Map<string, number>();
   private configP: Promise<Record<string, unknown>> | null = null;
   private minterP: Promise<Record<string, unknown>> | null = null;
   private initP: Promise<Record<string, unknown>> | null = null;
@@ -822,8 +789,8 @@ class Player {
 
   private async doConfig(): Promise<Record<string, unknown>> {
     await initStep(playerStorageReady(), "player storage", "E20158");
+    await pullStableVolume();
     installOrigEnv();
-    installNativeUrl();
     setLocation(ORIGIN + "/", "/", "");
     const cfg = await initStep(fetchPlayerConfig(), "session scrape", "E20155");
     applyNavigatorLanguages(cfg["acceptLanguage"]);
@@ -833,7 +800,15 @@ class Player {
   private async doMinter(): Promise<Record<string, unknown>> {
     const cfg = await this.ensureConfig();
     const out: Record<string, unknown> = { "step": "minter" };
+    applyChromeShapes();
     this.mintFn = await initStep(minterFromConfig(cfg, out), "botguard", "E20156");
+    setRemintHook(function () {
+      return asFirstMint(function () {
+        return remint(function () {
+          return fetchPlayerConfig(true);
+        });
+      });
+    });
     endLayoutProbes();
     const self = this;
     installCaptionMinter(function (id: string) {
@@ -866,6 +841,7 @@ class Player {
     installSabrIntercept();
     installAdaptiveFormatsHeader();
     installWatchNextHarvest();
+    installQoeBlock();
 
     out["jsUrl"] = jsUrl;
     out["step"] = "basejs";
@@ -922,6 +898,7 @@ class Player {
         "wug_networking_gzip_request": "false",
         "html5_enable_server_format_filter": "false",
         "html5_enable_server_format_filter_for_drm": "false",
+        "html5_enable_drc": "true",
       });
     }
     this.createFn = create as (r: unknown, a: unknown, b: unknown) => unknown;
@@ -963,7 +940,16 @@ class Player {
     sizePlayerEl(root);
     out["step"] = "create";
     try {
-      this.player = create(root, param2, this.createCtx) as YtApp;
+      try {
+        writeDrcPref();
+        this.player = create(root, param2, this.createCtx) as YtApp;
+      } catch (e) {
+        if (!isBadStoredValue(e)) throw e;
+        console.warn("player storage held a value base.js rejects; clearing it");
+        clearPlayerStorage();
+        writeDrcPref();
+        this.player = create(root, param2, this.createCtx) as YtApp;
+      }
       (globalThis as unknown as Record<string, unknown>)["__ymPlayer"] = this.player;
       sizePlayerTree();
       fireWindowResize();
@@ -988,7 +974,7 @@ class Player {
     return typeof minted === "string" ? minted : u8ToB64url(asU8(minted));
   }
 
-  /** Quality token + audio-only flag, applied together. Audio-only pins Auto and rests C. */
+  /** Quality token + audio-only flag, applied together. Audio-only rests C; live audio-only pins tiny. */
   setQuality(quality: string, audioOnly: boolean): void {
     /* tiny (144p) is reserved for the fake-144p SABR inject; it is not a playable rung. */
     let q = String(quality || "") || ymQuality() || "auto";
@@ -998,9 +984,10 @@ class Player {
     setYmQuality(q);
     setAudioOnly(!!audioOnly);
     if (audioOnly) {
-      /* Live: real tiny + rest decoder. VOD: auto-auto, fake 144p via SABR. */
+      /* Live: real tiny + rest decoder. VOD: fake 144p via SABR under the user's own range — base.js
+         rebuilds the MediaSource when the range changes, so leaving audio-only must find it as it was. */
       if (isYmLive()) pinPlaybackQuality(player, this.player, "auto", "tiny");
-      else pinPlaybackQuality(player, this.player, "auto", "auto");
+      else pinPlaybackQuality(player, this.player, q, q);
       __mseRestVideo(1);
     } else {
       __mseRestVideo(0);
@@ -1123,9 +1110,26 @@ class Player {
     return out;
   }
 
+  /** A download's one re-mint: a new content token, or why the VM was left alone. */
+  async remintPo(videoId: string): Promise<Record<string, unknown>> {
+    await withinInitDeadline(this.ensureMinter(), "po token minter");
+    const used = this.downloadMinters.get(videoId);
+    // Its token came from a minter playback has since replaced: try the current one first, for free.
+    const status =
+      used !== undefined && used < currentMinterId() ? "reminted" : await remintForDownload();
+    const result: Record<string, unknown> = { "videoId": videoId, "status": status };
+    if (status === "reminted") result["contentPoToken"] = await this.downloadToken(videoId);
+    return result;
+  }
+
+  private downloadToken(videoId: string): Promise<string> {
+    this.downloadMinters.set(videoId, currentMinterId());
+    return this.mintToken(videoId);
+  }
+
   async mintPo(videoId: string): Promise<Record<string, unknown>> {
     const minterOut = await withinInitDeadline(this.ensureMinter(), "po token minter");
-    const token = await this.mintToken(videoId);
+    const token = await this.downloadToken(videoId);
     return {
       "videoId": videoId,
       "contentPoToken": token,
@@ -1456,6 +1460,12 @@ class Player {
     };
   }
 
+  /** base.js writes its loudness gain for the presenting format to the media element's volume. */
+  gain(): Record<string, unknown> {
+    const v = activeHtmlMedia();
+    return { "value": v ? v["volume"] : 1 };
+  }
+
   /** The presenting video's owner channel, from its player response (absent until it lands). */
   details(): Record<string, unknown> {
     const videoId = this.currentVideoId();
@@ -1623,6 +1633,14 @@ function selectedAudioTrackId(player: MoviePlayer): string | null {
 
 const ytPlayer = new Player();
 
+onStableVolumeChange(function (on) {
+  writeDrcPref();
+  const player = moviePlayer();
+  const setPref = player ? player["setDrcUserPreference"] : undefined;
+  if (typeof setPref === "function") setPref.call(player, on ? 1 : 0);
+  console.info("stable volume " + (on ? "on" : "off") + (setPref ? " live" : " stored"));
+});
+
 export function initPlayer(): Promise<Record<string, unknown>> {
   return ytPlayer.init();
 }
@@ -1644,6 +1662,10 @@ export function setPlayerQuality(quality: string, audioOnly: boolean): void {
 
 export function mintPlayerPo(videoId: string): Promise<Record<string, unknown>> {
   return ytPlayer.mintPo(videoId);
+}
+
+export function remintPlayerPo(videoId: string): Promise<Record<string, unknown>> {
+  return ytPlayer.remintPo(videoId);
 }
 
 export function setPlayerAudioTrack(id: string): void {
@@ -1702,6 +1724,10 @@ export function detailsPlayer(): Record<string, unknown> {
   return ytPlayer.details();
 }
 
+export function gainPlayer(): Record<string, unknown> {
+  return ytPlayer.gain();
+}
+
 export function catalogPlayer(): Record<string, unknown> {
   return ytPlayer.catalog();
 }
@@ -1711,7 +1737,7 @@ export function catalogReady(): boolean {
   return moviePlayer() != null;
 }
 
-export type ListenKind = "progress" | "state" | "picture" | "details";
+export type ListenKind = "progress" | "state" | "picture" | "details" | "gain";
 
 let catalogHook: (() => void) | null = null;
 let listenHook: ((kind: ListenKind) => void) | null = null;

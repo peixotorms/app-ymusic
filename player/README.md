@@ -1,5 +1,7 @@
 # `:player`
 
+> **Fork note:** this fork is Android only. Parts of this document that describe iOS, macOS, Linux-native or desktop code refer to upstream; that code is not in this repository. The JVM target exists only to run the unit tests. See [UPSTREAM_MERGING.md](../UPSTREAM_MERGING.md).
+
 Module detail for the one-line summary in the root [`AGENTS.md`](../AGENTS.md) — read this before working inside the module.
 
 The cross-platform playback layer.
@@ -93,6 +95,14 @@ The cross-platform playback layer.
     PulseAudio) whose played samples are the clock, and video decoded through `vpipe` (hardware where the
     platform backend takes it) onto the shared `DesktopVideoSurface`. One `player` thread makes every native
     call; audio-only stops video decode.
+
+- **Loudness** — YouTube's rule on every path, at half strength: loud tracks come down toward
+  `audioConfig.loudnessTargetLkfs` by half of YouTube's linear cut (`STABLE_VOLUME_STRENGTH`: its 0.70 plays as 0.85),
+  quiet ones are never raised, and `Player.volume` stays the user's value. Streams: base.js computes the gain for the
+  presenting format (a DRC variant measures differently from the normal one), and `MsePlayer` multiplies its pushed
+  `gain` status, softened, into the host volume. Downloads: YouTube's own dB figure is stored as
+  `composer=videoId|gain=-6.69` in the file and on the task row, reaches `PlayableItem.LocalMedia.loudnessGainDb`, and
+  `PlayerImpl` scales the local engine's volume by its softened `loudnessScale`.
 
 - **Targets** — jvm/android/ios/macos (`withIosTargets()`+`withMacosTargets()`).
 

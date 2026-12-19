@@ -199,6 +199,11 @@
     <string name="menu_remove_from_playlist">Verwijderen uit afspeellijst</string>
     <string name="playlist_delete_title">Afspeellijst verwijderen?</string>
     <string name="playlist_delete_message">'%1$s' wordt verwijderd. De nummers blijven in je bibliotheek.</string>
+    <plurals name="playlist_remove_selected_title">
+        <item quantity="one">%1$d nummer uit afspeellijst verwijderen?</item>
+        <item quantity="other">%1$d nummers uit afspeellijst verwijderen?</item>
+    </plurals>
+    <string name="playlist_remove_selected_message">De nummers blijven in je bibliotheek.</string>
     <string name="add_to_playlist_new">Nieuwe afspeellijst…</string>
     <string name="playlist_recent_play">Recent afgespeeld</string>
     <string name="playlist_top_tracks">Toptracks</string>
@@ -275,6 +280,10 @@
     <string name="cd_search">Zoeken</string>
     <string name="cd_back">Terug</string>
     <string name="cd_clear">Wissen</string>
+    <string name="cd_voice_search">Zoeken met spraak</string>
+    <string name="voice_search_press_ok">Druk op OK om te zoeken met spraak</string>
+    <string name="voice_search_listening">Luisteren…</string>
+    <string name="voice_search_missed">Niet verstaan. Druk op OK om het opnieuw te proberen</string>
     <string name="cd_close">Sluiten</string>
     <string name="cd_more">Meer</string>
     <string name="cd_collapse">Samenvouwen</string>
@@ -284,10 +293,14 @@
     <string name="cd_download">Downloaden</string>
     <string name="cd_fullscreen">Volledig scherm</string>
     <string name="cd_exit_fullscreen">Volledig scherm sluiten</string>
+    <string name="cd_show_queue">Wachtrij tonen</string>
+    <string name="cd_hide_queue">Wachtrij verbergen</string>
     <string name="cd_fit_video">Video passend maken</string>
     <string name="cd_fill_video">Scherm vullen</string>
-    <string name="cd_lock_rotation">Rotatie vergrendelen</string>
-    <string name="cd_unlock_rotation">Rotatie ontgrendelen</string>
+    <string name="cd_screen_rotation">Schermrotatie</string>
+    <string name="rotation_lock_landscape">Liggend vergrendelen</string>
+    <string name="rotation_lock_portrait">Staand vergrendelen</string>
+    <string name="rotation_free">Vrij draaien</string>
     <string name="cd_rewind10">10 seconden terug</string>
     <string name="cd_forward10">10 seconden vooruit</string>
     <string name="cd_repeat_off">Herhalen: uit</string>
@@ -392,6 +405,8 @@
     <string name="settings_audio_focus_apps">Pauzeren wanneer andere apps geluid afspelen</string>
     <string name="settings_sponsor_block">SponsorBlock</string>
     <string name="settings_sponsor_block_hint">Gesponsorde segmenten in YouTube-video's automatisch overslaan. Zet het per video uit vanuit Speelt nu. (https://sponsor.ajay.app, CC BY-NC-SA 4.0)</string>
+    <string name="settings_stable_volume">Stabiel volume</string>
+    <string name="settings_stable_volume_hint">Vlakt harde en zachte delen af en speelt elk nummer op een vergelijkbaar volume af.</string>
     <string name="sponsor_block_included">SponsorBlock ingeschakeld voor deze video</string>
     <string name="sponsor_block_excluded">SponsorBlock uitgeschakeld voor deze video</string>
     <string name="settings_sound">Geluid</string>
@@ -510,6 +525,13 @@
     <string name="dialog_ok">OK</string>
     <string name="folder_picker_disabled">De systeem-app Bestanden staat uit. Zet deze aan om een map te kiezen.</string>
     <string name="folder_picker_open_settings">Instellingen openen</string>
+    <string name="folder_picker_title">Kies een muziekmap</string>
+    <string name="folder_picker_use_folder">Deze map gebruiken</string>
+    <string name="folder_picker_empty">Geen mappen hier</string>
+    <string name="folder_picker_storage_denied">Sta in de instellingen toegang tot je muziekbestanden toe om een map te kiezen.</string>
+    <string name="folder_picker_companion_message">Dit apparaat heeft geen mapkiezer. Download en installeer YMusic Files, een kleine hulp-app voor YMusic, via deze link om mappen te kiezen en probeer het daarna opnieuw.</string>
+    <string name="folder_picker_companion_update">YMusic Files moet worden bijgewerkt om met deze versie van YMusic te werken. Download en installeer de nieuwste versie via deze link en probeer het daarna opnieuw.</string>
+    <string name="folder_picker_companion_open">Link openen</string>
     <string name="folder_picker_missing">Dit apparaat heeft geen mapkiezer, dus er kan geen map worden gekozen.</string>
     <string name="error_supervised_account">Dit Google-account staat onder toezicht, dus YouTube kan hier niet worden gebruikt. Log uit of schakel over naar een ander account.</string>
     <string name="settings_player_cache">Spelercache</string>
@@ -622,8 +644,10 @@
     <string name="download_quality_medium">Gemiddeld</string>
     <string name="download_quality_best">Beste</string>
     <string name="download_kbps">%1$d kbps</string>
-    <string name="downloads_select">Selecteren</string>
-    <string name="downloads_selected_count">%1$d geselecteerd</string>
+    <plurals name="downloads_selected_count">
+        <item quantity="one">%1$d geselecteerd</item>
+        <item quantity="other">%1$d geselecteerd</item>
+    </plurals>
     <string name="settings_audio_buffer_ahead">Audio vooruit bufferen</string>
     <string name="cast_play_on">Afspelen op</string>
     <string name="cast_this_device">Dit apparaat</string>
@@ -656,4 +680,33 @@
     <string name="cast_volume_down">Volume down</string>
     <string name="cast_mute">Mute</string>
     <string name="cast_unmute">Unmute</string>
+
+    <!-- Windows refused a native library (desktop) -->
+    <string name="native_blocked">Windows heeft een deel van YMusic geblokkeerd.</string>
+    <string name="media_engine_unavailable">Muziek en video's kunnen hier niet worden afgespeeld, maar je kunt nog wel bladeren en zoeken.</string>
+    <string name="native_blocked_help">Vraag op een werk- of school-pc je beheerder om YMusic toe te staan. Controleer op je eigen pc Smart App Control in Windows-beveiliging.</string>
+    <!-- A feed reloading in place (desktop) -->
+    <string name="a11y_refreshing">Vernieuwen</string>
+    <string name="a11y_loading">Laden</string>
+    <!-- Download manager multi-select -->
+    <string name="select_all">Alles selecteren</string>
+    <string name="downloads_action_select">Selecteren</string>
+    <plurals name="downloads_remove_selected_title">
+        <item quantity="one">%1$d download uit de lijst verwijderen?</item>
+        <item quantity="other">%1$d downloads uit de lijst verwijderen?</item>
+    </plurals>
+    <string name="downloads_remove_selected_message">Voltooide bestanden blijven op dit apparaat staan.</string>
+    <plurals name="downloads_delete_selected_title">
+        <item quantity="one">%1$d bestand verwijderen?</item>
+        <item quantity="other">%1$d bestanden verwijderen?</item>
+    </plurals>
+    <string name="downloads_delete_selected_message">Verwijderde bestanden kunnen niet worden hersteld.</string>
+    <string name="downloads_cancel_selected">Downloads annuleren</string>
+    <plurals name="downloads_cancel_selected_title">
+        <item quantity="one">%1$d download annuleren?</item>
+        <item quantity="other">%1$d downloads annuleren?</item>
+    </plurals>
+    <string name="downloads_cancel_selected_message">Wat tot nu toe is gedownload, wordt verwijderd.</string>
+    <string name="downloads_cancel_selected_keep">Behouden</string>
+    <string name="data_dir_unusable">YMusic kan zijn gegevensmap, %1$s, niet openen. Zorg dat het een map is waarin je kunt schrijven en open YMusic daarna opnieuw. (%2$s)</string>
 </resources>

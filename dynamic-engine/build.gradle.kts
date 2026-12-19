@@ -25,17 +25,10 @@ kotlin {
 
     android {
         namespace = "io.ymusic.dynamicengine"
-        compileSdk = Versions.compileSdk
+        compileSdk { version = release(Versions.compileSdk) { minorApiLevel = Versions.compileSdkMinor } }
         minSdk = Versions.minSdk
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
-
-    // Match :quickjs's target set (jvm/android/ios/macos/linux). withIosTargets() covers ios
-    // (device + simulator); the rest comes from withMacosTargets() + withLinuxTargets(). Host-gated.
-    // libav / VideoToolbox ride on :mse's cinterop klib — no linkerOpts here.
-    withIosTargets()
-    withMacosTargets()
-    withLinuxTargets()
 
     applyDefaultHierarchyTemplate()
 
@@ -68,10 +61,7 @@ kotlin {
         }
 
         // Platform SqlDelight drivers for the DiskCacheStore factories (jvm = JDBC, android = the
-        // AndroidSqliteDriver, apple = sqliter). Null-safe on hosts with no native target configured.
-        findByName("nativeMain")?.dependencies {
-            implementation(Libs.SqlDelight.nativeDriver)
-        }
+        // AndroidSqliteDriver).
         jvmMain.dependencies {
             implementation(Libs.SqlDelight.sqliteDriver)
         }
@@ -87,15 +77,10 @@ kotlin {
             }
         }
 
-        // In-memory SQLite drivers for the cache-store tests (JVM = JDBC, native = sqliter).
+        // In-memory SQLite driver for the cache-store tests (JDBC).
         jvmTest.dependencies {
             implementation(Libs.SqlDelight.sqliteDriver)
             implementation(project(":yt-media"))
-        }
-        findByName("nativeTest")?.dependencies {
-            implementation(Libs.SqlDelight.nativeDriver)
-            implementation(kotlin("test"))
-            implementation(project(":kmpHttp:testing"))
         }
     }
 }
