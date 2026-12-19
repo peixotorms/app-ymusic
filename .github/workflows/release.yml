@@ -121,7 +121,16 @@ jobs:
         test -n "$YMUSIC_ANDROID_STORE_PASSWORD"
         test -n "$YMUSIC_ANDROID_KEY_ALIAS"
         test -n "$YMUSIC_ANDROID_KEY_PASSWORD"
-        ./gradlew -Pproduction=true -Pymusic.androidAbis=arm64-v8a :androidApp:assembleRelease spotlessCheck
+        # Maven Central throttles shared runners with HTTP 429; only that is worth another try.
+        for attempt in 1 2 3 4; do
+          set +e
+          ./gradlew -Pproduction=true -Pymusic.androidAbis=arm64-v8a :androidApp:assembleRelease spotlessCheck 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+          status="${PIPESTATUS[0]}"
+          set -e
+          [ "$status" -eq 0 ] && break
+          if [ "$attempt" -eq 4 ] || ! grep -q 'status code 429' "$RUNNER_TEMP/gradle.log"; then exit "$status"; fi
+          sleep $((attempt * 90))
+        done
       env:
         YMUSIC_ANDROID_STORE_FILE: ${{ runner.temp }}/ymusic-release.p12
         YMUSIC_ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
