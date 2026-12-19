@@ -75,4 +75,4 @@ Module detail for the one-line summary in the root [`AGENTS.md`](../AGENTS.md) �
 
 - **Protocol spec** — [`quickjs/HOST_PROTOCOLS.md`](../quickjs/HOST_PROTOCOLS.md).
 
-- **Music ratings** — `extractMusicVideoRating` / `rateMusicVideo` call the additive `ytmusic/video-rating` / `ytmusic/video/rate` commands. The result is a song-specific status plus `canRate`; no WEB rating tokens are reused. The original WEB commands remain available to older hosts.
+- **Music ratings** — the bundle still answers `ytmusic/video-rating` / `ytmusic/video/rate` (and the WEB rating and playlist-edit commands), but this fork has no Kotlin caller for them: likes and playlists live in the app's own library.

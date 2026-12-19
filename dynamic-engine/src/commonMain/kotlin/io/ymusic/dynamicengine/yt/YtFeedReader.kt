@@ -452,21 +452,6 @@ internal suspend fun readVideoDetails(r: JsonReader): YtVideoDetails {
     )
 }
 
-internal suspend fun readMusicRating(r: JsonReader): YtMusicRating {
-    var status = YtVideoDetails.INDIFFERENT
-    var canRate = false
-    r.beginObject()
-    while (r.hasNextObjectKey()) {
-        when (r.nextKey()) {
-            "likeStatus" -> status = r.stringOrNull() ?: YtVideoDetails.INDIFFERENT
-            "canRate" -> canRate = r.boolean()
-            else -> r.skipValue()
-        }
-    }
-    r.endObject()
-    return YtMusicRating(status, canRate)
-}
-
 private suspend fun JsonReader.readStringMap(): Map<String, String> {
     val out = mutableMapOf<String, String>()
     beginObject()
@@ -579,51 +564,6 @@ internal suspend fun readComment(r: JsonReader): YtComment {
         likeToken, unlikeToken, dislikeToken, undislikeToken, deleteToken, editToken, replyToken, replyPlaceholder, replyCount, repliesContinuation,
         pinned, hearted, byCreator, verified,
     )
-}
-
-internal suspend fun readPlaylistTargets(r: JsonReader): List<YtPlaylistTarget> {
-    var playlists: List<YtPlaylistTarget> = emptyList()
-    r.beginObject()
-    while (r.hasNextObjectKey()) {
-        when (r.nextKey()) {
-            "playlists" -> playlists = r.readArrayOf { readPlaylistTarget(it) }
-            else -> r.skipValue()
-        }
-    }
-    r.endObject()
-    return playlists
-}
-
-private suspend fun readPlaylistTarget(r: JsonReader): YtPlaylistTarget {
-    var playlistId = ""
-    var title = ""
-    var privacy: String? = null
-    var containsVideo = false
-    r.beginObject()
-    while (r.hasNextObjectKey()) {
-        when (r.nextKey()) {
-            "playlistId" -> playlistId = r.stringOrNull().orEmpty()
-            "title" -> title = r.stringOrNull().orEmpty()
-            "privacy" -> privacy = r.stringOrNull()
-            "containsVideo" -> containsVideo = r.boolean()
-            else -> r.skipValue()
-        }
-    }
-    r.endObject()
-    return YtPlaylistTarget(playlistId, title, privacy, containsVideo)
-}
-
-internal suspend fun readCreatedPlaylistId(r: JsonReader): String {
-    var playlistId = ""
-    r.beginObject()
-    while (r.hasNextObjectKey()) {
-        when (r.nextKey()) {
-            "playlistId" -> playlistId = r.stringOrNull().orEmpty()
-            else -> r.skipValue()
-        }
-    }
-    r.endObject()
-    return playlistId
 }
 
 /** The `yt/resolve-link` result; null for "none" or a kind this app version doesn't know. */

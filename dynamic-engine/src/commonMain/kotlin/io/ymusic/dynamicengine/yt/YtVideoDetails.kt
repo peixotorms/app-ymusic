@@ -17,7 +17,7 @@ data class YtVideoDetails(
     val likeCountLiked: String? = null,
     /** The viewer's rating, one of [LIKE] / [DISLIKE] / [INDIFFERENT]. */
     val likeStatus: String = INDIFFERENT,
-    /** Engine-private [rateVideo] tokens keyed by the new status; empty = the viewer cannot rate
+    /** Engine-private rating tokens keyed by the new status; empty = the viewer cannot rate
      *  (signed out). */
     val rateTokens: Map<String, String> = emptyMap(),
     val description: String? = null,
@@ -102,22 +102,6 @@ suspend fun DynamicEngineManager.extractComments(continuation: String, logger: L
             logger.cmd("extractComments", "continuation" to continuation.crumbToken()),
         ) { readCommentPage(it) }
     }
-
-/** Set the viewer's rating of [videoId] to [status] ([YtVideoDetails.LIKE] / DISLIKE / INDIFFERENT)
- *  with the details' [YtVideoDetails.rateTokens] entry for it. */
-suspend fun DynamicEngineManager.rateVideo(videoId: String, status: String, token: String, logger: Logger? = null) {
-    use { engine ->
-        engine.jsonCommand(
-            "yt/video/rate",
-            { w ->
-                w.name("videoId").value(videoId)
-                w.name("status").value(status)
-                w.name("token").value(token)
-            },
-            logger.cmd("rateVideo", "videoId" to videoId, "status" to status),
-        ) { it.skipValue() }
-    }
-}
 
 /** Post [text] as a comment through a page's [YtCommentPage.createToken]; returns the posted comment. */
 suspend fun DynamicEngineManager.createComment(createToken: String, text: String, logger: Logger? = null): YtComment =
