@@ -33,11 +33,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -49,6 +51,9 @@ import kotlinx.coroutines.withContext
 import projectcommon.error.DISK_FULL_CODE
 import projectcommon.error.errorCode
 import projectcommon.error.runSuspendCatching
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 /** The player-quality settings key — public because shell settings stores (iOS NSUserDefaults
  *  seeding) enumerate the keys they persist. */
@@ -105,6 +110,8 @@ class AppGraph(
     val playHistory: PlayHistoryStore? = null,
     /** The user's own likes, Kids lists and playlists; null on a shell without one. */
     val ownLibrary: io.ymusic.ui.ownlibrary.OwnLibraryStore? = null,
+    /** The client the own library reaches its sync server with; null means the library never syncs. */
+    val syncHttp: kmphttp.KmpHttpClient? = null,
     /** The shell's view of the network; null means always connected. */
     val network: NetworkStatus? = null,
     /**
@@ -458,14 +465,58 @@ class AppGraph(
 
     val localeEpoch = MutableStateFlow(0)
 
-    /** App-wide reload signal (desktop F5/Cmd+R): the visible feed surface refetches. */
     /** Null without an own library to import into. */
     val libraryImport: LibraryImporter? by lazy { ownLibrary?.let { LibraryImporter(this, it, processScope) } }
 
+    /** Null without an own library or a client to reach a server with. */
+    val librarySync: LibrarySync? by lazy {
+        ownLibrary?.let { library -> syncHttp?.let { LibrarySync(this, library, it, processScope) } }
+    }
+
+    /** App-wide reload signal (desktop F5/Cmd+R): the visible feed surface refetches. */
     val refreshRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     fun requestRefresh() {
         refreshRequests.tryEmit(Unit)
+    }
+
+    /** Re-reads what can change behind the app's back: the YouTube lists and the sync server's copy. */
+    fun refreshLibrary() {
+        libraryImport?.start(minAgeMs = LibraryImporter.PULL_DOWN_MIN_AGE_MS)
+        librarySync?.request()
+    }
+
+    init {
+        val sync = librarySync
+        val library = ownLibrary
+        if (sync != null && library != null) {
+            processScope.launch {
+                library.revision.drop(1).collectLatest {
+                    delay(SYNC_AFTER_CHANGE)
+                    sync.request()
+                }
+            }
+            processScope.launch {
+                combine(settings.flow(AppSettings.syncServerUrl), settings.flow(AppSettings.syncApiKey)) { url, key -> url to key }
+                    .collectLatest {
+                        delay(SYNC_AFTER_TYPING)
+                        sync.request()
+                    }
+            }
+            processScope.launch { reconnected.collect { sync.request() } }
+            processScope.launch {
+                while (true) {
+                    delay(SYNC_EVERY)
+                    sync.request()
+                }
+            }
+        }
+    }
+
+    private companion object {
+        val SYNC_AFTER_CHANGE = 2.seconds
+        val SYNC_AFTER_TYPING = 1500.milliseconds
+        val SYNC_EVERY = 5.minutes
     }
 }
 

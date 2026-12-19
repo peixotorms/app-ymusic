@@ -448,8 +448,12 @@ private fun AppRoot(
                 kotlinx.coroutines.delay(60 * 60 * 1000L)
             }
         }
+        androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+            graph.libraryImport?.start()
+            graph.librarySync?.request()
+        }
         val ownUi = remember(graph) {
-            graph.ownLibrary?.let { OwnLibraryUi(it, scope, showSnackbar, graph.logger?.fork("own-library")) }
+            graph.ownLibrary?.let { OwnLibraryUi(it, scope, showSnackbar, graph.logger?.fork("own-library"), graph.librarySync) }
         }
         // Scan results are notification-class: shown on whatever screen is open — collected at the root,
         // since the shell (and anything inside it) is torn down while desktop Now Playing covers it.
@@ -1137,7 +1141,10 @@ private fun AppRoot(
                             LocalOwnLibrary provides ownUi,
                             LocalOfflineState provides offline,
                             LocalReconnected provides graph.reconnected,
-                            LocalNetworkRecheck provides (graph.network?.recheck ?: {}),
+                            LocalNetworkRecheck provides {
+                                graph.network?.recheck?.invoke()
+                                graph.refreshLibrary()
+                            },
                             LocalAvailableOffline provides availableOffline,
                             LocalNavigateToSection provides { openSection(it) },
                             LocalLibraryFolderReveal provides libraryReveal,

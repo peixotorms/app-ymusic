@@ -26,8 +26,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
@@ -55,12 +55,19 @@ import io.ymusic.ui.resources.account_import_title
 import io.ymusic.ui.resources.account_not_connected
 import io.ymusic.ui.resources.account_sign_out
 import io.ymusic.ui.resources.account_switch
+import io.ymusic.ui.resources.account_sync_connected
+import io.ymusic.ui.resources.account_sync_hint
 import io.ymusic.ui.resources.account_sync_key
-import io.ymusic.ui.resources.account_sync_pending
+import io.ymusic.ui.resources.account_sync_last
+import io.ymusic.ui.resources.account_sync_now
+import io.ymusic.ui.resources.account_sync_running
 import io.ymusic.ui.resources.account_sync_title
 import io.ymusic.ui.resources.account_sync_url
+import io.ymusic.ui.resources.account_sync_waiting
 import io.ymusic.ui.resources.signin_button
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -96,20 +103,49 @@ internal fun AccountScreen(
             SettingsSection(Res.string.account_import_title) { ImportRow(graph, importer, signedIn) }
         }
         SettingsSection(Res.string.account_sync_title) {
+            Text(
+                stringResource(Res.string.account_sync_hint),
+                style = TextStyle(fontSize = 12.sp, color = DesignColors.InkSecondary),
+                modifier = Modifier.padding(horizontal = DesignSpacing.SettingsRowHorizontal, vertical = DesignSpacing.SettingsRowVertical),
+            )
             SyncField(graph, AppSettings.syncServerUrl, Res.string.account_sync_url, KeyboardType.Uri, secret = false)
             SyncField(graph, AppSettings.syncApiKey, Res.string.account_sync_key, KeyboardType.Password, secret = true)
-            val store = graph.ownLibrary
-            if (store != null) {
-                val revision by store.revision.collectAsStateWithLifecycle()
-                val pending by produceState(0L, store, revision) { value = store.pendingChanges() }
-                Text(
-                    stringResource(Res.string.account_sync_pending, pending),
-                    style = TextStyle(fontSize = 12.sp, color = DesignColors.InkSecondary),
-                    modifier = Modifier.padding(horizontal = DesignSpacing.SettingsRowHorizontal, vertical = DesignSpacing.SettingsRowVertical),
-                )
-            }
+            graph.librarySync?.let { SyncStatus(graph, it) }
         }
     }
+}
+
+@Composable
+private fun SyncStatus(graph: AppGraph, sync: LibrarySync) {
+    val handle by sync.handle.collectAsStateWithLifecycle()
+    val busy by sync.busy.collectAsStateWithLifecycle()
+    val failure by sync.failure.collectAsStateWithLifecycle()
+    val last by remember(graph) { graph.settings.flow(AppSettings.lastSyncAt) }.collectAsStateWithLifecycle()
+    val address by remember(graph) { graph.settings.flow(AppSettings.syncServerUrl) }.collectAsStateWithLifecycle()
+    val key by remember(graph) { graph.settings.flow(AppSettings.syncApiKey) }.collectAsStateWithLifecycle()
+    val configured = address.isNotBlank() && key.isNotBlank()
+    if (!configured) return
+    val store = graph.ownLibrary
+    val revision = store?.revision?.collectAsStateWithLifecycle()?.value
+    val pending by produceState(0L, store, revision) { value = store?.pendingChanges() ?: 0L }
+    val lastAt = last.toLongOrNull()
+    val secondary = TextStyle(fontSize = 12.sp, color = DesignColors.InkSecondary)
+    Column(Modifier.fillMaxWidth().padding(horizontal = DesignSpacing.SettingsRowHorizontal, vertical = DesignSpacing.SettingsRowVertical)) {
+        handle?.let {
+            Text(
+                stringResource(Res.string.account_sync_connected, "@$it"),
+                style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.Ink),
+            )
+        }
+        val current = failure
+        when {
+            busy -> Text(stringResource(Res.string.account_sync_running), style = secondary)
+            current != null -> Text(syncFailureText(current), style = secondary)
+            lastAt != null -> Text(stringResource(Res.string.account_sync_last, formatShortDate(lastAt) + " " + formatTimeOfDay(lastAt)), style = secondary)
+        }
+        if (pending > 0) Text(stringResource(Res.string.account_sync_waiting, pending), style = secondary, modifier = Modifier.padding(top = 2.dp))
+    }
+    if (!busy) AccountActionRow(stringResource(Res.string.account_sync_now), null) { sync.request() }
 }
 
 @Composable
@@ -131,7 +167,7 @@ private fun ImportRow(graph: AppGraph, importer: LibraryImporter, signedIn: Bool
         }
     }
     if (signedIn && !running) {
-        AccountActionRow(stringResource(Res.string.account_import_now), null) { importer.start(force = true) }
+        AccountActionRow(stringResource(Res.string.account_import_now), null) { importer.start(minAgeMs = 0) }
     }
 }
 
@@ -150,22 +186,35 @@ private fun AccountActionRow(label: String, hint: String?, onClick: () -> Unit) 
 
 @Composable
 private fun SyncField(graph: AppGraph, setting: StringSetting, label: StringResource, keyboard: KeyboardType, secret: Boolean) {
-    val scope = rememberCoroutineScope()
     val stored by remember(graph, setting) { graph.settings.flow(setting) }.collectAsStateWithLifecycle()
     var text by remember { mutableStateOf(stored) }
-    LaunchedEffect(stored) { if (stored != text.trim()) text = stored }
+    // What this field last saved: a stored value that differs came from elsewhere and replaces the text.
+    var saved by remember { mutableStateOf(stored) }
+    LaunchedEffect(stored) {
+        if (stored != saved) {
+            saved = stored
+            text = stored
+        }
+    }
+    // One writer, latest text only: a write per keystroke could land out of order.
+    LaunchedEffect(graph, setting) {
+        snapshotFlow { text.trim() }.drop(1).collectLatest { value ->
+            delay(SYNC_FIELD_SAVE_DELAY_MS)
+            saved = value
+            graph.settings.put(setting, value)
+        }
+    }
     AppTextField(
         value = text,
-        onValueChange = {
-            text = it
-            scope.launch { graph.settings.put(setting, it.trim()) }
-        },
+        onValueChange = { text = it },
         label = stringResource(label),
         modifier = Modifier.fillMaxWidth().padding(horizontal = DesignSpacing.SettingsRowHorizontal, vertical = 6.dp),
         keyboardOptions = KeyboardOptions(keyboardType = keyboard, autoCorrectEnabled = false),
         visualTransformation = if (secret) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
     )
 }
+
+private const val SYNC_FIELD_SAVE_DELAY_MS = 300L
 
 @Composable
 private fun BoxScope.AccountAvatarFallback(name: String?) {

@@ -476,7 +476,7 @@ class EmptyAction(val label: String, val onClick: () -> Unit)
  *  state has no list to pull against and shows its own centered spinner). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PullToRefreshFeed(refreshing: Boolean, onRefresh: () -> Unit, content: @Composable () -> Unit) {
+internal fun PullToRefreshFeed(refreshing: Boolean, onRefresh: () -> Unit, content: @Composable () -> Unit) {
     if (!platformUsesTouch) {
         content()
         return

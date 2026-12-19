@@ -8,11 +8,11 @@ import app.cash.sqldelight.db.SqlSchema
 /**
  * The user's own library. An entry is one source's claim that an item belongs to a list, so a list can
  * mix sources and a re-import replaces only its own source's entries. [lib_removed] holds items the
- * user took out here while a read-only source still lists them. [lib_change] queues what a sync server
- * has not been told yet.
+ * user took out here while a read-only source still lists them. [lib_change] queues what the sync
+ * server has not been told yet. A list another account shares has that account's handle in `owner`.
  */
 object OwnLibrarySchema : SqlSchema<QueryResult.Value<Unit>> {
-    override val version: Long get() = 1
+    override val version: Long get() = 2
 
     override fun create(driver: SqlDriver): QueryResult.Value<Unit> {
         driver.exec(
@@ -42,7 +42,10 @@ object OwnLibrarySchema : SqlSchema<QueryResult.Value<Unit>> {
                 hidden INTEGER NOT NULL DEFAULT 0,
                 sort_key INTEGER NOT NULL,
                 created_at INTEGER NOT NULL,
-                updated_at INTEGER NOT NULL
+                updated_at INTEGER NOT NULL,
+                owner TEXT,
+                access TEXT NOT NULL DEFAULT 'owner',
+                shares TEXT NOT NULL DEFAULT ''
             )
             """.trimIndent(),
         )
@@ -87,7 +90,24 @@ object OwnLibrarySchema : SqlSchema<QueryResult.Value<Unit>> {
         oldVersion: Long,
         newVersion: Long,
         vararg callbacks: AfterVersion,
-    ): QueryResult.Value<Unit> = QueryResult.Unit
+    ): QueryResult.Value<Unit> {
+        if (oldVersion < 2) {
+            driver.exec("ALTER TABLE lib_list ADD COLUMN owner TEXT")
+            driver.exec("ALTER TABLE lib_list ADD COLUMN access TEXT NOT NULL DEFAULT 'owner'")
+            driver.exec("ALTER TABLE lib_list ADD COLUMN shares TEXT NOT NULL DEFAULT ''")
+            // An imported playlist gets the id every device and the server derive for it.
+            val imported = "SELECT id FROM lib_list WHERE source != 'app' AND remote_id IS NOT NULL"
+            val derived = "(SELECT 'src:' || l.mode || ':' || l.source || ':' || l.remote_id FROM lib_list l WHERE l.id = list_id)"
+            driver.exec("UPDATE lib_entry SET list_id = $derived WHERE list_id IN ($imported)")
+            driver.exec("UPDATE lib_removed SET list_id = $derived WHERE list_id IN ($imported)")
+            driver.exec(
+                "UPDATE lib_list SET id = 'src:' || mode || ':' || source || ':' || remote_id WHERE source != 'app' AND remote_id IS NOT NULL",
+            )
+            // Queued before there was a server to send to, under the old ids; linking sends the whole library.
+            driver.exec("DELETE FROM lib_change")
+        }
+        return QueryResult.Unit
+    }
 
     private fun SqlDriver.exec(sql: String) {
         execute(null, sql, 0)

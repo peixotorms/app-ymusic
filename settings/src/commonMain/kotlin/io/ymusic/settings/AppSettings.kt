@@ -123,6 +123,18 @@ object AppSettings {
     val syncServerUrl = StringSetting("sync.serverUrl", "")
     val syncApiKey = StringSetting("sync.apiKey", "")
 
+    /** The account the library is synced with, as `address|handle`; blank = not linked. */
+    val syncAccount = StringSetting("sync.account", "")
+
+    /** The server revision the library was last brought up to; blank = never. */
+    val syncRevision = StringSetting("sync.revision", "")
+
+    /** Names this install to the sync server, which numbers each device's changes. */
+    val syncDeviceId = StringSetting("sync.deviceId", "")
+
+    /** When the library last synced, epoch ms as text; blank = never. */
+    val lastSyncAt = StringSetting("sync.lastAt", "")
+
     /** When the YouTube and YT Music lists were last imported, epoch ms as text; blank = never. */
     val lastImportAt = StringSetting("library.lastImportAt", "")
 

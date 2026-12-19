@@ -869,5 +869,21 @@
     <string name="account_sync_title">Sync server</string>
     <string name="account_sync_url">Server address</string>
     <string name="account_sync_key">API key</string>
-    <string name="account_sync_pending">The server is not available yet. Changes waiting to be sent: %1$d</string>
+    <string name="account_sync_hint">Your likes, Kids lists and playlists are kept on your sync server and follow you to every device that has this key.</string>
+    <string name="account_sync_connected">Connected as %1$s</string>
+    <string name="account_sync_running">Syncing…</string>
+    <string name="account_sync_last">Last synced: %1$s</string>
+    <string name="account_sync_waiting">Changes waiting to be sent: %1$d</string>
+    <string name="account_sync_now">Sync now</string>
+    <string name="account_sync_unreachable">Can’t reach the sync server.</string>
+    <string name="account_sync_key_rejected">The server did not accept this key.</string>
+    <string name="account_sync_bad_address">That is not a valid server address.</string>
+    <string name="account_sync_failed">Sync did not finish (%1$s)</string>
+    <string name="own_share_title">Share playlist</string>
+    <string name="own_share_handle">Handle</string>
+    <string name="own_share_can_edit">Can edit</string>
+    <string name="own_share_read_only">Read only</string>
+    <string name="own_share_stop">Stop sharing</string>
+    <string name="own_share_unknown">No account has that handle.</string>
+    <string name="own_share_needs_sync">Set up the sync server in Account first.</string>
 </resources>

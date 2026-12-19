@@ -657,6 +657,7 @@ class YMusicApplication : Application() {
             mediaStore = shared.mediaStore,
             playHistory = PlayHistoryStore(playHistoryAndroidDriver(this)),
             ownLibrary = io.ymusic.ui.ownlibrary.OwnLibraryStore(io.ymusic.ui.ownlibrary.ownLibraryAndroidDriver(this)),
+            syncHttp = shared.http.engine,
             network = androidNetworkStatus(this, appScope),
             sponsorBlockStore = SqliteSponsorBlockStore(sponsorBlockAndroidDriver(this)),
             scanLibraryFolder = { onProgress -> scanPickedFolder(shared.mediaStore, onProgress) },

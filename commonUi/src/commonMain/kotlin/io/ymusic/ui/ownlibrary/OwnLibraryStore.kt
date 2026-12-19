@@ -13,7 +13,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
@@ -34,7 +38,13 @@ enum class OwnListKind(val key: String) {
     Playlist("playlist"),
 }
 
-/** [sources] are the sources with at least one entry in the list. */
+/** Another account a playlist is shared with; [canEdit] false is read-only. */
+data class OwnShare(val handle: String, val canEdit: Boolean)
+
+/**
+ * [sources] are the sources with at least one entry in the list. [owner] is the handle of the account
+ * that shares this list with the user, null for the user's own; [shares] is who the user shares it with.
+ */
 data class OwnList(
     val id: String,
     val mode: AppMode,
@@ -46,7 +56,34 @@ data class OwnList(
     val itemCount: Int,
     val sources: Set<String>,
     val thumbnailUrl: String?,
+    val owner: String? = null,
+    val canEdit: Boolean = true,
+    val shares: List<OwnShare> = emptyList(),
 )
+
+/** One list as the sync server holds it, whole. */
+data class RemoteList(
+    val id: String,
+    val mode: String,
+    val kind: String,
+    val name: String,
+    val source: String,
+    val remoteId: String?,
+    val hidden: Boolean,
+    val sortKey: Long,
+    val createdAt: Long,
+    val owner: String?,
+    val canEdit: Boolean,
+    val shares: List<OwnShare>,
+    val items: List<OwnItem>,
+    val entries: List<RemoteEntry>,
+    val removed: List<Pair<String, Long>>,
+)
+
+data class RemoteEntry(val itemId: String, val source: String, val position: Long, val addedAt: Long)
+
+/** A queued change: [seq] numbers this device's changes, [payload] is its JSON object without the number. */
+data class PendingChange(val seq: Long, val payload: String)
 
 /** One library item; [videoId] is a YouTube video id. */
 data class OwnItem(
@@ -89,13 +126,18 @@ fun YtFeedItem.toOwnItem() = OwnItem(
 )
 
 /**
- * The user's own likes, Kids lists and playlists, per [AppMode]. Everything is local first; every
- * change this app makes is also queued in `lib_change` for a sync server.
+ * The user's own likes, Kids lists and playlists, per [AppMode]. Every change is made here first; while
+ * [linked] to a sync server it is also queued in `lib_change`, and what the server holds replaces the
+ * local copy list by list.
  */
 @OptIn(ExperimentalTime::class, ExperimentalUuidApi::class)
 class OwnLibraryStore(private val driver: SqlDriver) {
     private val io = playHistoryDispatcher()
     private val tx = object : TransacterImpl(driver) {}
+
+    /** Whether the library was ever linked to a sync server. Before that nothing is queued; linking sends everything. */
+    @Volatile
+    var linked: Boolean = false
 
     private val mutableRevision = MutableStateFlow(0L)
 
@@ -129,7 +171,8 @@ class OwnLibraryStore(private val driver: SqlDriver) {
                 (SELECT i.thumbnail_url FROM lib_entry e JOIN lib_item i ON i.id = e.item_id
                     WHERE e.list_id = l.id AND NOT EXISTS (
                         SELECT 1 FROM lib_removed r WHERE r.list_id = e.list_id AND r.item_id = e.item_id)
-                    ORDER BY e.sort_key, e.added_at LIMIT 1)
+                    ORDER BY e.sort_key, e.added_at LIMIT 1),
+                l.owner, l.access, l.shares
             FROM lib_list l WHERE l.mode = ?
             ORDER BY l.hidden, CASE l.kind WHEN 'liked' THEN 0 WHEN 'kids' THEN 1 ELSE 2 END, l.sort_key, l.created_at
             """.trimIndent(),
@@ -147,6 +190,9 @@ class OwnLibraryStore(private val driver: SqlDriver) {
                         itemCount = cursor.getLong(7)?.toInt() ?: 0,
                         sources = cursor.getString(8)?.split(',')?.toSet().orEmpty(),
                         thumbnailUrl = cursor.getString(9),
+                        owner = cursor.getString(10),
+                        canEdit = cursor.getString(11) != ACCESS_READ_ONLY,
+                        shares = decodeShares(cursor.getString(12).orEmpty()),
                     )
                 }
                 QueryResult.Value(out)
@@ -322,7 +368,7 @@ class OwnLibraryStore(private val driver: SqlDriver) {
         }
         queue("list_order") {
             put("list", JsonPrimitive(listId))
-            put("items", JsonPrimitive(videoIds.joinToString(",")))
+            put("ids", buildJsonArray { videoIds.forEach { add(JsonPrimitive(OwnItem.YT_PREFIX + it)) } })
         }
         changed()
     }
@@ -351,20 +397,39 @@ class OwnLibraryStore(private val driver: SqlDriver) {
                     bindLong(1, now())
                     bindString(2, id)
                 }
-            } ?: Uuid.random().toString().also { insertList(it, mode, OwnListKind.Playlist, name, source, remoteId) }
+            } ?: sourceListId(mode, source, remoteId).also { id ->
+                insertList(id, mode, OwnListKind.Playlist, name, source, remoteId)
+                // The user kept this list after the source dropped it; the source has it again.
+                driver.execute(null, "UPDATE lib_list SET source = ?, remote_id = ?, name = ? WHERE id = ?", 4) {
+                    bindString(0, source)
+                    bindString(1, remoteId)
+                    bindString(2, name)
+                    bindString(3, id)
+                }
+            }
         }
         val ts = now()
+        val incoming = LinkedHashMap<String, OwnItem>()
+        items.forEach { incoming.getOrPut(it.id) { it } }
         tx.transaction {
-            val known = mutableSetOf<String>()
-            driver.executeQuery(null, "SELECT item_id FROM lib_entry WHERE list_id = ? AND source = ?", { c ->
+            val known = mutableListOf<String>()
+            driver.executeQuery(null, "SELECT item_id FROM lib_entry WHERE list_id = ? AND source = ? ORDER BY sort_key", { c ->
                 while (c.next().value) known += c.getString(0)!!
                 QueryResult.Unit
             }, 2) {
                 bindString(0, listId)
                 bindString(1, source)
             }
-            val incoming = LinkedHashMap<String, OwnItem>()
-            items.forEach { incoming.getOrPut(it.id) { it } }
+            if (known != incoming.keys.toList()) {
+                queue("source_snapshot") {
+                    put("mode", JsonPrimitive(mode.key))
+                    put("source", JsonPrimitive(source))
+                    put("remote_id", JsonPrimitive(remoteId))
+                    put("name", JsonPrimitive(name))
+                    put("items", buildJsonArray { incoming.values.forEach { add(itemJson(it)) } })
+                    put("at", JsonPrimitive(ts))
+                }
+            }
             var index = 0L
             incoming.values.forEach { item ->
                 upsertItem(item, ts)
@@ -388,7 +453,7 @@ class OwnLibraryStore(private val driver: SqlDriver) {
                 }
                 index++
             }
-            (known - incoming.keys).forEach { gone ->
+            (known.toSet() - incoming.keys).forEach { gone ->
                 driver.execute(null, "DELETE FROM lib_entry WHERE list_id = ? AND item_id = ? AND source = ?", 3) {
                     bindString(0, listId)
                     bindString(1, gone)
@@ -433,6 +498,11 @@ class OwnLibraryStore(private val driver: SqlDriver) {
             bindString(1, source)
         }
         if (stale.isEmpty()) return@withContext
+        queue("source_lists") {
+            put("mode", JsonPrimitive(mode.key))
+            put("source", JsonPrimitive(source))
+            put("keep", buildJsonArray { keepRemoteIds.forEach { add(JsonPrimitive(it)) } })
+        }
         tx.transaction {
             stale.forEach { listId ->
                 driver.execute(null, "DELETE FROM lib_entry WHERE list_id = ? AND source = ?", 2) {
@@ -471,11 +541,189 @@ class OwnLibraryStore(private val driver: SqlDriver) {
     }
 
     /** How many changes wait for a sync server. */
-    suspend fun pendingChanges(): Long = withContext(io) {
+    suspend fun pendingChanges(): Long = withContext(io) { pendingCount() }
+
+    /** The oldest queued changes, in order, until their payloads pass [maxBytes]; always at least one. */
+    suspend fun pendingBatch(maxBytes: Int): List<PendingChange> = withContext(io) {
+        val batch = ArrayList<PendingChange>()
+        var bytes = 0
+        driver.executeQuery(null, "SELECT seq, payload FROM lib_change ORDER BY seq LIMIT 500", { c ->
+            while (c.next().value) {
+                val payload = c.getString(1)!!
+                if (batch.isNotEmpty() && bytes + payload.length > maxBytes) break
+                batch += PendingChange(c.getLong(0)!!, payload)
+                bytes += payload.length
+            }
+            QueryResult.Unit
+        }, 0)
+        batch
+    }
+
+    /** Forgets the queued changes the server has taken, up to [seq]. */
+    suspend fun acknowledge(seq: Long) = withContext(io) {
+        driver.execute(null, "DELETE FROM lib_change WHERE seq <= ?", 1) { bindLong(0, seq) }
+        changed()
+    }
+
+    /** Starts queueing, with the whole library queued first so the server merges it into the account. */
+    suspend fun linkAndQueueEverything() = withContext(io) {
+        ensureFixedLists()
+        linked = true
+        tx.transaction {
+            driver.execute(null, "DELETE FROM lib_change", 0)
+            data class Row(val id: String, val mode: String, val kind: String, val name: String, val source: String, val remoteId: String?, val hidden: Boolean)
+            val rows = ArrayList<Row>()
+            driver.executeQuery(
+                null,
+                "SELECT id, mode, kind, name, source, remote_id, hidden FROM lib_list WHERE owner IS NULL ORDER BY sort_key",
+                { c ->
+                    while (c.next().value) {
+                        rows += Row(c.getString(0)!!, c.getString(1)!!, c.getString(2)!!, c.getString(3)!!, c.getString(4)!!, c.getString(5), c.getLong(6) == 1L)
+                    }
+                    QueryResult.Unit
+                },
+                0,
+            )
+            for (row in rows) {
+                if (row.kind == OwnListKind.Playlist.key) {
+                    queue("list_put") {
+                        put("list", JsonPrimitive(row.id))
+                        put("mode", JsonPrimitive(row.mode))
+                        put("name", JsonPrimitive(row.name))
+                        put("source", JsonPrimitive(row.source))
+                        put("remote_id", JsonPrimitive(row.remoteId))
+                        put("hidden", JsonPrimitive(row.hidden))
+                    }
+                }
+                val bySource = LinkedHashMap<String, MutableList<Pair<OwnItem, Long>>>()
+                driver.executeQuery(
+                    null,
+                    "SELECT $ITEM_COLUMNS, e.source, e.added_at FROM lib_entry e JOIN lib_item i ON i.id = e.item_id WHERE e.list_id = ? ORDER BY e.sort_key",
+                    { c ->
+                        while (c.next().value) {
+                            bySource.getOrPut(c.getString(8)!!) { ArrayList() } += readItem(c) to (c.getLong(9) ?: 0L)
+                        }
+                        QueryResult.Unit
+                    },
+                    1,
+                ) { bindString(0, row.id) }
+                bySource.forEach { (source, entries) ->
+                    if (source == LibrarySource.APP) {
+                        entries.forEach { (item, at) -> queueEntryAdd(row.id, item, at) }
+                    } else if (row.kind == OwnListKind.Liked.key || row.remoteId != null) {
+                        queue("source_snapshot") {
+                            put("mode", JsonPrimitive(row.mode))
+                            put("source", JsonPrimitive(source))
+                            put("remote_id", if (row.kind == OwnListKind.Liked.key) JsonNull else JsonPrimitive(row.remoteId))
+                            put("name", JsonPrimitive(row.name))
+                            put("items", buildJsonArray { entries.forEach { add(itemJson(it.first)) } })
+                            put("at", JsonPrimitive(entries.maxOf { it.second }))
+                        }
+                    }
+                }
+                driver.executeQuery(null, "SELECT item_id, removed_at FROM lib_removed WHERE list_id = ?", { c ->
+                    while (c.next().value) {
+                        val itemId = c.getString(0)!!
+                        val at = c.getLong(1) ?: 0L
+                        queue("entry_remove") {
+                            put("list", JsonPrimitive(row.id))
+                            put("item", JsonPrimitive(itemId))
+                            put("at", JsonPrimitive(at))
+                        }
+                    }
+                    QueryResult.Unit
+                }, 1) { bindString(0, row.id) }
+            }
+        }
+        changed()
+    }
+
+    /** Empties the library: the account it was synced with is no longer the one in use. */
+    suspend fun wipe() = withContext(io) {
+        tx.transaction {
+            listOf("lib_entry", "lib_removed", "lib_list", "lib_item", "lib_change").forEach { driver.execute(null, "DELETE FROM $it", 0) }
+        }
+        fixedListsReady = false
+        ensureFixedLists()
+        refreshMembership()
+        changed()
+    }
+
+    /**
+     * Replaces each of [lists] with the server's copy and drops the [gone] ones. Does nothing and returns
+     * false while changes are still queued: the server has not seen them, so its copy would undo them.
+     */
+    suspend fun applyRemote(lists: List<RemoteList>, gone: List<String>): Boolean = withContext(io) {
+        if (pendingCount() > 0) return@withContext false
+        if (lists.isEmpty() && gone.isEmpty()) return@withContext true
+        val ts = now()
+        tx.transaction {
+            (gone + lists.map { it.id }).forEach { listId ->
+                driver.execute(null, "DELETE FROM lib_entry WHERE list_id = ?", 1) { bindString(0, listId) }
+                driver.execute(null, "DELETE FROM lib_removed WHERE list_id = ?", 1) { bindString(0, listId) }
+            }
+            gone.forEach { listId -> driver.execute(null, "DELETE FROM lib_list WHERE id = ?", 1) { bindString(0, listId) } }
+            for (list in lists) {
+                driver.execute(
+                    null,
+                    """
+                    INSERT OR REPLACE INTO lib_list(id, mode, kind, name, source, remote_id, hidden, sort_key, created_at, updated_at, owner, access, shares)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """.trimIndent(),
+                    13,
+                ) {
+                    bindString(0, list.id)
+                    bindString(1, list.mode)
+                    bindString(2, list.kind)
+                    bindString(3, list.name)
+                    bindString(4, list.source)
+                    bindString(5, list.remoteId)
+                    bindLong(6, if (list.hidden) 1 else 0)
+                    bindLong(7, list.sortKey)
+                    bindLong(8, list.createdAt)
+                    bindLong(9, ts)
+                    bindString(10, list.owner)
+                    bindString(11, if (list.owner == null) ACCESS_OWNER else if (list.canEdit) ACCESS_READ_WRITE else ACCESS_READ_ONLY)
+                    bindString(12, encodeShares(list.shares))
+                }
+                list.items.forEach { item ->
+                    upsertItem(item, ts)
+                    if (item.unavailable) {
+                        driver.execute(null, "UPDATE lib_item SET unavailable = 1 WHERE id = ?", 1) { bindString(0, item.id) }
+                    }
+                }
+                list.entries.forEach { entry ->
+                    driver.execute(
+                        null,
+                        "INSERT OR REPLACE INTO lib_entry(list_id, item_id, source, sort_key, added_at) VALUES (?, ?, ?, ?, ?)",
+                        5,
+                    ) {
+                        bindString(0, list.id)
+                        bindString(1, entry.itemId)
+                        bindString(2, entry.source)
+                        bindLong(3, entry.position)
+                        bindLong(4, entry.addedAt)
+                    }
+                }
+                list.removed.forEach { (itemId, at) ->
+                    driver.execute(null, "INSERT OR REPLACE INTO lib_removed(list_id, item_id, removed_at) VALUES (?, ?, ?)", 3) {
+                        bindString(0, list.id)
+                        bindString(1, itemId)
+                        bindLong(2, at)
+                    }
+                }
+            }
+        }
+        ensureFixedLists()
+        refreshMembership()
+        changed()
+        true
+    }
+
+    private fun pendingCount(): Long =
         driver.executeQuery(null, "SELECT COUNT(*) FROM lib_change", { c ->
             QueryResult.Value(if (c.next().value) c.getLong(0) ?: 0L else 0L)
         }, 0).value
-    }
 
     private suspend fun setMember(listId: String, item: OwnItem, member: Boolean) = withContext(io) {
         ensureFixedLists()
@@ -505,13 +753,7 @@ class OwnLibraryStore(private val driver: SqlDriver) {
             bindString(3, listId)
             bindLong(4, ts)
         }
-        queue("entry_add") {
-            put("list", JsonPrimitive(listId))
-            put("item", JsonPrimitive(item.id))
-            put("title", JsonPrimitive(item.title))
-            put("artist", JsonPrimitive(item.artist))
-            put("at", JsonPrimitive(ts))
-        }
+        queueEntryAdd(listId, item, ts)
     }
 
     /** Drops the app's own entry; where a read-only source still lists the item, records that it was removed here. */
@@ -651,22 +893,45 @@ class OwnLibraryStore(private val driver: SqlDriver) {
 
     private fun readItems(cursor: SqlCursor): QueryResult.Value<List<OwnItem>> {
         val out = mutableListOf<OwnItem>()
-        while (cursor.next().value) {
-            out += OwnItem(
-                videoId = cursor.getString(0)!!.removePrefix(OwnItem.YT_PREFIX),
-                title = cursor.getString(1)!!,
-                artist = cursor.getString(2),
-                channelUrl = cursor.getString(3),
-                thumbnailUrl = cursor.getString(4),
-                duration = cursor.getString(5),
-                durationMs = cursor.getLong(6),
-                unavailable = cursor.getLong(7) == 1L,
-            )
-        }
+        while (cursor.next().value) out += readItem(cursor)
         return QueryResult.Value(out)
     }
 
-    private inline fun queue(op: String, fields: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit) {
+    private fun readItem(cursor: SqlCursor) = OwnItem(
+        videoId = cursor.getString(0)!!.removePrefix(OwnItem.YT_PREFIX),
+        title = cursor.getString(1)!!,
+        artist = cursor.getString(2),
+        channelUrl = cursor.getString(3),
+        thumbnailUrl = cursor.getString(4),
+        duration = cursor.getString(5),
+        durationMs = cursor.getLong(6),
+        unavailable = cursor.getLong(7) == 1L,
+    )
+
+    private fun queueEntryAdd(listId: String, item: OwnItem, at: Long) = queue("entry_add") {
+        put("list", JsonPrimitive(listId))
+        put("item", JsonPrimitive(item.id))
+        put("title", JsonPrimitive(item.title))
+        put("artist", JsonPrimitive(item.artist))
+        put("channel_url", JsonPrimitive(item.channelUrl))
+        put("thumbnail_url", JsonPrimitive(item.thumbnailUrl))
+        put("duration", JsonPrimitive(item.duration))
+        put("duration_ms", JsonPrimitive(item.durationMs))
+        put("at", JsonPrimitive(at))
+    }
+
+    private fun itemJson(item: OwnItem): JsonObject = buildJsonObject {
+        put("id", JsonPrimitive(item.id))
+        put("title", JsonPrimitive(item.title))
+        put("artist", JsonPrimitive(item.artist))
+        put("channel_url", JsonPrimitive(item.channelUrl))
+        put("thumbnail_url", JsonPrimitive(item.thumbnailUrl))
+        put("duration", JsonPrimitive(item.duration))
+        put("duration_ms", JsonPrimitive(item.durationMs))
+    }
+
+    private inline fun queue(op: String, fields: JsonObjectBuilder.() -> Unit) {
+        if (!linked) return
         val payload = buildJsonObject {
             put("op", JsonPrimitive(op))
             fields()
@@ -685,6 +950,20 @@ class OwnLibraryStore(private val driver: SqlDriver) {
 
     companion object {
         const val SHUFFLE_LIMIT = 1000
+        const val ACCESS_OWNER = "owner"
+        const val ACCESS_READ_WRITE = "rw"
+        const val ACCESS_READ_ONLY = "ro"
+
+        /** The id an imported playlist has on every device and on the server. */
+        fun sourceListId(mode: AppMode, source: String, remoteId: String): String = "src:${mode.key}:$source:$remoteId"
+
+        private fun encodeShares(shares: List<OwnShare>): String =
+            shares.joinToString(",") { it.handle + ":" + if (it.canEdit) ACCESS_READ_WRITE else ACCESS_READ_ONLY }
+
+        private fun decodeShares(text: String): List<OwnShare> = text.split(',').mapNotNull { part ->
+            val (handle, access) = part.split(':').takeIf { it.size == 2 } ?: return@mapNotNull null
+            OwnShare(handle, access == ACCESS_READ_WRITE)
+        }
 
         private const val ITEM_COLUMNS =
             "i.id, i.title, i.artist, i.channel_url, i.thumbnail_url, i.duration, i.duration_ms, i.unavailable"

@@ -12,18 +12,25 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.ChildCare
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -32,6 +39,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -43,6 +51,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -58,11 +67,18 @@ import io.ymusic.ui.ownlibrary.OwnListKind
 import io.ymusic.ui.ownlibrary.toOwnItem
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.account_liked_videos
+import io.ymusic.ui.resources.account_sync_bad_address
+import io.ymusic.ui.resources.account_sync_failed
+import io.ymusic.ui.resources.account_sync_key_rejected
+import io.ymusic.ui.resources.account_sync_unreachable
 import io.ymusic.ui.resources.add_to_playlist_new
 import io.ymusic.ui.resources.cd_add_to_playlist
+import io.ymusic.ui.resources.cd_close
+import io.ymusic.ui.resources.cd_share
 import io.ymusic.ui.resources.dialog_cancel
 import io.ymusic.ui.resources.library_tab_playlists
 import io.ymusic.ui.resources.menu_delete_playlist
+import io.ymusic.ui.resources.menu_remove
 import io.ymusic.ui.resources.menu_rename
 import io.ymusic.ui.resources.n_songs
 import io.ymusic.ui.resources.n_videos
@@ -76,6 +92,13 @@ import io.ymusic.ui.resources.own_list_empty
 import io.ymusic.ui.resources.own_list_empty_offline
 import io.ymusic.ui.resources.own_move_to_playlist
 import io.ymusic.ui.resources.own_removed_from
+import io.ymusic.ui.resources.own_share_can_edit
+import io.ymusic.ui.resources.own_share_handle
+import io.ymusic.ui.resources.own_share_needs_sync
+import io.ymusic.ui.resources.own_share_read_only
+import io.ymusic.ui.resources.own_share_stop
+import io.ymusic.ui.resources.own_share_title
+import io.ymusic.ui.resources.own_share_unknown
 import io.ymusic.ui.resources.own_show_playlist
 import io.ymusic.ui.resources.own_source_app
 import io.ymusic.ui.resources.own_source_mixed
@@ -90,6 +113,8 @@ import io.ymusic.ui.resources.section_yt_music
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
@@ -105,9 +130,23 @@ internal class OwnLibraryUi(
     private val scope: CoroutineScope,
     private val showSnackbar: (String) -> Unit,
     private val log: Logger?,
+    /** Null where the library never syncs: playlists then cannot be shared. */
+    val sync: LibrarySync? = null,
 ) {
     var addRequest by mutableStateOf<AddToOwnPlaylist?>(null)
         private set
+
+    /** The id of the playlist whose Share dialog is open. */
+    var shareRequest by mutableStateOf<String?>(null)
+        private set
+
+    fun share(list: OwnList) {
+        shareRequest = list.id
+    }
+
+    fun dismissShare() {
+        shareRequest = null
+    }
 
     fun toggleLiked(mode: AppMode, item: YtFeedItem) = write {
         store.setLiked(mode, item.toOwnItem(), item.id !in store.likedIds(mode).value)
@@ -206,8 +245,9 @@ internal fun rememberOwnLists(store: OwnLibraryStore, mode: AppMode): List<OwnLi
 /** The picker behind "Add to playlist" and "Move to playlist". */
 @Composable
 internal fun OwnLibraryDialogs(ui: OwnLibraryUi) {
+    OwnShareDialog(ui)
     val request = ui.addRequest ?: return
-    val lists = rememberOwnLists(ui.store, request.mode)?.filter { it.kind == OwnListKind.Playlist && it.id != request.moveFrom }
+    val lists = rememberOwnLists(ui.store, request.mode)?.filter { it.kind == OwnListKind.Playlist && it.id != request.moveFrom && it.canEdit }
     var creating by remember(request) { mutableStateOf(false) }
     suspend fun addTo(listId: String, name: String) {
         ui.store.addToList(listId, request.items)
@@ -267,23 +307,52 @@ internal fun OwnHomeTab(ui: OwnLibraryUi, mode: AppMode, onOpen: (OwnList) -> Un
     var creating by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<OwnList?>(null) }
     OwnListNameDialogs(ui, mode, lists, creating, renaming, onDone = { creating = false; renaming = null })
-    LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalMiniPlayerInset.current + 16.dp)) {
-        items(visible.filter { it.kind != OwnListKind.Playlist }, key = { it.id }) { list ->
-            OwnListRow(list, onClick = { onOpen(list) })
-        }
-        item("header") { OwnSectionTitle(stringResource(Res.string.library_tab_playlists)) }
-        items(visible.filter { it.kind == OwnListKind.Playlist }, key = { it.id }) { list ->
-            OwnListRow(list, onClick = { onOpen(list) }, menu = ownListMenu(ui, list) { renaming = list })
-        }
-        item("new") {
-            Text(
-                stringResource(Res.string.playlist_new),
-                style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.Accent),
-                modifier = Modifier.fillMaxWidth().clickable { creating = true }.padding(horizontal = 18.dp, vertical = 16.dp),
-            )
+    OwnLibraryRefresh(ui) {
+        LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalMiniPlayerInset.current + 16.dp)) {
+            items(visible.filter { it.kind != OwnListKind.Playlist }, key = { it.id }) { list ->
+                OwnListRow(list, onClick = { onOpen(list) })
+            }
+            item("header") { OwnSectionTitle(stringResource(Res.string.library_tab_playlists)) }
+            items(visible.filter { it.kind == OwnListKind.Playlist }, key = { it.id }) { list ->
+                OwnListRow(list, onClick = { onOpen(list) }, menu = ownListMenu(ui, list) { renaming = list })
+            }
+            item("new") {
+                Text(
+                    stringResource(Res.string.playlist_new),
+                    style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.Accent),
+                    modifier = Modifier.fillMaxWidth().clickable { creating = true }.padding(horizontal = 18.dp, vertical = 16.dp),
+                )
+            }
         }
     }
 }
+
+/**
+ * Pull-down on the user's lists: re-reads YouTube and YT Music and syncs with the server, spinning
+ * until the sync that the pull started is over.
+ */
+@Composable
+private fun OwnLibraryRefresh(ui: OwnLibraryUi, content: @Composable () -> Unit) {
+    val refresh = LocalNetworkRecheck.current
+    var pulled by remember { mutableStateOf(false) }
+    LaunchedEffect(pulled) {
+        if (pulled) {
+            delay(REFRESH_MIN_SPIN_MS)
+            ui.sync?.busy?.first { !it }
+            pulled = false
+        }
+    }
+    PullToRefreshFeed(
+        refreshing = pulled,
+        onRefresh = {
+            pulled = true
+            refresh()
+        },
+        content = content,
+    )
+}
+
+private const val REFRESH_MIN_SPIN_MS = 700L
 
 /** A mode's Library tab: every playlist with a switch; switched off, it leaves Home and Shuffle. */
 @Composable
@@ -299,36 +368,38 @@ internal fun OwnLibraryTab(ui: OwnLibraryUi, mode: AppMode, onOpen: (OwnList) ->
     var creating by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<OwnList?>(null) }
     OwnListNameDialogs(ui, mode, lists, creating, renaming, onDone = { creating = false; renaming = null })
-    LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalMiniPlayerInset.current + 16.dp)) {
-        items(playlists.filter { !it.hidden }, key = { it.id }) { list ->
-            OwnListRow(list, onClick = { onOpen(list) }, menu = ownListMenu(ui, list) { renaming = list }, shown = true) {
-                ui.write { ui.store.setHidden(list.id, true) }
-            }
-        }
-        item("new") {
-            Text(
-                stringResource(Res.string.playlist_new),
-                style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.Accent),
-                modifier = Modifier.fillMaxWidth().clickable { creating = true }.padding(horizontal = 18.dp, vertical = 16.dp),
-            )
-        }
-        if (playlists.any { it.hidden }) {
-            item("hidden") { OwnSectionTitle(stringResource(Res.string.own_hidden_playlists)) }
-            items(playlists.filter { it.hidden }, key = { it.id }) { list ->
-                OwnListRow(list, onClick = { onOpen(list) }, menu = ownListMenu(ui, list) { renaming = list }, shown = false) {
-                    ui.write { ui.store.setHidden(list.id, false) }
+    OwnLibraryRefresh(ui) {
+        LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalMiniPlayerInset.current + 16.dp)) {
+            items(playlists.filter { !it.hidden }, key = { it.id }) { list ->
+                OwnListRow(list, onClick = { onOpen(list) }, menu = ownListMenu(ui, list) { renaming = list }, shown = true) {
+                    ui.write { ui.store.setHidden(list.id, true) }
                 }
             }
-        }
-        if (onOpenDeviceFiles != null) {
-            item("device") {
-                Row(
-                    Modifier.fillMaxWidth().clickable(onClick = onOpenDeviceFiles).padding(horizontal = 18.dp, vertical = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Icon(Icons.Outlined.Folder, null, Modifier.size(24.dp), tint = DesignColors.InkMuted)
-                    Text(stringResource(Res.string.own_files_on_device), style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Medium, color = DesignColors.Ink))
+            item("new") {
+                Text(
+                    stringResource(Res.string.playlist_new),
+                    style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.Accent),
+                    modifier = Modifier.fillMaxWidth().clickable { creating = true }.padding(horizontal = 18.dp, vertical = 16.dp),
+                )
+            }
+            if (playlists.any { it.hidden }) {
+                item("hidden") { OwnSectionTitle(stringResource(Res.string.own_hidden_playlists)) }
+                items(playlists.filter { it.hidden }, key = { it.id }) { list ->
+                    OwnListRow(list, onClick = { onOpen(list) }, menu = ownListMenu(ui, list) { renaming = list }, shown = false) {
+                        ui.write { ui.store.setHidden(list.id, false) }
+                    }
+                }
+            }
+            if (onOpenDeviceFiles != null) {
+                item("device") {
+                    Row(
+                        Modifier.fillMaxWidth().clickable(onClick = onOpenDeviceFiles).padding(horizontal = 18.dp, vertical = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        Icon(Icons.Outlined.Folder, null, Modifier.size(24.dp), tint = DesignColors.InkMuted)
+                        Text(stringResource(Res.string.own_files_on_device), style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Medium, color = DesignColors.Ink))
+                    }
                 }
             }
         }
@@ -360,17 +431,124 @@ private fun OwnListNameDialogs(ui: OwnLibraryUi, mode: AppMode, lists: List<OwnL
     }
 }
 
+/** A playlist's menu. One another account shares can only be removed from this account's library. */
 @Composable
 private fun ownListMenu(ui: OwnLibraryUi, list: OwnList, onRename: () -> Unit): ItemActions {
     val rename = stringResource(Res.string.menu_rename)
+    val share = stringResource(Res.string.cd_share)
     val delete = stringResource(Res.string.menu_delete_playlist)
-    return remember(list.id, rename, delete) {
+    val remove = stringResource(Res.string.menu_remove)
+    return remember(list.id, list.owner, rename, share, delete, remove) {
+        val drop = { ui.write { ui.store.deletePlaylist(list.id) } }
         ItemActions(
-            listOf(
-                rename to onRename,
-                delete to { ui.write { ui.store.deletePlaylist(list.id) } },
-            ),
+            if (list.owner != null) {
+                listOf(remove to drop)
+            } else {
+                listOfNotNull(rename to onRename, (share to { ui.share(list) }).takeIf { ui.sync != null }, delete to drop)
+            },
         )
+    }
+}
+
+/** How a sync failure reads to the user. */
+@Composable
+internal fun syncFailureText(failure: SyncFailure): String = when (failure) {
+    SyncFailure.Network -> stringResource(Res.string.account_sync_unreachable)
+    SyncFailure.KeyRejected -> stringResource(Res.string.account_sync_key_rejected)
+    SyncFailure.BadAddress -> stringResource(Res.string.account_sync_bad_address)
+    SyncFailure.UnknownHandle -> stringResource(Res.string.own_share_unknown)
+    is SyncFailure.Coded -> stringResource(Res.string.account_sync_failed, failure.code)
+}
+
+/** Shares a playlist with another account by its handle, and lists who already has it. */
+@Composable
+private fun OwnShareDialog(ui: OwnLibraryUi) {
+    val listId = ui.shareRequest ?: return
+    val sync = ui.sync ?: return
+    val scope = rememberCoroutineScope()
+    val revision by ui.store.revision.collectAsStateWithLifecycle()
+    val list by produceState<OwnList?>(null, listId, revision) { value = ui.store.list(listId) }
+    val linked by sync.linked.collectAsStateWithLifecycle()
+    var handle by remember(listId) { mutableStateOf("") }
+    var canEdit by remember(listId) { mutableStateOf(false) }
+    var busy by remember(listId) { mutableStateOf(false) }
+    var failure by remember(listId) { mutableStateOf<SyncFailure?>(null) }
+    val run: (suspend () -> Unit) -> Unit = { change ->
+        busy = true
+        failure = null
+        scope.launch {
+            try {
+                change()
+            } catch (e: SyncException) {
+                failure = e.failure
+            } finally {
+                busy = false
+            }
+        }
+    }
+    val canSubmit = linked && !busy && handle.isNotBlank()
+    val submit = {
+        if (canSubmit) {
+            run {
+                sync.share(listId, handle, canEdit)
+                handle = ""
+            }
+        }
+    }
+    val scroll = rememberScrollState()
+    ElevatedBarDialog(
+        title = stringResource(Res.string.own_share_title),
+        onDismiss = ui::dismissShare,
+        canScrollBackward = scroll.canScrollBackward,
+        canScrollForward = scroll.canScrollForward,
+        buttons = {
+            DialogSecondaryButton(stringResource(Res.string.cd_close), onClick = ui::dismissShare)
+            TextButton(enabled = canSubmit, onClick = submit) { Text(stringResource(Res.string.cd_share), color = DesignColors.Accent) }
+        },
+    ) {
+        Column(Modifier.fillMaxWidth().verticalScroll(scroll).padding(horizontal = 24.dp, vertical = 8.dp)) {
+            if (!linked) {
+                Text(stringResource(Res.string.own_share_needs_sync), style = TextStyle(fontSize = 14.sp, color = DesignColors.InkSecondary))
+                return@Column
+            }
+            AppTextField(
+                value = handle,
+                onValueChange = {
+                    handle = it
+                    failure = null
+                },
+                label = stringResource(Res.string.own_share_handle),
+                autoFocus = true,
+                isError = failure != null,
+                supportingText = failure?.let { syncFailureText(it) },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, autoCorrectEnabled = false),
+                keyboardActions = KeyboardActions(onDone = { submit() }),
+            )
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                val label = stringResource(Res.string.own_share_can_edit)
+                Text(label, style = TextStyle(fontSize = 14.sp, color = DesignColors.Ink), modifier = Modifier.weight(1f))
+                Switch(
+                    checked = canEdit,
+                    onCheckedChange = { canEdit = it },
+                    colors = SwitchDefaults.colors(checkedTrackColor = DesignColors.Accent),
+                    modifier = Modifier.semantics { contentDescription = label },
+                )
+            }
+            list?.shares.orEmpty().forEach { share ->
+                Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("@" + share.handle, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.Ink))
+                        Text(
+                            stringResource(if (share.canEdit) Res.string.own_share_can_edit else Res.string.own_share_read_only),
+                            style = TextStyle(fontSize = 12.sp, color = DesignColors.InkSecondary),
+                        )
+                    }
+                    IconButton(enabled = !busy, onClick = { run { sync.unshare(listId, share.handle) } }) {
+                        Icon(Icons.Default.Close, stringResource(Res.string.own_share_stop), tint = DesignColors.InkMuted)
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -415,7 +593,7 @@ private fun OwnListRow(
             Text(name, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.InkStrong), maxLines = 1, overflow = TextOverflow.Ellipsis)
             val source = if (list.kind == OwnListKind.Playlist) sourceLabel(list.sources.ifEmpty { setOf(list.source) }) else null
             Text(
-                listOfNotNull(ownListCount(list), source).joinToString(" · "),
+                listOfNotNull(ownListCount(list), source, list.owner?.let { "@$it" }).joinToString(" · "),
                 style = TextStyle(fontSize = 12.5.sp, color = DesignColors.InkSecondary),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -475,7 +653,8 @@ internal fun OwnListScreen(coordinator: PlaybackCoordinator, session: OwnListSes
     val play: (startIndex: Int, shuffle: Boolean?) -> Unit = { startIndex, shuffle ->
         if (offline) coordinator.playOffline(videos, startIndex, shuffle) else coordinator.playAll(videos, startIndex = startIndex, shuffle = shuffle)
     }
-    val rowActions = remember(session, list?.kind) {
+    val rowActions = remember(session, list?.kind, list?.canEdit) {
+        if (list?.canEdit == false) return@remember null
         OwnListRowActions(
             remove = { item -> ui.write { session.store.removeFromList(session.listId, listOf(item.id)) } },
             move = if (list?.kind == OwnListKind.Playlist) {

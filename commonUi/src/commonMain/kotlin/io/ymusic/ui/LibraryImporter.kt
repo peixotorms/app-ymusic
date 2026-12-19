@@ -38,12 +38,12 @@ class LibraryImporter(private val graph: AppGraph, private val store: OwnLibrary
     private val _lastError = MutableStateFlow<String?>(null)
     val lastError: StateFlow<String?> = _lastError.asStateFlow()
 
-    /** Starts an import unless one runs, the user is signed out or offline, or the last one is recent and not [force]d. */
-    fun start(force: Boolean = false) {
+    /** Starts an import unless one runs, the user is signed out or offline, or the last one is younger than [minAgeMs]. */
+    fun start(minAgeMs: Long = MIN_INTERVAL_MS) {
         if (_running.value || !graph.account.signedIn.value || graph.offline.value != OfflineState.Online) return
         val last = graph.settings.flow(AppSettings.lastImportAt).value.toLongOrNull() ?: 0L
         val now = Clock.System.now().toEpochMilliseconds()
-        if (!force && now - last < MIN_INTERVAL_MS) return
+        if (now - last < minAgeMs) return
         _running.value = true
         scope.launch {
             try {
@@ -138,12 +138,15 @@ class LibraryImporter(private val graph: AppGraph, private val store: OwnLibrary
 
     private class PartialImportException(val code: String) : Exception("page incomplete: $code")
 
-    private companion object {
-        const val MIN_INTERVAL_MS = 6 * 60 * 60 * 1000L
-        const val MAX_PAGES = 100
-        const val MAX_ITEMS = 5000
+    companion object {
+        const val MIN_INTERVAL_MS = 60 * 60 * 1000L
+
+        /** A pull-down asks for an import now; this keeps repeated pulls from re-reading YouTube each time. */
+        const val PULL_DOWN_MIN_AGE_MS = 2 * 60 * 1000L
+        private const val MAX_PAGES = 100
+        private const val MAX_ITEMS = 5000
 
         /** YT Music's built-in lists: Liked music is imported as likes, Episodes for later is not music. */
-        val AutoLists = setOf("LM", "SE")
+        private val AutoLists = setOf("LM", "SE")
     }
 }
