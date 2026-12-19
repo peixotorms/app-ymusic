@@ -224,11 +224,6 @@ class AppGraph(
     val updates: AppUpdates? = null,
     /** The YMusic service's latest config (flags, links); null without a service client. */
     val remoteConfig: SharedFlow<RemoteConfigData>? = null,
-    /** Premium: on Android, the "Support Development" app is installed. Shows the drawer's badge. */
-    val premium: StateFlow<Boolean> = MutableStateFlow(false),
-    /** Opens the donation screen; null where there is none (only Android has one) — the drawer's
-     *  Donate item then hides. */
-    val openDonation: (() -> Unit)? = null,
     /** The YMusic service (the QR sign-in relay rides it); null when this build has no service url. */
     val api: ApiService? = null,
     /**

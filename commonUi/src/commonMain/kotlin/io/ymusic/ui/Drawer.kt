@@ -2,7 +2,6 @@ package io.ymusic.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,7 +50,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.app_name
-import io.ymusic.ui.resources.badge_premium
 import io.ymusic.ui.resources.drawer_group_app
 import io.ymusic.ui.resources.drawer_group_modes
 import io.ymusic.ui.resources.drawer_later
@@ -60,11 +58,6 @@ import io.ymusic.ui.resources.update_check
 import io.ymusic.ui.resources.ymusic_logo_square
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-
-/** The premium badge's green chip (mockup values; dark counterparts keep the same relationships). */
-private val BrandGreenInk: Color @Composable get() = if (DesignColors.isDark) Color(0xFF4ADE80) else Color(0xFF15803D)
-private val BrandGreenBg: Color @Composable get() = if (DesignColors.isDark) Color(0xFF11301C) else Color(0xFFEAFAF0)
-private val BrandGreenBorder: Color @Composable get() = if (DesignColors.isDark) Color(0xFF1D4A2C) else Color(0xFFCDEED9)
 
 /** The logo, clipped to its disc here: clipped layer by layer, the rim's antialiasing compounds into a hard step. */
 @Composable
@@ -99,7 +92,6 @@ fun AppDrawer(
     /** "Check for update", or null where the app cannot update itself (iOS). */
     onCheckUpdate: (() -> Unit)? = null,
     /** Shows the PREMIUM badge. */
-    premium: Boolean = false,
     websiteUrl: String = AppLinks(null).website,
     /** Whether the drawer is open: each opening lands keyboard focus on the current section's item. */
     open: Boolean = false,
@@ -115,7 +107,7 @@ fun AppDrawer(
         Column(Modifier.fillMaxHeight().padding(start = startInset)) {
             val updateStatus = updates?.status?.collectAsStateWithLifecycle()?.value
             val updateWaiting = updateStatus is AppUpdateStatus.Offered
-            DrawerHeader(appVersion, premium, onCheckUpdate, updateWaiting, websiteUrl)
+            DrawerHeader(appVersion, onCheckUpdate, updateWaiting, websiteUrl)
             HorizontalDivider(color = DesignColors.Divider)
             val listed = listedSections(showCatalogue)
             // Keyed on open: Material3's drawer keeps its content composed while closed.
@@ -169,7 +161,7 @@ internal fun DrawerOfflineToggle(toggle: OfflineLibraryToggle, iconStart: Dp = D
 }
 
 @Composable
-private fun DrawerHeader(appVersion: String?, premium: Boolean, onCheckUpdate: (() -> Unit)?, updateWaiting: Boolean, websiteUrl: String) {
+private fun DrawerHeader(appVersion: String?, onCheckUpdate: (() -> Unit)?, updateWaiting: Boolean, websiteUrl: String) {
     Column(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 13.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             AppLogo(46.dp)
@@ -179,9 +171,6 @@ private fun DrawerHeader(appVersion: String?, premium: Boolean, onCheckUpdate: (
                         stringResource(Res.string.app_name),
                         style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = DesignColors.InkStrong),
                     )
-                    if (premium) {
-                        PremiumBadge()
-                    }
                 }
                 appVersion?.let {
                     Text(
@@ -194,23 +183,6 @@ private fun DrawerHeader(appVersion: String?, premium: Boolean, onCheckUpdate: (
         }
         DrawerLinks(onCheckUpdate, updateWaiting, websiteUrl)
     }
-}
-
-@Composable
-internal fun PremiumBadge() {
-    Text(
-        stringResource(Res.string.badge_premium),
-        style = TextStyle(
-            fontSize = 9.sp,
-            fontWeight = FontWeight.ExtraBold,
-            letterSpacing = 0.54.sp,
-            color = BrandGreenInk,
-        ),
-        modifier = Modifier
-            .background(BrandGreenBg, RoundedCornerShape(5.dp))
-            .border(1.dp, BrandGreenBorder, RoundedCornerShape(5.dp))
-            .padding(horizontal = 6.dp, vertical = 2.dp),
-    )
 }
 
 /** Text links under the logo, as in YMusicLegacy's drawer header; accent and a trailing dot while an update is waiting. */

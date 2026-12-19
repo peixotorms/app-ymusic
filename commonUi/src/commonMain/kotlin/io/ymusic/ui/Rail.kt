@@ -172,7 +172,6 @@ internal class RailContent(
     val section: AppSection,
     val sections: List<AppSection>,
     val appVersion: String?,
-    val premium: Boolean,
     val updateWaiting: Boolean,
     val onCheckUpdate: (() -> Unit)?,
     val websiteUrl: String,
@@ -367,7 +366,6 @@ private fun RailHeader(rail: RailContent, onToggle: () -> Unit) {
                     stringResource(Res.string.app_name),
                     style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = DesignColors.InkStrong),
                 )
-                if (rail.premium) PremiumBadge()
             }
             rail.appVersion?.let {
                 Text(

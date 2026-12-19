@@ -865,7 +865,6 @@ private fun AppRoot(
                 openLibraryRoot()
             },
         )
-        val premium by graph.premium.collectAsStateWithLifecycle()
         val closeLayers: (AppSection) -> Unit = { target ->
             sectionLayers[target]?.let { stack ->
                 stack.forEach { layer ->
@@ -1040,7 +1039,6 @@ private fun AppRoot(
                                     section = section,
                                     sections = listedSections(catalogue != null),
                                     appVersion = graph.appVersion,
-                                    premium = premium,
                                     updateWaiting = graph.updates?.status?.collectAsStateWithLifecycle()?.value is AppUpdateStatus.Offered,
                                     onCheckUpdate = onCheckUpdate,
                                     websiteUrl = AppLinks(config).website,
@@ -1074,7 +1072,6 @@ private fun AppRoot(
                                         showCatalogue = catalogue != null,
                                         offlineLibrary = offlineToggle,
                                         onSelect = selectSection,
-                                        premium = premium,
                                         websiteUrl = AppLinks(config).website,
                                         updates = graph.updates,
                                         onCheckUpdate = onCheckUpdate,
