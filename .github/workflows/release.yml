@@ -211,7 +211,8 @@ jobs:
       run: |
         set -euo pipefail
         notes="$RUNNER_TEMP/release-notes.md"
-        release_id="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq .id 2>/dev/null || true)"
+        release_id="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.id // empty' 2>/dev/null || true)"
+        case "$release_id" in *[!0-9]*) release_id="" ;; esac
         if [ -z "$release_id" ]; then
           gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes-file "$notes"
           release_id="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq .id)"
