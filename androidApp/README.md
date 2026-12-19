@@ -40,7 +40,7 @@ Phones (smallest width below 600dp) use portrait for ordinary app screens. Table
 
 The app already exports `PlaybackService` as a Media3 library service and legacy media browser,
 with `automotive_app_desc.xml` declaring media support. It can initialize its session before an
-Activity opens; the browse tree supplies local music, YouTube feeds, playlists, and search.
+Activity opens; the browse tree supplies each mode's own lists, feeds, downloads, history and search.
 
 For APKs installed outside Google Play, Android Auto may hide the app until **Unknown sources**
 is enabled in **Android Auto's own developer settings** (separate from Android's developer settings):
@@ -121,10 +121,10 @@ configuration is separate from app installation; it cannot replace the APK.
 
 ## Car controls and navigation
 
-YouTube Music is the first browse root, followed by Library and Discover. Android Auto controls its own remembered tab selection and presentation. Home uses the same initial section-list expansion and section arrangement as the phone, while the car renders the cards in its native layout.
+The browse root has four tabs: YT Music, YouTube, Jellyfin and Radio. The last two are empty until those sources exist. A mode's tab lists Shuffle, the mode's own lists (Liked, Kids, visible playlists), Explore, New (YT Music) or Subscriptions (YouTube), Downloads and History; YT Music also lists the files on the device. With Offline library on or in airplane mode the online entries are left out. Search looks in the mode browsed last. Android Auto controls its own remembered tab selection and presentation.
 
-The custom action order starts with Like/Unlike, then Shuffle, then Repeat (or Close while paused). Standard Media3 thumb icons let the host use consistent sizing and tint. The thumb is filled when liked and outlined when unliked or a write is pending; duplicate pending taps are ignored. Actions include the video ID so an outdated control cannot rate the next song. Shared process rating state keeps the phone and car synchronized. These are authenticated YouTube Music ratings, read and written through the WEB_REMIX music client.
+The custom action order is Like/Unlike (heart), Shuffle, Repeat (or Close while paused), then Kids, so a phone notification with room for two keeps Like and Shuffle. Like and Kids change the app's own library for the mode the queue was started in; nothing is sent to YouTube. Actions include the video ID so an outdated control cannot change the next item.
 
 ## Privacy and project links
 
-The shell has no crash-reporting SDK, telemetry initializer, background usage-stat recorder, or automatic feedback upload. Logs stay in the local log store. Previously saved reporting preferences have no sending code to enable. Project and feedback links belong to this fork; feedback offers explicit Copy and GitHub actions. Upstream email, Telegram, and donation actions are not offered.
+The shell has no crash-reporting SDK, telemetry initializer, background usage-stat recorder, or automatic feedback upload. Logs stay in the local log store. Previously saved reporting preferences have no sending code to enable. Project links belong to this fork. There is no feedback screen; upstream email, Telegram, and donation actions are not offered.

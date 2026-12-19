@@ -2,6 +2,24 @@
 
 ## 4.0.29
 
+### 2026-12-19
+
+New navigation and the app's own library. Nothing in this entry is released yet.
+
+- **Modes.** The menu now picks a mode: YT Music or YouTube. Jellyfin and Radio are listed greyed out for later. Below them: an Offline library switch, Account and Settings. Feedback, Play again, Downloads and Library are no longer menu entries.
+- **Tabs per mode.** YT Music: Home, Explore, New, Downloads, History, Library. YouTube: Home, Explore, Shorts, Subscriptions, Downloads, History, Library. Home lists your Liked list, Kids and playlists. Explore is one flat page of recommendations. Library lists every playlist with a switch to hide it, and in YT Music it also opens the files on the device.
+- **Bottom bar.** Home, Search, Shuffle and History sit under the mini player and act on the current mode only. Shuffle plays the mode's liked items; with none, up to 1,000 items from its visible playlists. History is the last 100 played, newest first, kept per mode.
+- **Own likes, Kids and playlists.** Like, Add to Kids and Add to playlist are stored in the app, not sent to YouTube. Playlists can be created, renamed, deleted, hidden, and items moved between them. A YouTube or YT Music playlist page can be copied into an own playlist.
+- **Import.** Signed in, the app copies your YouTube and YT Music likes and playlists into its library, about every six hours or from Account > Import now. It only reads: nothing is changed on YouTube. Items you removed in the app stay removed.
+- **Offline.** With Offline library on, or in airplane mode, online tabs say "You are offline" and link to Downloads; search, Shuffle and History use downloads only. If the network just drops, pages stay, a "Network not available" notice shows, the app rechecks every five seconds and continues by itself.
+- **Search.** Tapping the query on the results page edits it. Search stays inside the current mode.
+- **Car and notification.** The car shows YT Music, YouTube, Jellyfin and Radio tabs (the last two empty). The buttons are Like, Shuffle, Repeat and Kids, and use the app's library.
+- **Account.** Account moved from a tab to the menu. It shows the YouTube connection, the import, and the address and key of a sync server that does not exist yet.
+
+Removed: liking, disliking, saving and editing playlists on the YouTube account; the Feedback screen; the signed-in Account library tab; Discover's Recommended, Top tracks and Music tabs.
+
+Not yet there: recommended Shorts (the Shorts tab shows Shorts of channels you follow or have liked videos from, as a list, not a swipe player), the sync server, Jellyfin and Radio.
+
 ### 2026-12-18
 
 Synced with upstream YMusic 4.0.29 (upstream commit `ea69b06b4`, 2026-12-13). Builds target Android ARM64. The previous sync point was upstream 4.0.16. The version now follows the upstream release this fork was last synced with.
