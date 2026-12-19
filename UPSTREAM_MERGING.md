@@ -10,7 +10,7 @@ The fork started from upstream 4.0.16 (release commit `834802d116913150c7e660361
 
 The bundles use upstream's revisions as of the last sync, engine 107 and player 156, in `buildSrc/src/main/kotlin/Dependencies.kt` (user decision, 2026-12-18: follow upstream's numbers at each sync). The bundles still contain this fork's JavaScript changes, so they are not identical to upstream's bundles with the same numbers. Build without upstream's bundle signing key (`bundle.signing.public.key` empty) so that a remotely published upstream bundle cannot replace them.
 
-Keep `origin` pointing to this fork and `upstream` pointing to the original. Preserve fork commits by merging upstream into a review branch. A clean merge does not establish that the behaviors below still work.
+Keep `origin` pointing to this fork and `upstream` pointing to the original. Preserve fork commits by merging upstream into a temporary local branch; only `master` is ever pushed, and the temporary branch is deleted afterwards. A clean merge does not establish that the behaviors below still work.
 
 Current user decisions:
 
@@ -26,7 +26,7 @@ Decided by the user on 2026-12-18. Do not bring these back in a later sync witho
 
 | Left out | How it is kept out |
 | --- | --- |
-| ymix live rooms, ymusic accounts, tickets, Buy me a coffee, Premium and donor badges | Upstream added all of it in the merge `cca1ec52c` (`feat/ymix-accounts`) plus the fix merges `2d601157f` and `28c6f132e`. The local branch `upstream-no-ymix` is upstream with those three merges reverted, and the fork merged that branch instead of `upstream/master`. Because the reverts are in this fork's history, a later `git merge upstream/master` keeps the feature out; new upstream work on ymix will show up as conflicts or as new files (`ymix/`, `ymusic-account/`, `Ymix*.kt`, `Ymusic*.kt`, `StoreBilling.kt`, `SupporterClaim.kt`, `SupportStore.kt`) and must be removed again. The older `ymix` names in `kmpFfmpeg` (an ffmpeg proxy protocol) predate the fork and are unrelated. |
+| ymix live rooms, ymusic accounts, tickets, Buy me a coffee, Premium and donor badges | Upstream added all of it in the merge `cca1ec52c` (`feat/ymix-accounts`) plus the fix merges `2d601157f` and `28c6f132e`. The 4.0.29 sync reverted those three merges on top of upstream (commits `72ba5d9cb`, `f2c28df45`, `7d229ac90`) and merged that result instead of `upstream/master`. Because the reverts are in this fork's history, a later `git merge upstream/master` keeps the feature out; new upstream work on ymix will show up as conflicts or as new files (`ymix/`, `ymusic-account/`, `Ymix*.kt`, `Ymusic*.kt`, `StoreBilling.kt`, `SupporterClaim.kt`, `SupportStore.kt`) and must be removed again. The older `ymix` names in `kmpFfmpeg` (an ffmpeg proxy protocol) predate the fork and are unrelated. |
 | In-app updater | `AndroidAppUpdates.kt` stays deleted, the manifest has no `REQUEST_INSTALL_PACKAGES`, and the shells pass no `updates` to `AppGraph`, which hides the shared update UI. |
 | Crash reporting and usage statistics | `SentryProps.kt` stays deleted; no Sentry build fields, no telemetry start-up calls, no Privacy section in Settings. |
 | Fill-screen (aspect stretch) in full-screen video | `AppGraph.videoFillScreen` and its button stay removed. |
@@ -137,7 +137,7 @@ git -C /tmp/ymusic-upstream-review merge --no-commit --no-ff upstream/master
 
 Use a fresh branch/path if those already exist. Resolve conflicts in the integration checkout, review the preservation table, run checks there, and inspect the final diff before committing. Follow [AGENTS.md](AGENTS.md) and module docs. Keep commits logical. Publishing and version changes follow the user's explicit release instructions; a merge itself is not permission to change the release policy.
 
-After validation, merge the reviewed integration branch into master. Update the recorded upstream SHA, this guide, module contracts, and CHANGELOG in the same work. Do not store machine-specific paths, credentials, generated binaries, or diagnostic account data in the commit.
+After validation, merge the temporary branch into `master` and delete it. No pull request and no pushed side branches unless the user asks. Update the recorded upstream SHA, this guide, module contracts, and CHANGELOG in the same work. Do not store machine-specific paths, credentials, generated binaries, or diagnostic account data in the commit.
 
 ## Required verification after an upstream merge
 
