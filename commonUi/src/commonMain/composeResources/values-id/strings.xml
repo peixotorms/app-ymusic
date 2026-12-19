@@ -697,7 +697,23 @@
     <string name="account_sync_title">Server sinkronisasi</string>
     <string name="account_sync_url">Alamat server</string>
     <string name="account_sync_key">Kunci API</string>
-    <string name="account_sync_pending">Server belum tersedia. Perubahan yang menunggu dikirim: %1$d</string>
+    <string name="account_sync_hint">Suka, daftar Anak-anak, dan daftar putar Anda disimpan di server sinkronisasi dan mengikuti Anda ke setiap perangkat yang memiliki kunci ini.</string>
+    <string name="account_sync_connected">Terhubung sebagai %1$s</string>
+    <string name="account_sync_running">Menyinkronkan…</string>
+    <string name="account_sync_last">Sinkronisasi terakhir: %1$s</string>
+    <string name="account_sync_waiting">Perubahan menunggu untuk dikirim: %1$d</string>
+    <string name="account_sync_now">Sinkronkan sekarang</string>
+    <string name="account_sync_unreachable">Tidak dapat terhubung ke server sinkronisasi.</string>
+    <string name="account_sync_key_rejected">Server tidak menerima kunci ini.</string>
+    <string name="account_sync_bad_address">Alamat server tidak valid.</string>
+    <string name="account_sync_failed">Sinkronisasi belum selesai (%1$s)</string>
+    <string name="own_share_title">Bagikan daftar putar</string>
+    <string name="own_share_handle">Username</string>
+    <string name="own_share_can_edit">Dapat mengedit</string>
+    <string name="own_share_read_only">Hanya baca</string>
+    <string name="own_share_stop">Berhenti berbagi</string>
+    <string name="own_share_unknown">Tidak ada akun dengan username itu.</string>
+    <string name="own_share_needs_sync">Siapkan server sinkronisasi di Akun terlebih dahulu.</string>
     <plurals name="n_videos">
         <item quantity="other">%1$d video</item>
     </plurals>

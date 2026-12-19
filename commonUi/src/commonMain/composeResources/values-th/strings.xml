@@ -697,7 +697,23 @@
     <string name="account_sync_title">เซิร์ฟเวอร์ซิงก์</string>
     <string name="account_sync_url">ที่อยู่เซิร์ฟเวอร์</string>
     <string name="account_sync_key">คีย์ API</string>
-    <string name="account_sync_pending">เซิร์ฟเวอร์ยังไม่พร้อมใช้งาน การเปลี่ยนแปลงที่รอส่ง: %1$d</string>
+    <string name="account_sync_hint">ถูกใจ รายการเพลงเด็ก และเพลย์ลิสต์ของคุณจะถูกเก็บไว้ในเซิร์ฟเวอร์ซิงก์ และตามคุณไปทุกอุปกรณ์ที่มีคีย์นี้</string>
+    <string name="account_sync_connected">เชื่อมต่อเป็น %1$s</string>
+    <string name="account_sync_running">กำลังซิงก์…</string>
+    <string name="account_sync_last">ซิงก์ล่าสุด: %1$s</string>
+    <string name="account_sync_waiting">การเปลี่ยนแปลงที่รอส่ง: %1$d</string>
+    <string name="account_sync_now">ซิงก์ตอนนี้</string>
+    <string name="account_sync_unreachable">เชื่อมต่อกับเซิร์ฟเวอร์ซิงก์ไม่ได้</string>
+    <string name="account_sync_key_rejected">เซิร์ฟเวอร์ไม่ยอมรับคีย์นี้</string>
+    <string name="account_sync_bad_address">ที่อยู่เซิร์ฟเวอร์ไม่ถูกต้อง</string>
+    <string name="account_sync_failed">การซิงก์ไม่เสร็จสมบูรณ์ (%1$s)</string>
+    <string name="own_share_title">แชร์เพลย์ลิสต์</string>
+    <string name="own_share_handle">ชื่อผู้ใช้</string>
+    <string name="own_share_can_edit">แก้ไขได้</string>
+    <string name="own_share_read_only">อ่านอย่างเดียว</string>
+    <string name="own_share_stop">หยุดแชร์</string>
+    <string name="own_share_unknown">ไม่มีบัญชีที่ใช้ชื่อผู้ใช้นี้</string>
+    <string name="own_share_needs_sync">ตั้งค่าเซิร์ฟเวอร์ซิงก์ในบัญชีก่อน</string>
     <plurals name="n_videos">
         <item quantity="other">%1$d วิดีโอ</item>
     </plurals>

@@ -697,7 +697,23 @@
     <string name="account_sync_title">동기화 서버</string>
     <string name="account_sync_url">서버 주소</string>
     <string name="account_sync_key">API 키</string>
-    <string name="account_sync_pending">서버를 아직 사용할 수 없습니다. 전송 대기 중인 변경 사항: %1$d</string>
+    <string name="account_sync_hint">좋아요, 어린이 목록, 재생목록은 동기화 서버에 보관되며 이 API 키를 사용하는 모든 기기에서 함께 따라갑니다.</string>
+    <string name="account_sync_connected">%1$s(으)로 연결됨</string>
+    <string name="account_sync_running">동기화 중…</string>
+    <string name="account_sync_last">마지막 동기화: %1$s</string>
+    <string name="account_sync_waiting">전송 대기 중인 변경 사항: %1$d</string>
+    <string name="account_sync_now">지금 동기화</string>
+    <string name="account_sync_unreachable">동기화 서버에 연결할 수 없습니다.</string>
+    <string name="account_sync_key_rejected">서버가 이 API 키를 허용하지 않았습니다.</string>
+    <string name="account_sync_bad_address">올바른 서버 주소가 아닙니다.</string>
+    <string name="account_sync_failed">동기화가 완료되지 않았습니다 (%1$s)</string>
+    <string name="own_share_title">재생목록 공유</string>
+    <string name="own_share_handle">핸들</string>
+    <string name="own_share_can_edit">편집 가능</string>
+    <string name="own_share_read_only">읽기 전용</string>
+    <string name="own_share_stop">공유 중지</string>
+    <string name="own_share_unknown">해당 핸들의 계정이 없습니다.</string>
+    <string name="own_share_needs_sync">먼저 계정에서 동기화 서버를 설정해 주세요.</string>
     <plurals name="n_videos">
         <item quantity="other">동영상 %1$d개</item>
     </plurals>

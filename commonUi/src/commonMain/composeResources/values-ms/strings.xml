@@ -697,7 +697,23 @@
     <string name="account_sync_title">Pelayan segerak</string>
     <string name="account_sync_url">Alamat pelayan</string>
     <string name="account_sync_key">Kunci API</string>
-    <string name="account_sync_pending">Pelayan belum tersedia. Perubahan menunggu untuk dihantar: %1$d</string>
+    <string name="account_sync_hint">Suka, senarai Kanak-kanak dan senarai main anda disimpan pada pelayan segerak anda dan mengikuti anda ke setiap peranti yang mempunyai kunci API ini.</string>
+    <string name="account_sync_connected">Disambung sebagai %1$s</string>
+    <string name="account_sync_running">Menyegerak…</string>
+    <string name="account_sync_last">Segerak terakhir: %1$s</string>
+    <string name="account_sync_waiting">Perubahan menunggu untuk dihantar: %1$d</string>
+    <string name="account_sync_now">Segerak sekarang</string>
+    <string name="account_sync_unreachable">Tidak dapat mencapai pelayan segerak.</string>
+    <string name="account_sync_key_rejected">Pelayan tidak menerima kunci API ini.</string>
+    <string name="account_sync_bad_address">Alamat pelayan ini tidak sah.</string>
+    <string name="account_sync_failed">Segerakan tidak selesai (%1$s)</string>
+    <string name="own_share_title">Kongsi senarai main</string>
+    <string name="own_share_handle">Nama pengguna</string>
+    <string name="own_share_can_edit">Boleh edit</string>
+    <string name="own_share_read_only">Baca sahaja</string>
+    <string name="own_share_stop">Henti berkongsi</string>
+    <string name="own_share_unknown">Tiada akaun dengan nama pengguna itu.</string>
+    <string name="own_share_needs_sync">Sila sediakan pelayan segerak dalam Akaun dahulu.</string>
     <plurals name="n_videos">
         <item quantity="other">%1$d video</item>
     </plurals>

@@ -697,7 +697,23 @@
     <string name="account_sync_title">同步服务器</string>
     <string name="account_sync_url">服务器地址</string>
     <string name="account_sync_key">API 密钥</string>
-    <string name="account_sync_pending">服务器暂不可用。等待发送的更改：%1$d</string>
+    <string name="account_sync_hint">你的喜欢、儿童列表和播放列表保存在你的同步服务器上，并会同步到所有使用此密钥的设备。</string>
+    <string name="account_sync_connected">已以 %1$s 身份连接</string>
+    <string name="account_sync_running">正在同步…</string>
+    <string name="account_sync_last">上次同步：%1$s</string>
+    <string name="account_sync_waiting">等待发送的更改：%1$d</string>
+    <string name="account_sync_now">立即同步</string>
+    <string name="account_sync_unreachable">无法连接同步服务器。</string>
+    <string name="account_sync_key_rejected">服务器不接受此密钥。</string>
+    <string name="account_sync_bad_address">服务器地址无效。</string>
+    <string name="account_sync_failed">同步未完成（%1$s）</string>
+    <string name="own_share_title">分享播放列表</string>
+    <string name="own_share_handle">用户名</string>
+    <string name="own_share_can_edit">可编辑</string>
+    <string name="own_share_read_only">只读</string>
+    <string name="own_share_stop">停止分享</string>
+    <string name="own_share_unknown">没有账号使用该用户名。</string>
+    <string name="own_share_needs_sync">请先在“账号”中设置同步服务器。</string>
     <plurals name="n_videos">
         <item quantity="other">%1$d 个视频</item>
     </plurals>

@@ -819,7 +819,23 @@
     <string name="account_sync_title">Máy chủ đồng bộ</string>
     <string name="account_sync_url">Địa chỉ máy chủ</string>
     <string name="account_sync_key">Khóa API</string>
-    <string name="account_sync_pending">Máy chủ chưa khả dụng. Số thay đổi đang chờ gửi: %1$d</string>
+    <string name="account_sync_hint">Lượt thích, danh sách Thiếu nhi và danh sách phát của bạn được lưu trên máy chủ đồng bộ và theo bạn đến mọi thiết bị có khóa này.</string>
+    <string name="account_sync_connected">Đã kết nối là %1$s</string>
+    <string name="account_sync_running">Đang đồng bộ…</string>
+    <string name="account_sync_last">Đồng bộ lần cuối: %1$s</string>
+    <string name="account_sync_waiting">Thay đổi đang chờ gửi: %1$d</string>
+    <string name="account_sync_now">Đồng bộ ngay</string>
+    <string name="account_sync_unreachable">Không thể kết nối tới máy chủ đồng bộ.</string>
+    <string name="account_sync_key_rejected">Máy chủ không chấp nhận khóa này.</string>
+    <string name="account_sync_bad_address">Địa chỉ máy chủ không hợp lệ.</string>
+    <string name="account_sync_failed">Chưa hoàn tất đồng bộ (%1$s)</string>
+    <string name="own_share_title">Chia sẻ danh sách phát</string>
+    <string name="own_share_handle">Tên người dùng</string>
+    <string name="own_share_can_edit">Có thể chỉnh sửa</string>
+    <string name="own_share_read_only">Chỉ đọc</string>
+    <string name="own_share_stop">Ngừng chia sẻ</string>
+    <string name="own_share_unknown">Không có tài khoản nào dùng tên người dùng đó.</string>
+    <string name="own_share_needs_sync">Hãy thiết lập máy chủ đồng bộ trong Tài khoản trước.</string>
     <plurals name="n_videos">
         <item quantity="other">%1$d video</item>
     </plurals>
