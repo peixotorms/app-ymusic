@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">Khadka</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">Gudaha</string>
-    <string name="section_play_again">Mar kale daar</string>
-    <string name="section_downloads">Maamulaha dajinta</string>
     <string name="downloads_filter_all">Dhammaan</string>
     <string name="downloads_filter_running">Socda</string>
     <string name="downloads_filter_waiting">Sugaya</string>
@@ -28,33 +24,19 @@
     <string name="menu_reveal_explorer">Ku tus File Explorer</string>
     <string name="menu_reveal_file_manager">Ku tus maareeyaha faylasha</string>
     <string name="section_settings">Fadhiga</string>
-    <string name="section_donate">Ugu deeq</string>
-    <string name="section_feedback">Warcelin</string>
     <string name="coming_soon">%1$s — wuxuu iman doonaa marxalad dambe</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">Bogga hore</string>
-    <string name="tab_music">Heesaha shidan</string>
-    <string name="tab_recommended">Laguu sooxulay</string>
-    <string name="tab_top_tracks">Kuwaaga ugu shiddan</string>
-    <string name="tab_account_library">Boggaaga</string>
-    <string name="discover_needs_account">%1$s wuxuu ka tarjumayaa akoonkaaga YouTube — wuxuu la iman doonaa galitaanka</string>
     <string name="discover_no_anonymous_home">YouTube wax buu kuu soo jeedin doonaa markaad daawato dhowr muuqaal — wax raadi si aad u daarto</string>
-    <string name="discover_no_trending">Gobolkan looma daabicin wax shax ah</string>
-    <string name="discover_no_recommendations">Daar dhowr hees, waxyaabaha laguu soo jeediyona halkan ayay ka soo muuqan doonaan</string>
-    <string name="discover_no_top_tracks">Daar muuqaalo, heesaha aad ugu badan dhagaysatona halkan ayay ka soo muuqan doonaan</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">Bogga hore</string>
     <string name="ytmusic_tab_explore">Sahami</string>
-    <string name="ytmusic_tab_new_releases">Kuwa cusub</string>
-    <string name="ytmusic_tab_charts">Shaxooyinka</string>
     <string name="ytmusic_tab_library">Boggaaga</string>
     <string name="ytmusic_search_hint">Raadi heeso, albumo, fanaaniin</string>
     <string name="ytmusic_home_empty">Hadda heeso la tuso ma jiraan — hoos u jiid si aad u cusboonaysiiso</string>
     <string name="ytmusic_explore_empty">Hadda wax la sahamiyo ma jiro — hoos u jiid si aad u cusboonaysiiso</string>
     <string name="ytmusic_search_empty">Wax natiijo ah lama helin</string>
-    <string name="ytmusic_library_empty">Boggaaga YouTube Music waa madhan yahay — kaydso xulal iyo albumo</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Muuqaalada heesaha ee shidan</string>
@@ -74,7 +56,6 @@
     <string name="error_generic">Wax baa khaldamay (%1$s)</string>
     <string name="retry">Kuceli</string>
     <string name="reload">Dib u soo kici</string>
-    <string name="search_videos">Raadi muuqaalo</string>
     <string name="show_more">Tus wax badan</string>
     <string name="show_more_n">Tus wax badan (%1$d)</string>
     <string name="show_less">Tus wax yar</string>
@@ -108,21 +89,9 @@
     <string name="subscribed">Waad rukuntay</string>
     <string name="channel_sign_in_to_subscribe">Gal si aad ugu rukunto kanaalkan</string>
     <string name="cd_save_playlist">Kaydi xulka</string>
-    <string name="cd_remove_playlist_from_library">Ka saar boggaaga</string>
-    <string name="playlist_sign_in_to_save">Gal si aad u kaydiso xulkan</string>
     <string name="playlist_saved">Waa lagu kaydiyay boggaaga</string>
-    <string name="playlist_removed">Waa laga saaray boggaaga</string>
     <string name="menu_add_to_playlist">Ku dar xul</string>
-    <string name="yt_playlist_sign_in">Gal si aad u isticmaasho xulalkaaga YouTube</string>
-    <string name="yt_playlist_added">Lagu daray %1$s</string>
-    <string name="yt_playlist_created">La sameeyay xulka %1$s</string>
-    <string name="yt_playlist_privacy_public">Lawada arko</string>
-    <string name="yt_playlist_privacy_unlisted">Aan la tixin</string>
-    <string name="yt_playlist_privacy_private">Gaar ah</string>
-    <string name="yt_playlist_from_queue">%1$d muuqaal oo hormada ka mid ah ayaa lagu dari doonaa</string>
-    <string name="queue_save_as_yt_playlist">U kaydi hormada xul YouTube ah</string>
     <string name="yt_playlist_queue_empty">Hormadu ma laha muuqaalo YouTube ah</string>
-    <string name="yt_playlist_removed_video">%1$s waa laga saaray xulka</string>
     <string name="cd_add_to_playlist">Ku dar xul</string>
     <string name="cd_share">La wadaag</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -245,7 +214,6 @@
     <string name="playback_failed">Way guuldaraysatay (%1$s)</string>
     <string name="playback_botguard_failed">Ka gudubka Botguard wuu fashilmay</string>
 
-
     <!-- Settings -->
     <string name="settings_language">Luuqada</string>
     <string name="settings_content_language">Luuqada nuxurka</string>
@@ -263,17 +231,6 @@
     <string name="settings_licenses">Laysinada tixraaca furan</string>
     <string name="settings_terms">Shuruudaha &amp; asturnaanta</string>
     <string name="settings_licenses_intro">YMusic waa tixraac furan oo hoos yimaada GNU GPL v3.0. Wuxuu ka kooban yahay qaybahan:</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">Macluumaad qarsoodi ah</string>
-    <string name="feedback_copy">Koobiyee</string>
-    <string name="feedback_copied">Waa la koobiyeeyay</string>
-    <string name="feedback_device_id">Aqoonsiga Qalabka</string>
-    <string name="feedback_app">App</string>
-    <string name="feedback_engine">Matoor</string>
-    <string name="feedback_language">Luuqad</string>
-    <string name="feedback_github_title">Ka fur arrin GitHub</string>
-    <string name="feedback_github_hint">Dadweyne. Ugu fiican cilladaha iyo fikradaha — kuwo kale ayaa raaci kara oo ku dari kara.</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Shaxda</string>
@@ -327,10 +284,7 @@
     <string name="signin_enables">Markaad gasho waxaa kuu furmaya:</string>
     <string name="signin_feature_home">Bogga hore ee YouTube oo kuu gaar ah</string>
     <string name="signin_feature_subscriptions">Bogga rukunka</string>
-    <string name="signin_feature_playlists">Samee xul ama ku rukumo mid jira</string>
-    <string name="signin_feature_history">Waxaad daawatay, ku dar muuqaalo hadhow daawo</string>
     <string name="signin_feature_subscribe">Ku rukumo kanaalo cusub</string>
-    <string name="signin_feature_like">Ka hel ama ha ka helin muuqaalo</string>
     <string name="signin_feature_more">Waxyaabo kale oo badan</string>
     <string name="signin_button">Gal</string>
     <string name="signin_screen_title">Gal</string>
@@ -388,12 +342,8 @@
     <string name="account_sign_out">Ka bax</string>
     <string name="account_switch">Baddal akoonka</string>
     <string name="switch_account_hint">Dooro akoonka aad rabto, kadibna shaashaddan ku xidh fallaadha dib-u-noqoshada — app-ku wuxuu isku cusboonaysiinayaa akoonka cusub.</string>
-    <string name="account_my_channel">Kanaalkayga</string>
-    <string name="account_watch_history">Waxaad daawatay</string>
-    <string name="account_watch_later">Hadhow daawo</string>
     <string name="account_liked_videos">Laga helay</string>
     <string name="account_subscriptions">Rukummada</string>
-    <string name="account_library_empty">Boggaagu waa madhan yahay</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">Si iskeed ah u daji cusboonaysiinta</string>
@@ -569,7 +519,6 @@
     <string name="video_details_like">Ka hel</string>
     <string name="video_details_unlike">Ka noqo jeclaysiga</string>
     <string name="video_details_dislike">Ha ka helin</string>
-    <string name="video_details_sign_in_to_rate">Gal si aad u qiimayso muuqaalkan</string>
     <string name="video_details_reply">Ka jawaab</string>
     <string name="video_details_reply_posted">Jawaabta waa la dhigay</string>
     <string name="video_details_edit">Wax ka baddal</string>

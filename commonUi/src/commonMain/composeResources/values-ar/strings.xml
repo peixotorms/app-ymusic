@@ -1,9 +1,5 @@
 <resources>
-    <string name="section_discover">استكشاف</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">المكتبة</string>
-    <string name="section_play_again">تشغيل مرة أخرى</string>
-    <string name="section_downloads">مدير التنزيلات</string>
     <string name="downloads_filter_all">الكل</string>
     <string name="downloads_filter_running">قيد التنزيل</string>
     <string name="downloads_filter_waiting">في الانتظار</string>
@@ -61,31 +57,16 @@
     <string name="download_location_prompt_set_default">تعيين كافتراضي</string>
     <string name="download_location_prompt_message">هل تريد حفظ التنزيلات في “%1$s”؟ يمكنك تغيير ذلك من الإعدادات.</string>
     <string name="section_settings">الإعدادات</string>
-    <string name="section_donate">تبرّع</string>
-    <string name="section_telegram">إعلانات تيليجرام</string>
-    <string name="section_feedback">ملاحظات</string>
     <string name="coming_soon">%1$s — قادم في مرحلة لاحقة</string>
 
     <string name="tab_home">الرئيسية</string>
-    <string name="tab_music">موسيقى رائجة</string>
-    <string name="tab_recommended">مقترحات</string>
-    <string name="tab_top_tracks">أفضل المقاطع</string>
-    <string name="tab_account_library">المكتبة</string>
-    <string name="discover_needs_account">%1$s يعكس حساب YouTube الخاص بك — يأتي مع تسجيل الدخول</string>
     <string name="discover_no_anonymous_home">يقدم YouTube توصيات بعد مشاهدة بعض الفيديوهات — ابحث عن شيء لتشغيله</string>
-    <string name="discover_no_trending">لا توجد قوائم رائجة لهذه المنطقة</string>
-    <string name="discover_no_recommendations">شغّل بعض الأغاني وستظهر توصياتك هنا</string>
-    <string name="discover_no_top_tracks">شغّل بعض الفيديوهات وستظهر أكثر مقاطعك استماعاً هنا</string>
-    <string name="ytmusic_tab_home">الرئيسية</string>
     <string name="ytmusic_tab_explore">استكشاف</string>
-    <string name="ytmusic_tab_new_releases">إصدارات جديدة</string>
-    <string name="ytmusic_tab_charts">القوائم الرائجة</string>
     <string name="ytmusic_tab_library">المكتبة</string>
     <string name="ytmusic_search_hint">ابحث عن أغانٍ وألبومات وفنانين</string>
     <string name="ytmusic_home_empty">لا توجد موسيقى لعرضها الآن — اسحب للتحديث</string>
     <string name="ytmusic_explore_empty">لا يوجد ما تستكشفه الآن — اسحب للتحديث</string>
     <string name="ytmusic_search_empty">لا توجد نتائج</string>
-    <string name="ytmusic_library_empty">مكتبتك في YouTube Music فارغة — احفظ بعض قوائم التشغيل والألبومات</string>
 
     <string name="chart_trending_music_videos">فيديوهات موسيقية رائجة</string>
     <string name="chart_top_songs">أفضل الأغاني</string>
@@ -104,7 +85,6 @@
     <string name="startup_failed">تعذّر بدء التشغيل: %1$s</string>
     <string name="retry">إعادة المحاولة</string>
     <string name="reload">إعادة التحميل</string>
-    <string name="search_videos">ابحث عن فيديوهات</string>
     <string name="show_more">عرض المزيد</string>
     <string name="show_more_n">عرض المزيد (%1$d)</string>
     <string name="show_less">عرض أقل</string>
@@ -137,21 +117,9 @@
     <string name="subscribed">مشترك</string>
     <string name="channel_sign_in_to_subscribe">سجّل الدخول للاشتراك في هذه القناة</string>
     <string name="cd_save_playlist">حفظ قائمة التشغيل</string>
-    <string name="cd_remove_playlist_from_library">إزالة من المكتبة</string>
-    <string name="playlist_sign_in_to_save">سجّل الدخول لحفظ قائمة التشغيل هذه</string>
     <string name="playlist_saved">تم الحفظ في مكتبتك</string>
-    <string name="playlist_removed">تمت الإزالة من مكتبتك</string>
     <string name="menu_add_to_playlist">إضافة إلى قائمة التشغيل</string>
-    <string name="yt_playlist_sign_in">سجّل الدخول لاستخدام قوائم تشغيل YouTube الخاصة بك</string>
-    <string name="yt_playlist_added">تمت الإضافة إلى %1$s</string>
-    <string name="yt_playlist_created">تم إنشاء قائمة التشغيل %1$s</string>
-    <string name="yt_playlist_privacy_public">عامة</string>
-    <string name="yt_playlist_privacy_unlisted">غير مدرجة</string>
-    <string name="yt_playlist_privacy_private">خاصة</string>
-    <string name="yt_playlist_from_queue">ستتم إضافة %1$d فيديو من قائمة الانتظار</string>
-    <string name="queue_save_as_yt_playlist">حفظ قائمة الانتظار كقائمة تشغيل على YouTube</string>
     <string name="yt_playlist_queue_empty">لا تحتوي قائمة الانتظار على فيديوهات YouTube</string>
-    <string name="yt_playlist_removed_video">تمت إزالة %1$s من قائمة التشغيل</string>
     <string name="cd_add_to_playlist">إضافة إلى قائمة التشغيل</string>
     <string name="cd_share">مشاركة</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -304,7 +272,6 @@
     <string name="playback_botguard_failed">فشل تجاوز Botguard</string>
     <string name="menu_reload_player">إعادة تحميل المشغّل</string>
 
-
     <string name="settings_language">اللغة</string>
     <string name="settings_content_language">لغة المحتوى</string>
     <string name="settings_content_region">منطقة المحتوى</string>
@@ -327,15 +294,6 @@
     <string name="settings_versions_engine">EngineJs %1$s</string>
     <string name="settings_versions_player">PlayerJs %1$s</string>
     <string name="settings_licenses_intro">‏YMusic مفتوح المصدر بموجب رخصة GNU GPL v3.0، ويتضمن المكوّنات التالية:</string>
-    <string name="feedback_info_title">معلومات مجهولة الهوية</string>
-    <string name="feedback_copy">نسخ</string>
-    <string name="feedback_copied">تم النسخ</string>
-    <string name="feedback_device_id">معرّف الجهاز</string>
-    <string name="feedback_app">التطبيق</string>
-    <string name="feedback_engine">المحرك</string>
-    <string name="feedback_language">اللغة</string>
-    <string name="feedback_github_title">فتح مشكلة على GitHub</string>
-    <string name="feedback_github_hint">عام. الأفضل للأخطاء والأفكار — يمكن للآخرين متابعتها والإضافة إليها.</string>
 
     <string name="cd_menu">القائمة</string>
     <string name="cd_search">بحث</string>
@@ -414,10 +372,7 @@
     <string name="signin_enables">يتيح لك تسجيل الدخول:</string>
     <string name="signin_feature_home">صفحة رئيسية مخصّصة لك على YouTube</string>
     <string name="signin_feature_subscriptions">موجز الاشتراكات</string>
-    <string name="signin_feature_playlists">إنشاء قوائم التشغيل أو الاشتراك فيها</string>
-    <string name="signin_feature_history">سجل المشاهدة، وإضافة الفيديوهات للمشاهدة لاحقًا</string>
     <string name="signin_feature_subscribe">الاشتراك في قنوات جديدة</string>
-    <string name="signin_feature_like">الإعجاب أو عدم الإعجاب بالفيديوهات</string>
     <string name="signin_feature_more">العديد من الميزات الأخرى</string>
     <string name="signin_button">تسجيل الدخول</string>
     <string name="signin_screen_title">تسجيل الدخول</string>
@@ -476,12 +431,8 @@
     <string name="account_sign_out">تسجيل الخروج</string>
     <string name="account_switch">تبديل الحساب</string>
     <string name="switch_account_hint">اختر الحساب الذي تريده، ثم أغلق هذه الشاشة بسهم الرجوع — سيتم تحديث التطبيق بالحساب الجديد.</string>
-    <string name="account_my_channel">قناتي</string>
-    <string name="account_watch_history">سجل المشاهدة</string>
-    <string name="account_watch_later">المشاهدة لاحقًا</string>
     <string name="account_liked_videos">الفيديوهات التي أعجبتني</string>
     <string name="account_subscriptions">الاشتراكات</string>
-    <string name="account_library_empty">مكتبتك فارغة</string>
     <string name="sound_title">الصوت</string>
     <string name="sound_playback">التشغيل</string>
     <string name="sound_volume">مستوى الصوت %1$d%</string>
@@ -670,7 +621,6 @@
     <string name="video_details_like">إعجاب</string>
     <string name="video_details_unlike">إلغاء الإعجاب</string>
     <string name="video_details_dislike">عدم إعجاب</string>
-    <string name="video_details_sign_in_to_rate">سجّل الدخول لتقييم هذا الفيديو</string>
     <string name="video_details_reply">رد</string>
     <string name="video_details_reply_posted">تم نشر الرد</string>
     <string name="video_details_edit">تعديل</string>

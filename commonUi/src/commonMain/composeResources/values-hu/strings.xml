@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">Felfedezés</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">Könyvtár</string>
-    <string name="section_play_again">Újrajátszás</string>
-    <string name="section_downloads">Letöltéskezelő</string>
     <string name="downloads_filter_all">Összes</string>
     <string name="downloads_filter_running">Folyamatban</string>
     <string name="downloads_filter_waiting">Várakozik</string>
@@ -28,33 +24,19 @@
     <string name="menu_reveal_explorer">Megjelenítés a Fájlkezelőben</string>
     <string name="menu_reveal_file_manager">Megjelenítés a fájlkezelőben</string>
     <string name="section_settings">Beállítások</string>
-    <string name="section_donate">Támogatás</string>
-    <string name="section_feedback">Visszajelzés</string>
     <string name="coming_soon">%1$s — egy későbbi verzióban érkezik</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">Kezdőlap</string>
-    <string name="tab_music">Felkapott zenék</string>
-    <string name="tab_recommended">Ajánlott</string>
-    <string name="tab_top_tracks">Legtöbbet hallgatott</string>
-    <string name="tab_account_library">Könyvtár</string>
-    <string name="discover_needs_account">A(z) %1$s a YouTube-fiókodat tükrözi — bejelentkezéssel érkezik</string>
     <string name="discover_no_anonymous_home">A YouTube néhány megnézett videó után ajánl — keress valamit lejátszásra</string>
-    <string name="discover_no_trending">Ehhez a régióhoz nincsenek közzétett listák</string>
-    <string name="discover_no_recommendations">Játssz le néhány dalt, és az ajánlásaid itt jelennek meg</string>
-    <string name="discover_no_top_tracks">Játssz le néhány videót, és a legtöbbet hallgatott számaid itt jelennek meg</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">Kezdőlap</string>
     <string name="ytmusic_tab_explore">Felfedezés</string>
-    <string name="ytmusic_tab_new_releases">Új megjelenések</string>
-    <string name="ytmusic_tab_charts">Toplisták</string>
     <string name="ytmusic_tab_library">Könyvtár</string>
     <string name="ytmusic_search_hint">Dalok, albumok, előadók keresése</string>
     <string name="ytmusic_home_empty">Most nincs megjeleníthető zene — húzd le a frissítéshez</string>
     <string name="ytmusic_explore_empty">Most nincs mit felfedezni — húzd le a frissítéshez</string>
     <string name="ytmusic_search_empty">Nincs találat</string>
-    <string name="ytmusic_library_empty">A YouTube Music könyvtárad üres — ments el néhány lejátszási listát és albumot</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Felkapott zenei videók</string>
@@ -74,7 +56,6 @@
     <string name="error_generic">Hiba történt (%1$s)</string>
     <string name="retry">Újra</string>
     <string name="reload">Újratöltés</string>
-    <string name="search_videos">Videók keresése</string>
     <string name="show_more">Több megjelenítése</string>
     <string name="show_more_n">Több megjelenítése (%1$d)</string>
     <string name="show_less">Kevesebb megjelenítése</string>
@@ -108,21 +89,9 @@
     <string name="subscribed">Feliratkozva</string>
     <string name="channel_sign_in_to_subscribe">Jelentkezz be, hogy feliratkozz erre a csatornára</string>
     <string name="cd_save_playlist">Lejátszási lista mentése</string>
-    <string name="cd_remove_playlist_from_library">Eltávolítás a könyvtárból</string>
-    <string name="playlist_sign_in_to_save">Jelentkezz be a lejátszási lista mentéséhez</string>
     <string name="playlist_saved">Mentve a könyvtáradba</string>
-    <string name="playlist_removed">Eltávolítva a könyvtáradból</string>
     <string name="menu_add_to_playlist">Hozzáadás lejátszási listához</string>
-    <string name="yt_playlist_sign_in">Jelentkezz be a YouTube-lejátszási listáid használatához</string>
-    <string name="yt_playlist_added">Hozzáadva: %1$s</string>
-    <string name="yt_playlist_created">Lejátszási lista létrehozva: %1$s</string>
-    <string name="yt_playlist_privacy_public">Nyilvános</string>
-    <string name="yt_playlist_privacy_unlisted">Nem nyilvános</string>
-    <string name="yt_playlist_privacy_private">Privát</string>
-    <string name="yt_playlist_from_queue">%1$d videó kerül hozzáadásra a sorból</string>
-    <string name="queue_save_as_yt_playlist">Sor mentése YouTube-lejátszási listaként</string>
     <string name="yt_playlist_queue_empty">A sorban nincsenek YouTube-videók</string>
-    <string name="yt_playlist_removed_video">%1$s eltávolítva a lejátszási listáról</string>
     <string name="cd_add_to_playlist">Hozzáadás lejátszási listához</string>
     <string name="cd_share">Megosztás</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -245,7 +214,6 @@
     <string name="playback_failed">Sikertelen (%1$s)</string>
     <string name="playback_botguard_failed">A Botguard megkerülése sikertelen</string>
 
-
     <!-- Settings -->
     <string name="settings_language">Nyelv</string>
     <string name="settings_content_language">Tartalom nyelve</string>
@@ -263,17 +231,6 @@
     <string name="settings_licenses">Nyílt forráskódú licencek</string>
     <string name="settings_terms">Feltételek és adatvédelem</string>
     <string name="settings_licenses_intro">A YMusic nyílt forráskódú, GNU GPL v3.0 licenc alatt. A következő összetevőket tartalmazza:</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">Névtelen adatok</string>
-    <string name="feedback_copy">Másolás</string>
-    <string name="feedback_copied">Másolva</string>
-    <string name="feedback_device_id">Eszközazonosító</string>
-    <string name="feedback_app">Alkalmazás</string>
-    <string name="feedback_engine">Motor</string>
-    <string name="feedback_language">Nyelv</string>
-    <string name="feedback_github_title">Hibajegy nyitása a GitHubon</string>
-    <string name="feedback_github_hint">Nyilvános. Hibákhoz és ötletekhez a legjobb — mások is követhetik és kiegészíthetik.</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Menü</string>
@@ -327,10 +284,7 @@
     <string name="signin_enables">A bejelentkezéssel elérhető:</string>
     <string name="signin_feature_home">Személyre szabott YouTube-kezdőlap</string>
     <string name="signin_feature_subscriptions">Feliratkozások hírfolyama</string>
-    <string name="signin_feature_playlists">Lejátszási listák létrehozása és követése</string>
-    <string name="signin_feature_history">Megtekintési előzmények, videók hozzáadása a Megnézendőkhöz</string>
     <string name="signin_feature_subscribe">Feliratkozás új csatornákra</string>
-    <string name="signin_feature_like">Videók kedvelése vagy nem kedvelése</string>
     <string name="signin_feature_more">Számos további funkció</string>
     <string name="signin_button">Bejelentkezés</string>
     <string name="signin_screen_title">Bejelentkezés</string>
@@ -388,12 +342,8 @@
     <string name="account_sign_out">Kijelentkezés</string>
     <string name="account_switch">Fiókváltás</string>
     <string name="switch_account_hint">Válaszd ki a kívánt fiókot, majd zárd be ezt a képernyőt a vissza nyíllal — az alkalmazás az új fiókkal frissül.</string>
-    <string name="account_my_channel">Saját csatorna</string>
-    <string name="account_watch_history">Megtekintési előzmények</string>
-    <string name="account_watch_later">Megnézendő</string>
     <string name="account_liked_videos">Kedvelt videók</string>
     <string name="account_subscriptions">Feliratkozások</string>
-    <string name="account_library_empty">A könyvtárad üres</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">Frissítések automatikus letöltése</string>
@@ -569,7 +519,6 @@
     <string name="video_details_like">Tetszik</string>
     <string name="video_details_unlike">Kedvelés visszavonása</string>
     <string name="video_details_dislike">Nem tetszik</string>
-    <string name="video_details_sign_in_to_rate">Jelentkezz be a videó értékeléséhez</string>
     <string name="video_details_reply">Válasz</string>
     <string name="video_details_reply_posted">Válasz közzétéve</string>
     <string name="video_details_edit">Szerkesztés</string>

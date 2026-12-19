@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">Keşfet</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">Kitaplık</string>
-    <string name="section_play_again">Tekrar oynat</string>
-    <string name="section_downloads">İndirme yöneticisi</string>
     <string name="downloads_filter_all">Tümü</string>
     <string name="downloads_filter_running">Devam eden</string>
     <string name="downloads_filter_waiting">Bekleyen</string>
@@ -28,33 +24,19 @@
     <string name="menu_reveal_explorer">Dosya Gezgini'nde göster</string>
     <string name="menu_reveal_file_manager">Dosya yöneticisinde göster</string>
     <string name="section_settings">Ayarlar</string>
-    <string name="section_donate">Bağış yap</string>
-    <string name="section_feedback">Geri bildirim</string>
     <string name="coming_soon">%1$s — sonraki bir sürümde geliyor</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">Ana sayfa</string>
-    <string name="tab_music">Trend müzikler</string>
-    <string name="tab_recommended">Önerilenler</string>
-    <string name="tab_top_tracks">En çok dinlenenler</string>
-    <string name="tab_account_library">Kitaplık</string>
-    <string name="discover_needs_account">%1$s, YouTube hesabınızı yansıtır — oturum açma ile geliyor</string>
     <string name="discover_no_anonymous_home">YouTube birkaç video izledikten sonra öneri sunar — oynatmak için bir şey arayın</string>
-    <string name="discover_no_trending">Bu bölge için yayınlanmış liste yok</string>
-    <string name="discover_no_recommendations">Birkaç şarkı çalın, önerileriniz burada görünecek</string>
-    <string name="discover_no_top_tracks">Birkaç video oynatın, en çok dinlediğiniz parçalar burada görünecek</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">Ana sayfa</string>
     <string name="ytmusic_tab_explore">Keşfet</string>
-    <string name="ytmusic_tab_new_releases">Yeni çıkanlar</string>
-    <string name="ytmusic_tab_charts">Listeler</string>
     <string name="ytmusic_tab_library">Kitaplık</string>
     <string name="ytmusic_search_hint">Şarkı, albüm, sanatçı ara</string>
     <string name="ytmusic_home_empty">Şu anda gösterilecek müzik yok — yenilemek için aşağı çekin</string>
     <string name="ytmusic_explore_empty">Şu anda keşfedilecek bir şey yok — yenilemek için aşağı çekin</string>
     <string name="ytmusic_search_empty">Sonuç yok</string>
-    <string name="ytmusic_library_empty">YouTube Music kitaplığınız boş — birkaç oynatma listesi ve albüm kaydedin</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Trend Müzik Videoları</string>
@@ -74,7 +56,6 @@
     <string name="error_generic">Bir sorun oluştu (%1$s)</string>
     <string name="retry">Tekrar dene</string>
     <string name="reload">Yeniden yükle</string>
-    <string name="search_videos">Video ara</string>
     <string name="show_more">Daha fazla göster</string>
     <string name="show_more_n">Daha fazla göster (%1$d)</string>
     <string name="show_less">Daha az göster</string>
@@ -108,21 +89,9 @@
     <string name="subscribed">Abone olundu</string>
     <string name="channel_sign_in_to_subscribe">Bu kanala abone olmak için giriş yapın</string>
     <string name="cd_save_playlist">Oynatma listesini kaydet</string>
-    <string name="cd_remove_playlist_from_library">Kitaplıktan kaldır</string>
-    <string name="playlist_sign_in_to_save">Bu oynatma listesini kaydetmek için giriş yapın</string>
     <string name="playlist_saved">Kitaplığınıza kaydedildi</string>
-    <string name="playlist_removed">Kitaplığınızdan kaldırıldı</string>
     <string name="menu_add_to_playlist">Oynatma listesine ekle</string>
-    <string name="yt_playlist_sign_in">YouTube oynatma listelerinizi kullanmak için giriş yapın</string>
-    <string name="yt_playlist_added">%1$s listesine eklendi</string>
-    <string name="yt_playlist_created">%1$s oynatma listesi oluşturuldu</string>
-    <string name="yt_playlist_privacy_public">Herkese açık</string>
-    <string name="yt_playlist_privacy_unlisted">Liste dışı</string>
-    <string name="yt_playlist_privacy_private">Gizli</string>
-    <string name="yt_playlist_from_queue">Sıradaki %1$d video eklenecek</string>
-    <string name="queue_save_as_yt_playlist">Sırayı YouTube oynatma listesi olarak kaydet</string>
     <string name="yt_playlist_queue_empty">Sırada YouTube videosu yok</string>
-    <string name="yt_playlist_removed_video">%1$s oynatma listesinden kaldırıldı</string>
     <string name="cd_add_to_playlist">Oynatma listesine ekle</string>
     <string name="cd_share">Paylaş</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -245,7 +214,6 @@
     <string name="playback_failed">Başarısız (%1$s)</string>
     <string name="playback_botguard_failed">Botguard atlatılamadı</string>
 
-
     <!-- Settings -->
     <string name="settings_language">Dil</string>
     <string name="settings_content_language">İçerik dili</string>
@@ -263,17 +231,6 @@
     <string name="settings_licenses">Açık kaynak lisansları</string>
     <string name="settings_terms">Koşullar ve gizlilik</string>
     <string name="settings_licenses_intro">YMusic, GNU GPL v3.0 kapsamında açık kaynaklıdır. Şu bileşenleri içerir:</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">Anonim bilgiler</string>
-    <string name="feedback_copy">Kopyala</string>
-    <string name="feedback_copied">Kopyalandı</string>
-    <string name="feedback_device_id">Cihaz kimliği</string>
-    <string name="feedback_app">Uygulama</string>
-    <string name="feedback_engine">Motor</string>
-    <string name="feedback_language">Dil</string>
-    <string name="feedback_github_title">GitHub’da sorun kaydı aç</string>
-    <string name="feedback_github_hint">Herkese açık. Hatalar ve fikirler için en iyisi — başkaları takip edip ekleme yapabilir.</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Menü</string>
@@ -327,10 +284,7 @@
     <string name="signin_enables">Giriş yaparak şunları kullanabilirsiniz:</string>
     <string name="signin_feature_home">Kişiselleştirilmiş YouTube ana sayfa akışı</string>
     <string name="signin_feature_subscriptions">Abonelikler akışı</string>
-    <string name="signin_feature_playlists">Oynatma listesi oluşturma veya listelere abone olma</string>
-    <string name="signin_feature_history">İzleme geçmişi, videoları Daha sonra izle'ye ekleme</string>
     <string name="signin_feature_subscribe">Yeni kanallara abone olma</string>
-    <string name="signin_feature_like">Videoları beğenme veya beğenmeme</string>
     <string name="signin_feature_more">Pek çok başka özellik</string>
     <string name="signin_button">Giriş yap</string>
     <string name="signin_screen_title">Giriş yap</string>
@@ -388,12 +342,8 @@
     <string name="account_sign_out">Çıkış yap</string>
     <string name="account_switch">Hesap değiştir</string>
     <string name="switch_account_hint">İstediğiniz hesabı seçin, ardından bu ekranı geri okuyla kapatın — uygulama yeni hesapla yenilenir.</string>
-    <string name="account_my_channel">Kanalım</string>
-    <string name="account_watch_history">İzleme geçmişi</string>
-    <string name="account_watch_later">Daha sonra izle</string>
     <string name="account_liked_videos">Beğenilen videolar</string>
     <string name="account_subscriptions">Abonelikler</string>
-    <string name="account_library_empty">Kitaplığınız boş</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">Güncellemeleri otomatik indir</string>
@@ -569,7 +519,6 @@
     <string name="video_details_like">Beğen</string>
     <string name="video_details_unlike">Beğeniyi kaldır</string>
     <string name="video_details_dislike">Beğenme</string>
-    <string name="video_details_sign_in_to_rate">Bu videoyu değerlendirmek için giriş yapın</string>
     <string name="video_details_reply">Yanıtla</string>
     <string name="video_details_reply_posted">Yanıt yayınlandı</string>
     <string name="video_details_edit">Düzenle</string>

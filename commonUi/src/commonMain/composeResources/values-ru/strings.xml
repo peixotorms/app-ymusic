@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">Обзор</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">Библиотека</string>
-    <string name="section_play_again">Слушать снова</string>
-    <string name="section_downloads">Менеджер загрузок</string>
     <string name="downloads_filter_all">Все</string>
     <string name="downloads_filter_running">Загружаются</string>
     <string name="downloads_filter_waiting">В ожидании</string>
@@ -28,33 +24,19 @@
     <string name="menu_reveal_explorer">Показать в Проводнике</string>
     <string name="menu_reveal_file_manager">Показать в файловом менеджере</string>
     <string name="section_settings">Настройки</string>
-    <string name="section_donate">Поддержать</string>
-    <string name="section_feedback">Обратная связь</string>
     <string name="coming_soon">%1$s — появится в следующих версиях</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">Главная</string>
-    <string name="tab_music">Популярная музыка</string>
-    <string name="tab_recommended">Рекомендации</string>
-    <string name="tab_top_tracks">Топ треков</string>
-    <string name="tab_account_library">Библиотека</string>
-    <string name="discover_needs_account">%1$s повторяет ваш аккаунт YouTube — появится после входа</string>
     <string name="discover_no_anonymous_home">YouTube начнёт советовать, когда вы посмотрите несколько видео — найдите что-нибудь для воспроизведения</string>
-    <string name="discover_no_trending">Для этого региона нет чартов</string>
-    <string name="discover_no_recommendations">Послушайте несколько песен, и здесь появятся рекомендации</string>
-    <string name="discover_no_top_tracks">Посмотрите несколько видео, и здесь появятся ваши самые прослушиваемые треки</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">Главная</string>
     <string name="ytmusic_tab_explore">Навигатор</string>
-    <string name="ytmusic_tab_new_releases">Новинки</string>
-    <string name="ytmusic_tab_charts">Чарты</string>
     <string name="ytmusic_tab_library">Библиотека</string>
     <string name="ytmusic_search_hint">Поиск песен, альбомов, исполнителей</string>
     <string name="ytmusic_home_empty">Сейчас нет музыки — потяните, чтобы обновить</string>
     <string name="ytmusic_explore_empty">Сейчас нечего показать — потяните, чтобы обновить</string>
     <string name="ytmusic_search_empty">Ничего не найдено</string>
-    <string name="ytmusic_library_empty">Ваша библиотека YouTube Music пуста — сохраните плейлисты и альбомы</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Популярные клипы</string>
@@ -74,7 +56,6 @@
     <string name="error_generic">Что-то пошло не так (%1$s)</string>
     <string name="retry">Повторить</string>
     <string name="reload">Перезагрузить</string>
-    <string name="search_videos">Поиск видео</string>
     <string name="show_more">Показать больше</string>
     <string name="show_more_n">Показать больше (%1$d)</string>
     <string name="show_less">Свернуть</string>
@@ -108,21 +89,9 @@
     <string name="subscribed">Вы подписаны</string>
     <string name="channel_sign_in_to_subscribe">Войдите, чтобы подписаться на этот канал</string>
     <string name="cd_save_playlist">Сохранить плейлист</string>
-    <string name="cd_remove_playlist_from_library">Удалить из библиотеки</string>
-    <string name="playlist_sign_in_to_save">Войдите, чтобы сохранить этот плейлист</string>
     <string name="playlist_saved">Сохранено в библиотеке</string>
-    <string name="playlist_removed">Удалено из библиотеки</string>
     <string name="menu_add_to_playlist">Добавить в плейлист</string>
-    <string name="yt_playlist_sign_in">Войдите, чтобы пользоваться плейлистами YouTube</string>
-    <string name="yt_playlist_added">Добавлено в «%1$s»</string>
-    <string name="yt_playlist_created">Плейлист «%1$s» создан</string>
-    <string name="yt_playlist_privacy_public">Открытый доступ</string>
-    <string name="yt_playlist_privacy_unlisted">Доступ по ссылке</string>
-    <string name="yt_playlist_privacy_private">Ограниченный доступ</string>
-    <string name="yt_playlist_from_queue">Будут добавлены видео из очереди: %1$d</string>
-    <string name="queue_save_as_yt_playlist">Сохранить очередь как плейлист YouTube</string>
     <string name="yt_playlist_queue_empty">В очереди нет видео с YouTube</string>
-    <string name="yt_playlist_removed_video">«%1$s» удалено из плейлиста</string>
     <string name="cd_add_to_playlist">Добавить в плейлист</string>
     <string name="cd_share">Поделиться</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -255,7 +224,6 @@
     <string name="playback_failed">Ошибка (%1$s)</string>
     <string name="playback_botguard_failed">Не удалось обойти Botguard</string>
 
-
     <!-- Settings -->
     <string name="settings_language">Язык</string>
     <string name="settings_content_language">Язык контента</string>
@@ -273,17 +241,6 @@
     <string name="settings_licenses">Лицензии открытого ПО</string>
     <string name="settings_terms">Условия и конфиденциальность</string>
     <string name="settings_licenses_intro">YMusic — открытое ПО под лицензией GNU GPL v3.0. В него входят следующие компоненты:</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">Анонимные данные</string>
-    <string name="feedback_copy">Копировать</string>
-    <string name="feedback_copied">Скопировано</string>
-    <string name="feedback_device_id">ID устройства</string>
-    <string name="feedback_app">Приложение</string>
-    <string name="feedback_engine">Движок</string>
-    <string name="feedback_language">Язык</string>
-    <string name="feedback_github_title">Создать issue на GitHub</string>
-    <string name="feedback_github_hint">Публично. Лучше всего для ошибок и идей — другие смогут следить и дополнять.</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Меню</string>
@@ -337,10 +294,7 @@
     <string name="signin_enables">После входа доступны:</string>
     <string name="signin_feature_home">Персональная главная лента YouTube</string>
     <string name="signin_feature_subscriptions">Лента подписок</string>
-    <string name="signin_feature_playlists">Создание плейлистов и подписка на них</string>
-    <string name="signin_feature_history">История просмотра, «Смотреть позже»</string>
     <string name="signin_feature_subscribe">Подписка на новые каналы</string>
-    <string name="signin_feature_like">Оценки «Нравится» и «Не нравится»</string>
     <string name="signin_feature_more">И многое другое</string>
     <string name="signin_button">Войти</string>
     <string name="signin_screen_title">Вход</string>
@@ -398,12 +352,8 @@
     <string name="account_sign_out">Выйти</string>
     <string name="account_switch">Сменить аккаунт</string>
     <string name="switch_account_hint">Выберите нужный аккаунт, затем закройте этот экран стрелкой «Назад» — приложение обновится под новым аккаунтом.</string>
-    <string name="account_my_channel">Мой канал</string>
-    <string name="account_watch_history">История просмотра</string>
-    <string name="account_watch_later">Смотреть позже</string>
     <string name="account_liked_videos">Понравившиеся</string>
     <string name="account_subscriptions">Подписки</string>
-    <string name="account_library_empty">Ваша библиотека пуста</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">Скачивать обновления автоматически</string>
@@ -587,7 +537,6 @@
     <string name="video_details_like">Нравится</string>
     <string name="video_details_unlike">Убрать отметку «Нравится»</string>
     <string name="video_details_dislike">Не нравится</string>
-    <string name="video_details_sign_in_to_rate">Войдите, чтобы оценить видео</string>
     <string name="video_details_reply">Ответить</string>
     <string name="video_details_reply_posted">Ответ опубликован</string>
     <string name="video_details_edit">Изменить</string>

@@ -67,6 +67,7 @@ import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.StayCurrentLandscape
 import androidx.compose.material.icons.filled.StayCurrentPortrait
 import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.ChildCare
 import androidx.compose.material.icons.outlined.ClosedCaptionOff
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Equalizer
@@ -155,7 +156,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.ymusic.dynamicengine.yt.YtFeedItem
-import io.ymusic.dynamicengine.yt.YtVideoDetails
 import io.ymusic.mediastore.model.MediaStoreItem
 import io.ymusic.player.LoopMode
 import io.ymusic.player.PlayableItem
@@ -220,6 +220,7 @@ import io.ymusic.ui.resources.menu_reload_player
 import io.ymusic.ui.resources.menu_search_lyrics
 import io.ymusic.ui.resources.menu_speed_pitch
 import io.ymusic.ui.resources.menu_start_radio
+import io.ymusic.ui.resources.own_add_to_kids
 import io.ymusic.ui.resources.play_again_track_of
 import io.ymusic.ui.resources.playback_add_folder_again
 import io.ymusic.ui.resources.playback_botguard_failed
@@ -235,7 +236,7 @@ import io.ymusic.ui.resources.queue_load_failed
 import io.ymusic.ui.resources.queue_load_more
 import io.ymusic.ui.resources.queue_loading_more
 import io.ymusic.ui.resources.queue_next
-import io.ymusic.ui.resources.queue_save_as_yt_playlist
+import io.ymusic.ui.resources.queue_save_as_playlist
 import io.ymusic.ui.resources.remove_from_queue
 import io.ymusic.ui.resources.retry
 import io.ymusic.ui.resources.rotation_free
@@ -247,7 +248,6 @@ import io.ymusic.ui.resources.sponsor_block_excluded
 import io.ymusic.ui.resources.sponsor_block_included
 import io.ymusic.ui.resources.up_next
 import io.ymusic.ui.resources.video_details_like
-import io.ymusic.ui.resources.video_details_sign_in_to_rate
 import io.ymusic.ui.resources.video_quality_auto
 import io.ymusic.ui.resources.yt_playlist_queue_empty
 import io.ymusic.ui.sponsorblock.SponsorBlockState
@@ -546,33 +546,30 @@ private val PlayerControlColors = DarkDesignColors.copy(
 
 private val LocalNowPlayingDetails = staticCompositionLocalOf<VideoDetailsState?> { null }
 
+/** The current item's heart and Kids buttons: the mode's own Liked and Kids lists, one tap each. */
 @Composable
-private fun NowPlayingRating() {
-    val state = LocalNowPlayingDetails.current ?: return
-    val snackbar = LocalSnackbar.current
-    val actionError = state.actionErrorCode
-    LaunchedEffect(state, actionError) {
-        if (actionError != null && state.actionErrorCode == actionError) {
-            state.actionErrorCode = null
-            snackbar(errorText(actionError).load())
-        }
-    }
-    if (state.ratingErrorCode != null && !state.ratingLoaded) {
-        ActionIcon(Icons.Outlined.Refresh, stringResource(Res.string.retry), hitSize = 48.dp, onClick = { state.load(includeComments = false) })
-        return
-    }
-    val signIn = stringResource(Res.string.video_details_sign_in_to_rate)
-    val liked = state.likeStatus == YtVideoDetails.LIKE
+private fun NowPlayingRating(coordinator: PlaybackCoordinator) {
+    val own = LocalOwnLibrary.current ?: return
+    val mode = LocalAppMode.current
+    val current = coordinator.player.queue.collectAsStateWithLifecycle().value.currentItem
+    val item = coordinator.downloadable(current) ?: return
+    val liked = own.store.likedIds(mode).collectAsStateWithLifecycle().value.contains(item.id)
+    val inKids = own.store.kidsIds(mode).collectAsStateWithLifecycle().value.contains(item.id)
+    ToggleActionIcon(
+        Icons.Outlined.ChildCare,
+        stringResource(Res.string.own_add_to_kids),
+        checked = inKids,
+        tint = if (inKids) DesignColors.Accent else DesignColors.InkSoft,
+        hitSize = 48.dp,
+        onCheckedChange = { own.toggleKids(mode, item) },
+    )
     ToggleActionIcon(
         if (liked) Icons.Default.Favorite else Icons.Outlined.FavoriteBorder,
         stringResource(Res.string.video_details_like),
         checked = liked,
-        enabled = state.ratingLoaded && !state.ratingPending,
-        tint = if (liked && !state.ratingPending) DesignColors.Accent else DesignColors.InkSoft,
+        tint = if (liked) DesignColors.Accent else DesignColors.InkSoft,
         hitSize = 48.dp,
-        onCheckedChange = {
-            if (state.canRate) state.toggleRating(YtVideoDetails.LIKE) else snackbar(signIn)
-        },
+        onCheckedChange = { own.toggleLiked(mode, item) },
     )
 }
 
@@ -833,7 +830,7 @@ private fun PlayerTrackInfo(coordinator: PlaybackCoordinator, modifier: Modifier
             Text(queue.currentItem?.displayTitle.orEmpty(), style = TextStyle(fontSize = 23.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold, color = DesignColors.InkStrong), maxLines = 2, overflow = TextOverflow.Ellipsis)
             ArtistLine(queue.currentItem, status, TextStyle(fontSize = 15.sp, lineHeight = 20.sp, color = DesignColors.InkSecondary), Modifier.padding(top = 6.dp), maxLines = 2)
         }
-        CompositionLocalProvider(LocalActionGlyphOffset provides 6.dp) { NowPlayingRating() }
+        CompositionLocalProvider(LocalActionGlyphOffset provides 6.dp) { NowPlayingRating(coordinator) }
         PlayerMoreMenu(coordinator, iconOffset = (-6).dp)
     }
 }
@@ -1954,7 +1951,8 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator, iconOffset: Dp = 0.
     val video = current as? PlayableItem.YtMedia
     val shareVideoId = current?.videoId
     val uriHandler = LocalUriHandler.current
-    val ytPlaylists = LocalYtPlaylistActions.current
+    val own = LocalOwnLibrary.current
+    val mode = LocalAppMode.current
     val shareYoutube = LocalShareYoutube.current
     val snackbar = LocalSnackbar.current
     val noVideos = stringResource(Res.string.yt_playlist_queue_empty)
@@ -2004,9 +2002,10 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator, iconOffset: Dp = 0.
                     detailsOpen = true
                     open = false
                 }
-                if (ytPlaylists != null) {
+                val saveable = coordinator.downloadable(video)
+                if (own != null && saveable != null) {
                     MoreMenuItem(Icons.AutoMirrored.Outlined.PlaylistAdd, stringResource(Res.string.menu_add_to_playlist)) {
-                        ytPlaylists.addToPlaylist(video.videoId)
+                        own.addToPlaylist(mode, listOf(saveable))
                         open = false
                     }
                 }
@@ -2018,13 +2017,11 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator, iconOffset: Dp = 0.
                     open = false
                 }
             }
-            if (ytPlaylists != null) {
-                MoreMenuItem(Icons.AutoMirrored.Outlined.QueueMusic, stringResource(Res.string.queue_save_as_yt_playlist)) {
+            if (own != null) {
+                MoreMenuItem(Icons.AutoMirrored.Outlined.QueueMusic, stringResource(Res.string.queue_save_as_playlist)) {
                     open = false
-                    scope.launch {
-                        val videoIds = player.queue.value.items.mapNotNull { it.videoId }.distinct()
-                        if (videoIds.isEmpty()) snackbar(noVideos) else ytPlaylists.saveAsPlaylist(videoIds)
-                    }
+                    val videos = player.queue.value.items.mapNotNull { coordinator.downloadable(it) }.distinctBy { it.id }
+                    if (videos.isEmpty()) snackbar(noVideos) else own.addToPlaylist(mode, videos)
                 }
             }
             if (current != null) {
@@ -2033,7 +2030,7 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator, iconOffset: Dp = 0.
                     open = false
                 }
             }
-            if (ytPlaylists != null || current != null) MoreMenuDivider()
+            if (own != null || current != null) MoreMenuDivider()
             MoreMenuItem(
                 Icons.Outlined.Speed,
                 stringResource(Res.string.menu_speed_pitch),
@@ -2612,7 +2609,8 @@ private fun queueItemActions(coordinator: PlaybackCoordinator, index: Int, item:
     val goToArtist = stringResource(Res.string.menu_go_to_artist)
     val goToAlbum = stringResource(Res.string.menu_go_to_album)
     val shareYoutube = LocalShareYoutube.current
-    val ytPlaylists = LocalYtPlaylistActions.current
+    val own = LocalOwnLibrary.current
+    val mode = LocalAppMode.current
     val downloadLauncher = LocalDownloadLauncher.current
     val startRadio = stringResource(Res.string.menu_start_radio)
     val download = stringResource(Res.string.cd_download)
@@ -2634,7 +2632,7 @@ private fun queueItemActions(coordinator: PlaybackCoordinator, index: Int, item:
                     }
                 }
                 is PlayableItem.YtMedia -> {
-                    if (ytPlaylists != null) add(addToPlaylistLabel to { ytPlaylists.addToPlaylist(item.videoId) })
+                    if (own != null && video != null) add(addToPlaylistLabel to { own.addToPlaylist(mode, listOf(video)) })
                     if (video != null && downloadLauncher != null) add(download to { downloadLauncher.launch(video) })
                     if (shareYoutube != null) add(shareLabel to { shareYoutube(YtFeedItem.KIND_VIDEO, item.videoId) })
                 }

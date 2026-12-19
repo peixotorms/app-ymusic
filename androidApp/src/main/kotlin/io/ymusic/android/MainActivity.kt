@@ -59,7 +59,6 @@ import io.ymusic.settings.flow
 import io.ymusic.ui.AndroidInputMode
 import io.ymusic.ui.App
 import io.ymusic.ui.AppGraph
-import io.ymusic.ui.AppSection
 import io.ymusic.ui.DesignColors
 import io.ymusic.ui.DesignSpacing
 import io.ymusic.ui.DialogSecondaryButton
@@ -67,6 +66,7 @@ import io.ymusic.ui.ElevatedBarDialog
 import io.ymusic.ui.GlobalShortcutActions
 import io.ymusic.ui.IncomingLinks
 import io.ymusic.ui.LinkAction
+import io.ymusic.ui.ModeTab
 import io.ymusic.ui.YMusicTheme
 import io.ymusic.ui.designPaletteFor
 import io.ymusic.ui.rememberStartSection
@@ -107,7 +107,7 @@ class MainActivity : AppCompatActivity() {
 
     /** A section requested by a platform surface (download notification tap), consumed by the
      *  composition once the graph is up — survives arriving before the app finishes booting. */
-    private val pendingSection = mutableStateOf<AppSection?>(null)
+    private val pendingTab = mutableStateOf<ModeTab?>(null)
     private var appGraph: AppGraph? = null
     /** PiP just ended; [onResume] means expand-to-full, [onStop] means the user closed PiP. */
     private var pipExitPending = false
@@ -596,7 +596,7 @@ class MainActivity : AppCompatActivity() {
         (application as YMusicApplication).documentCreator = createDocument
         (application as YMusicApplication).documentOpener = openDocument
         (application as YMusicApplication).permissionRequester = requestPermission
-        sectionFor(intent)?.let { pendingSection.value = it }
+        tabFor(intent)?.let { pendingTab.value = it }
         // A recreation re-delivers the launching intent; its link was already opened.
         if (savedInstanceState == null) openLink(intent)
         setContent {
@@ -619,10 +619,10 @@ class MainActivity : AppCompatActivity() {
                 else -> {
                     LaunchedEffect(graph) { attachPip(graph!!) }
                     val section = rememberStartSection(graph!!)
-                    LaunchedEffect(pendingSection.value) {
-                        pendingSection.value?.let {
-                            section.value = it
-                            pendingSection.value = null
+                    LaunchedEffect(pendingTab.value) {
+                        pendingTab.value?.let {
+                            graph!!.modeTabRequests.open(it)
+                            pendingTab.value = null
                         }
                     }
                     App(graph!!, section, catalogueScreen)
@@ -812,7 +812,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        sectionFor(intent)?.let { pendingSection.value = it }
+        tabFor(intent)?.let { pendingTab.value = it }
         openLink(intent)
     }
 
@@ -867,13 +867,13 @@ class MainActivity : AppCompatActivity() {
         super.onActivityResult(requestCode, resultCode, data)
     }
 
-    private fun sectionFor(intent: Intent?): AppSection? = when (intent?.action) {
-        ACTION_OPEN_DOWNLOADS -> AppSection.Downloads
+    private fun tabFor(intent: Intent?): ModeTab? = when (intent?.action) {
+        ACTION_OPEN_DOWNLOADS -> ModeTab.Downloads
         else -> null
     }
 
     companion object {
-        /** Launch intent action landing on the Download manager (the download notifications). */
+        /** Launch intent action landing on the current mode's Downloads tab (the download notifications). */
         const val ACTION_OPEN_DOWNLOADS = "io.ymusic.android.action.OPEN_DOWNLOADS"
 
         /** A shared link ([ShareActivity]): the url as data, the [LinkAction] name in [EXTRA_LINK_ACTION]. */

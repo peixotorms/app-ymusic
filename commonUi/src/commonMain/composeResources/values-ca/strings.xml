@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">Descobreix</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">Biblioteca</string>
-    <string name="section_play_again">Torna a reproduir</string>
-    <string name="section_downloads">Gestor de descàrregues</string>
     <string name="downloads_filter_all">Totes</string>
     <string name="downloads_filter_running">En curs</string>
     <string name="downloads_filter_waiting">En espera</string>
@@ -28,33 +24,19 @@
     <string name="menu_reveal_explorer">Mostra a l'Explorador de fitxers</string>
     <string name="menu_reveal_file_manager">Mostra al gestor de fitxers</string>
     <string name="section_settings">Configuració</string>
-    <string name="section_donate">Fes una donació</string>
-    <string name="section_feedback">Comentaris</string>
     <string name="coming_soon">%1$s — arribarà en una versió posterior</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">Inici</string>
-    <string name="tab_music">Música en tendència</string>
-    <string name="tab_recommended">Recomanat</string>
-    <string name="tab_top_tracks">Cançons més escoltades</string>
-    <string name="tab_account_library">Biblioteca</string>
-    <string name="discover_needs_account">%1$s reflecteix el teu compte de YouTube — arribarà amb l'inici de sessió</string>
     <string name="discover_no_anonymous_home">YouTube fa recomanacions quan has vist uns quants vídeos — cerca alguna cosa per reproduir</string>
-    <string name="discover_no_trending">No hi ha llistes d'èxits publicades per a aquesta regió</string>
-    <string name="discover_no_recommendations">Reprodueix unes quantes cançons i les teves recomanacions apareixeran aquí</string>
-    <string name="discover_no_top_tracks">Reprodueix alguns vídeos i les cançons que més escoltes apareixeran aquí</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">Inici</string>
     <string name="ytmusic_tab_explore">Explora</string>
-    <string name="ytmusic_tab_new_releases">Novetats</string>
-    <string name="ytmusic_tab_charts">Llistes d'èxits</string>
     <string name="ytmusic_tab_library">Biblioteca</string>
     <string name="ytmusic_search_hint">Cerca cançons, àlbums, artistes</string>
     <string name="ytmusic_home_empty">Ara no hi ha música per mostrar — estira per actualitzar</string>
     <string name="ytmusic_explore_empty">Ara no hi ha res per explorar — estira per actualitzar</string>
     <string name="ytmusic_search_empty">Cap resultat</string>
-    <string name="ytmusic_library_empty">La teva biblioteca de YouTube Music és buida — desa algunes llistes i àlbums</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Vídeos musicals en tendència</string>
@@ -74,7 +56,6 @@
     <string name="error_generic">Alguna cosa ha anat malament (%1$s)</string>
     <string name="retry">Torna-ho a provar</string>
     <string name="reload">Torna a carregar</string>
-    <string name="search_videos">Cerca vídeos</string>
     <string name="show_more">Mostra'n més</string>
     <string name="show_more_n">Mostra'n més (%1$d)</string>
     <string name="show_less">Mostra'n menys</string>
@@ -108,21 +89,9 @@
     <string name="subscribed">Subscrit</string>
     <string name="channel_sign_in_to_subscribe">Inicia la sessió per subscriure't a aquest canal</string>
     <string name="cd_save_playlist">Desa la llista de reproducció</string>
-    <string name="cd_remove_playlist_from_library">Treu de la biblioteca</string>
-    <string name="playlist_sign_in_to_save">Inicia la sessió per desar aquesta llista de reproducció</string>
     <string name="playlist_saved">S'ha desat a la teva biblioteca</string>
-    <string name="playlist_removed">S'ha tret de la teva biblioteca</string>
     <string name="menu_add_to_playlist">Afegeix a una llista</string>
-    <string name="yt_playlist_sign_in">Inicia la sessió per fer servir les teves llistes de YouTube</string>
-    <string name="yt_playlist_added">S'ha afegit a %1$s</string>
-    <string name="yt_playlist_created">S'ha creat la llista %1$s</string>
-    <string name="yt_playlist_privacy_public">Pública</string>
-    <string name="yt_playlist_privacy_unlisted">No llistada</string>
-    <string name="yt_playlist_privacy_private">Privada</string>
-    <string name="yt_playlist_from_queue">S'afegiran %1$d vídeos de la cua</string>
-    <string name="queue_save_as_yt_playlist">Desa la cua com a llista de YouTube</string>
     <string name="yt_playlist_queue_empty">La cua no té vídeos de YouTube</string>
-    <string name="yt_playlist_removed_video">S'ha tret %1$s de la llista</string>
     <string name="cd_add_to_playlist">Afegeix a una llista</string>
     <string name="cd_share">Comparteix</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -250,7 +219,6 @@
     <string name="playback_failed">Error (%1$s)</string>
     <string name="playback_botguard_failed">Error en evitar el Botguard</string>
 
-
     <!-- Settings -->
     <string name="settings_language">Idioma</string>
     <string name="settings_content_language">Idioma del contingut</string>
@@ -268,17 +236,6 @@
     <string name="settings_licenses">Llicències de codi obert</string>
     <string name="settings_terms">Condicions i privadesa</string>
     <string name="settings_licenses_intro">YMusic és de codi obert sota la GNU GPL v3.0. Inclou aquests components:</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">Informació anònima</string>
-    <string name="feedback_copy">Copia</string>
-    <string name="feedback_copied">Copiat</string>
-    <string name="feedback_device_id">ID del dispositiu</string>
-    <string name="feedback_app">App</string>
-    <string name="feedback_engine">Motor</string>
-    <string name="feedback_language">Idioma</string>
-    <string name="feedback_github_title">Obre una incidència a GitHub</string>
-    <string name="feedback_github_hint">Pública. Ideal per a errors i idees — altres persones la poden seguir i afegir-hi informació.</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Menú</string>
@@ -332,10 +289,7 @@
     <string name="signin_enables">En iniciar la sessió podràs:</string>
     <string name="signin_feature_home">Feed d'inici de YouTube personalitzat</string>
     <string name="signin_feature_subscriptions">Feed de subscripcions</string>
-    <string name="signin_feature_playlists">Crear llistes de reproducció o subscriure-t'hi</string>
-    <string name="signin_feature_history">Historial de reproduccions, afegir vídeos a Mira més tard</string>
     <string name="signin_feature_subscribe">Subscriure't a canals nous</string>
-    <string name="signin_feature_like">Indicar que t'agraden o no els vídeos</string>
     <string name="signin_feature_more">Moltes altres funcions</string>
     <string name="signin_button">Inicia la sessió</string>
     <string name="signin_screen_title">Inici de sessió</string>
@@ -393,12 +347,8 @@
     <string name="account_sign_out">Tanca la sessió</string>
     <string name="account_switch">Canvia de compte</string>
     <string name="switch_account_hint">Tria el compte que vulguis i tanca aquesta pantalla amb la fletxa enrere — l'aplicació s'actualitza amb el compte nou.</string>
-    <string name="account_my_channel">El meu canal</string>
-    <string name="account_watch_history">Historial de reproduccions</string>
-    <string name="account_watch_later">Mira més tard</string>
     <string name="account_liked_videos">Vídeos que m'agraden</string>
     <string name="account_subscriptions">Subscripcions</string>
-    <string name="account_library_empty">La teva biblioteca és buida</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">Descarrega les actualitzacions automàticament</string>
@@ -578,7 +528,6 @@
     <string name="video_details_like">M'agrada</string>
     <string name="video_details_unlike">Deixa d\'agradar</string>
     <string name="video_details_dislike">No m'agrada</string>
-    <string name="video_details_sign_in_to_rate">Inicia la sessió per valorar aquest vídeo</string>
     <string name="video_details_reply">Respon</string>
     <string name="video_details_reply_posted">Resposta publicada</string>
     <string name="video_details_edit">Edita</string>

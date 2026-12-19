@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">Découvrir</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">Bibliothèque</string>
-    <string name="section_play_again">Réécouter</string>
-    <string name="section_downloads">Gestionnaire de téléchargements</string>
     <string name="downloads_filter_all">Tous</string>
     <string name="downloads_filter_running">En cours</string>
     <string name="downloads_filter_waiting">En attente</string>
@@ -28,33 +24,19 @@
     <string name="menu_reveal_explorer">Afficher dans l'Explorateur de fichiers</string>
     <string name="menu_reveal_file_manager">Afficher dans le gestionnaire de fichiers</string>
     <string name="section_settings">Paramètres</string>
-    <string name="section_donate">Faire un don</string>
-    <string name="section_feedback">Commentaires</string>
     <string name="coming_soon">%1$s — prévu dans une version ultérieure</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">Accueil</string>
-    <string name="tab_music">Tendances musicales</string>
-    <string name="tab_recommended">Recommandés</string>
-    <string name="tab_top_tracks">Meilleurs morceaux</string>
-    <string name="tab_account_library">Bibliothèque</string>
-    <string name="discover_needs_account">%1$s reflète votre compte YouTube — disponible avec la connexion</string>
     <string name="discover_no_anonymous_home">YouTube fait des recommandations après quelques vidéos regardées — recherchez quelque chose à écouter</string>
-    <string name="discover_no_trending">Aucun classement publié pour cette région</string>
-    <string name="discover_no_recommendations">Écoutez quelques titres et vos recommandations apparaîtront ici</string>
-    <string name="discover_no_top_tracks">Lisez quelques vidéos et vos morceaux les plus écoutés apparaîtront ici</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">Accueil</string>
     <string name="ytmusic_tab_explore">Explorer</string>
-    <string name="ytmusic_tab_new_releases">Nouveautés</string>
-    <string name="ytmusic_tab_charts">Classements</string>
     <string name="ytmusic_tab_library">Bibliothèque</string>
     <string name="ytmusic_search_hint">Rechercher titres, albums, artistes</string>
     <string name="ytmusic_home_empty">Aucune musique à afficher pour le moment — tirez pour actualiser</string>
     <string name="ytmusic_explore_empty">Rien à explorer pour le moment — tirez pour actualiser</string>
     <string name="ytmusic_search_empty">Aucun résultat</string>
-    <string name="ytmusic_library_empty">Votre bibliothèque YouTube Music est vide — enregistrez des playlists et des albums</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Clips musicaux tendance</string>
@@ -74,7 +56,6 @@
     <string name="error_generic">Un problème est survenu (%1$s)</string>
     <string name="retry">Réessayer</string>
     <string name="reload">Recharger</string>
-    <string name="search_videos">Rechercher des vidéos</string>
     <string name="show_more">Afficher plus</string>
     <string name="show_more_n">Afficher plus (%1$d)</string>
     <string name="show_less">Afficher moins</string>
@@ -108,21 +89,9 @@
     <string name="subscribed">Abonné</string>
     <string name="channel_sign_in_to_subscribe">Connectez-vous pour vous abonner à cette chaîne</string>
     <string name="cd_save_playlist">Enregistrer la playlist</string>
-    <string name="cd_remove_playlist_from_library">Retirer de la bibliothèque</string>
-    <string name="playlist_sign_in_to_save">Connectez-vous pour enregistrer cette playlist</string>
     <string name="playlist_saved">Enregistrée dans votre bibliothèque</string>
-    <string name="playlist_removed">Retirée de votre bibliothèque</string>
     <string name="menu_add_to_playlist">Ajouter à une playlist</string>
-    <string name="yt_playlist_sign_in">Connectez-vous pour utiliser vos playlists YouTube</string>
-    <string name="yt_playlist_added">Ajouté à %1$s</string>
-    <string name="yt_playlist_created">Playlist %1$s créée</string>
-    <string name="yt_playlist_privacy_public">Publique</string>
-    <string name="yt_playlist_privacy_unlisted">Non répertoriée</string>
-    <string name="yt_playlist_privacy_private">Privée</string>
-    <string name="yt_playlist_from_queue">%1$d vidéos de la file d'attente seront ajoutées</string>
-    <string name="queue_save_as_yt_playlist">Enregistrer la file comme playlist YouTube</string>
     <string name="yt_playlist_queue_empty">La file d'attente ne contient aucune vidéo YouTube</string>
-    <string name="yt_playlist_removed_video">%1$s retiré de la playlist</string>
     <string name="cd_add_to_playlist">Ajouter à une playlist</string>
     <string name="cd_share">Partager</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -250,7 +219,6 @@
     <string name="playback_failed">Échec (%1$s)</string>
     <string name="playback_botguard_failed">Échec du contournement de Botguard</string>
 
-
     <!-- Settings -->
     <string name="settings_language">Langue</string>
     <string name="settings_content_language">Langue du contenu</string>
@@ -268,17 +236,6 @@
     <string name="settings_licenses">Licences open source</string>
     <string name="settings_terms">Conditions et confidentialité</string>
     <string name="settings_licenses_intro">YMusic est open source sous licence GNU GPL v3.0. Il inclut ces composants :</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">Infos anonymes</string>
-    <string name="feedback_copy">Copier</string>
-    <string name="feedback_copied">Copié</string>
-    <string name="feedback_device_id">ID de l’appareil</string>
-    <string name="feedback_app">App</string>
-    <string name="feedback_engine">Moteur</string>
-    <string name="feedback_language">Langue</string>
-    <string name="feedback_github_title">Ouvrir un ticket sur GitHub</string>
-    <string name="feedback_github_hint">Public. Idéal pour les bugs et les idées — d’autres peuvent suivre et compléter.</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Menu</string>
@@ -332,10 +289,7 @@
     <string name="signin_enables">La connexion permet :</string>
     <string name="signin_feature_home">Un fil d'accueil YouTube personnalisé</string>
     <string name="signin_feature_subscriptions">Le fil des abonnements</string>
-    <string name="signin_feature_playlists">Créer des playlists ou s'y abonner</string>
-    <string name="signin_feature_history">L'historique des vidéos regardées, l'ajout de vidéos à « À regarder plus tard »</string>
     <string name="signin_feature_subscribe">S'abonner à de nouvelles chaînes</string>
-    <string name="signin_feature_like">Aimer ou ne pas aimer des vidéos</string>
     <string name="signin_feature_more">De nombreuses autres fonctionnalités</string>
     <string name="signin_button">Se connecter</string>
     <string name="signin_screen_title">Connexion</string>
@@ -393,12 +347,8 @@
     <string name="account_sign_out">Se déconnecter</string>
     <string name="account_switch">Changer de compte</string>
     <string name="switch_account_hint">Choisissez le compte souhaité, puis fermez cet écran avec la flèche de retour — l'app se recharge avec le nouveau compte.</string>
-    <string name="account_my_channel">Ma chaîne</string>
-    <string name="account_watch_history">Historique des vidéos regardées</string>
-    <string name="account_watch_later">À regarder plus tard</string>
     <string name="account_liked_videos">Vidéos « J'aime »</string>
     <string name="account_subscriptions">Abonnements</string>
-    <string name="account_library_empty">Votre bibliothèque est vide</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">Télécharger les mises à jour automatiquement</string>
@@ -578,7 +528,6 @@
     <string name="video_details_like">J'aime</string>
     <string name="video_details_unlike">Je n\'aime plus</string>
     <string name="video_details_dislike">Je n'aime pas</string>
-    <string name="video_details_sign_in_to_rate">Connectez-vous pour noter cette vidéo</string>
     <string name="video_details_reply">Répondre</string>
     <string name="video_details_reply_posted">Réponse publiée</string>
     <string name="video_details_edit">Modifier</string>

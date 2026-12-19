@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">探索</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">音樂庫</string>
-    <string name="section_play_again">再次播放</string>
-    <string name="section_downloads">下載管理</string>
     <string name="downloads_filter_all">全部</string>
     <string name="downloads_filter_running">下載中</string>
     <string name="downloads_filter_waiting">等待中</string>
@@ -28,33 +24,19 @@
     <string name="menu_reveal_explorer">在檔案總管中顯示</string>
     <string name="menu_reveal_file_manager">在檔案管理員中顯示</string>
     <string name="section_settings">設定</string>
-    <string name="section_donate">贊助</string>
-    <string name="section_feedback">意見回饋</string>
     <string name="coming_soon">%1$s — 將於後續版本推出</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">首頁</string>
-    <string name="tab_music">熱門音樂</string>
-    <string name="tab_recommended">推薦</string>
-    <string name="tab_top_tracks">最常播放</string>
-    <string name="tab_account_library">媒體庫</string>
-    <string name="discover_needs_account">%1$s 會同步你的 YouTube 帳戶 — 登入功能即將推出</string>
     <string name="discover_no_anonymous_home">看過幾部影片後 YouTube 才會推薦內容 — 先搜尋想播放的內容吧</string>
-    <string name="discover_no_trending">此地區沒有發布排行榜</string>
-    <string name="discover_no_recommendations">播放幾首歌曲後，你的推薦內容就會顯示在這裡</string>
-    <string name="discover_no_top_tracks">播放一些影片後，你最常聽的曲目就會顯示在這裡</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">首頁</string>
     <string name="ytmusic_tab_explore">探索</string>
-    <string name="ytmusic_tab_new_releases">新發行</string>
-    <string name="ytmusic_tab_charts">排行榜</string>
     <string name="ytmusic_tab_library">媒體庫</string>
     <string name="ytmusic_search_hint">搜尋歌曲、專輯、演出者</string>
     <string name="ytmusic_home_empty">目前沒有可顯示的音樂 — 下拉即可重新整理</string>
     <string name="ytmusic_explore_empty">目前沒有可探索的內容 — 下拉即可重新整理</string>
     <string name="ytmusic_search_empty">沒有結果</string>
-    <string name="ytmusic_library_empty">你的 YouTube Music 媒體庫是空的 — 儲存一些播放清單和專輯吧</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">發燒音樂影片</string>
@@ -74,7 +56,6 @@
     <string name="error_generic">發生錯誤（%1$s）</string>
     <string name="retry">重試</string>
     <string name="reload">重新載入</string>
-    <string name="search_videos">搜尋影片</string>
     <string name="show_more">顯示更多</string>
     <string name="show_more_n">顯示更多（%1$d）</string>
     <string name="show_less">收合</string>
@@ -108,21 +89,9 @@
     <string name="subscribed">已訂閱</string>
     <string name="channel_sign_in_to_subscribe">登入即可訂閱這個頻道</string>
     <string name="cd_save_playlist">儲存播放清單</string>
-    <string name="cd_remove_playlist_from_library">從媒體庫中移除</string>
-    <string name="playlist_sign_in_to_save">登入即可儲存這個播放清單</string>
     <string name="playlist_saved">已儲存到你的媒體庫</string>
-    <string name="playlist_removed">已從你的媒體庫中移除</string>
     <string name="menu_add_to_playlist">加入播放清單</string>
-    <string name="yt_playlist_sign_in">登入即可使用你的 YouTube 播放清單</string>
-    <string name="yt_playlist_added">已加入 %1$s</string>
-    <string name="yt_playlist_created">已建立播放清單 %1$s</string>
-    <string name="yt_playlist_privacy_public">公開</string>
-    <string name="yt_playlist_privacy_unlisted">不公開</string>
-    <string name="yt_playlist_privacy_private">私人</string>
-    <string name="yt_playlist_from_queue">將加入佇列中的 %1$d 部影片</string>
-    <string name="queue_save_as_yt_playlist">將佇列儲存為 YouTube 播放清單</string>
     <string name="yt_playlist_queue_empty">佇列中沒有 YouTube 影片</string>
-    <string name="yt_playlist_removed_video">已從播放清單中移除 %1$s</string>
     <string name="cd_add_to_playlist">加入播放清單</string>
     <string name="cd_share">分享</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -240,7 +209,6 @@
     <string name="playback_failed">播放失敗（%1$s）</string>
     <string name="playback_botguard_failed">Botguard 繞過失敗</string>
 
-
     <!-- Settings -->
     <string name="settings_language">語言</string>
     <string name="settings_content_language">內容語言</string>
@@ -258,17 +226,6 @@
     <string name="settings_licenses">開放原始碼授權</string>
     <string name="settings_terms">條款與隱私</string>
     <string name="settings_licenses_intro">YMusic 以 GNU GPL v3.0 授權開放原始碼，包含以下元件：</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">匿名資訊</string>
-    <string name="feedback_copy">複製</string>
-    <string name="feedback_copied">已複製</string>
-    <string name="feedback_device_id">裝置 ID</string>
-    <string name="feedback_app">應用程式</string>
-    <string name="feedback_engine">引擎</string>
-    <string name="feedback_language">語言</string>
-    <string name="feedback_github_title">在 GitHub 上建立 Issue</string>
-    <string name="feedback_github_hint">公開。最適合回報錯誤和提出想法 — 其他人可以追蹤並補充。</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">選單</string>
@@ -322,10 +279,7 @@
     <string name="signin_enables">登入後啟用：</string>
     <string name="signin_feature_home">個人化 YouTube 首頁動態</string>
     <string name="signin_feature_subscriptions">訂閱內容動態</string>
-    <string name="signin_feature_playlists">建立或訂閱播放清單</string>
-    <string name="signin_feature_history">觀看記錄，將影片加入「稍後觀看」</string>
     <string name="signin_feature_subscribe">訂閱新頻道</string>
-    <string name="signin_feature_like">對影片表示喜歡或不喜歡</string>
     <string name="signin_feature_more">還有許多其他功能</string>
     <string name="signin_button">登入</string>
     <string name="signin_screen_title">登入</string>
@@ -383,12 +337,8 @@
     <string name="account_sign_out">登出</string>
     <string name="account_switch">切換帳戶</string>
     <string name="switch_account_hint">選擇你要使用的帳戶，然後按返回箭頭關閉這個畫面 — 應用程式會以新帳戶重新整理。</string>
-    <string name="account_my_channel">我的頻道</string>
-    <string name="account_watch_history">觀看記錄</string>
-    <string name="account_watch_later">稍後觀看</string>
     <string name="account_liked_videos">喜歡的影片</string>
     <string name="account_subscriptions">訂閱內容</string>
-    <string name="account_library_empty">你的媒體庫是空的</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">自動下載更新</string>
@@ -560,7 +510,6 @@
     <string name="video_details_like">喜歡</string>
     <string name="video_details_unlike">取消喜歡</string>
     <string name="video_details_dislike">不喜歡</string>
-    <string name="video_details_sign_in_to_rate">登入即可評價這部影片</string>
     <string name="video_details_reply">回覆</string>
     <string name="video_details_reply_posted">已發布回覆</string>
     <string name="video_details_edit">編輯</string>

@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.ymusic.download.DownloadFolderAccessException
 import io.ymusic.download.DownloadFormat
+import io.ymusic.download.DownloadKind
 import io.ymusic.download.DownloadService
 import io.ymusic.download.DownloadState
 import io.ymusic.download.DownloadTask
@@ -161,7 +162,7 @@ import kotlin.time.Duration.Companion.seconds
  * Retry on failures.
  */
 @Composable
-fun DownloadsScreen(graph: AppGraph, coordinator: PlaybackCoordinator) {
+fun DownloadsScreen(graph: AppGraph, coordinator: PlaybackCoordinator, kind: DownloadKind? = null) {
     val service = graph.downloads
     if (service == null) {
         CenteredBox { Text(stringResource(Res.string.downloads_unavailable)) }
@@ -186,7 +187,7 @@ fun DownloadsScreen(graph: AppGraph, coordinator: PlaybackCoordinator) {
         return
     }
 
-    val visible = remember(tasks) { tasks.filter { it.state != DownloadState.CANCELED } }
+    val visible = remember(tasks, kind) { tasks.filter { it.state != DownloadState.CANCELED && (kind == null || it.format.kind == kind) } }
     if (visible.isEmpty()) {
         CenteredBox {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {

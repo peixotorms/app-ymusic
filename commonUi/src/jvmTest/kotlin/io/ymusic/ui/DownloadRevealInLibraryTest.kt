@@ -70,6 +70,7 @@ class DownloadRevealInLibraryTest {
         // Deliberately no download location set: reveal must resolve the folder from the task's persisted
         // fileUri, not any current setting.
         val settings = InMemorySettingsStore()
+        runBlocking { settings.putString("ytmusic.lastTab", "downloads") }
 
         val downloadStore = DownloadStore(downloadDatabaseJdbcDriver())
         runBlocking {
@@ -104,9 +105,9 @@ class DownloadRevealInLibraryTest {
         )
         try {
             runComposeUiTest {
-                setContent { App(graph, mutableStateOf(AppSection.Downloads)) }
+                setContent { App(graph, mutableStateOf(AppSection.YtMusic)) }
 
-                // The completed card shows on the Downloads screen.
+                // The completed card shows on the Downloads tab.
                 waitUntilAtLeastOneExists(hasText("MySong"), 20_000)
                 onNodeWithActionLabel("More").performClick()
                 onNodeWithText("Reveal in Library").performClick()

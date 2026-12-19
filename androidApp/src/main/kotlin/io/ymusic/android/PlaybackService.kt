@@ -40,7 +40,6 @@ import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.MoreExecutors
 import com.google.common.util.concurrent.SettableFuture
-import io.ymusic.dynamicengine.yt.YtVideoDetails
 import io.ymusic.player.LoopMode
 import io.ymusic.player.PlayableItem
 import io.ymusic.player.PlaybackState
@@ -50,9 +49,12 @@ import io.ymusic.player.isEnded
 import io.ymusic.player.isPlaying
 import io.ymusic.player.media3.Media3PlayerAdapter
 import io.ymusic.ui.AppGraph
+import io.ymusic.ui.AppMode
+import io.ymusic.ui.ModeTracker
+import io.ymusic.ui.OfflineState
 import io.ymusic.ui.SearchFocus
-import io.ymusic.ui.VideoRating
-import io.ymusic.ui.VideoRatingSnapshot
+import io.ymusic.ui.ownlibrary.OwnLibraryStore
+import io.ymusic.ui.ownlibrary.toOwnItem
 import io.ymusic.ui.playFromSearch
 import io.ymusic.ui.playerErrorMessage
 import io.ymusic.ui.playhistory.PlayAgainStore
@@ -61,10 +63,11 @@ import io.ymusic.ui.resources.cd_repeat_all
 import io.ymusic.ui.resources.cd_repeat_off
 import io.ymusic.ui.resources.cd_repeat_one
 import io.ymusic.ui.resources.cd_shuffle
+import io.ymusic.ui.resources.own_add_to_kids
+import io.ymusic.ui.resources.own_library_error
+import io.ymusic.ui.resources.own_remove_from_kids
 import io.ymusic.ui.resources.video_details_like
-import io.ymusic.ui.resources.video_details_sign_in_to_rate
 import io.ymusic.ui.resources.video_details_unlike
-import io.ymusic.ui.videoRatingErrorMessage
 import io.ymusic.ui.youtubeThumbUrl
 import kmpcommon.log.Logger
 import kmpcommon.log.debug
@@ -78,13 +81,14 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.getString
 import projectcommon.error.errorCode
@@ -113,8 +117,9 @@ class PlaybackService : MediaLibraryService() {
     private var tree: MediaBrowseTree? = null
     private var coordinator: io.ymusic.ui.PlaybackCoordinator? = null
     private var playAgain: PlayAgainStore? = null
-    private var currentRating: VideoRating? = null
-    private val ratingState = MutableStateFlow(VideoRatingSnapshot())
+    private var ownLibrary: OwnLibraryStore? = null
+    private var modes: ModeTracker? = null
+    private var offline: StateFlow<OfflineState>? = null
     private val ready = CompletableDeferred<Unit>()
     /** [ready] for Guava callers (the deferred bitmap loader). */
     private val readyFuture = SettableFuture.create<Unit>()
@@ -184,6 +189,9 @@ class PlaybackService : MediaLibraryService() {
     private fun init(graph: AppGraph) {
         val player = graph.player.also { this.player = it }
         tree = MediaBrowseTree(this, graph)
+        ownLibrary = graph.ownLibrary
+        modes = graph.modes
+        offline = graph.offline
         coordinator = graph.playback
         playAgain = graph.playHistory?.playAgain
         val adapter = Media3PlayerAdapter(
@@ -213,22 +221,15 @@ class PlaybackService : MediaLibraryService() {
                 errorTextChanged.emit(Unit)
             }
         }
-        serviceScope.launch {
-            player.queue.map { (it.currentItem as? PlayableItem.YtMedia)?.videoId }.distinctUntilChanged().collectLatest { id ->
-                val rating = id?.let { graph.videoRatings.forVideo(it) }
-                currentRating = rating
-                ratingState.value = rating?.state?.value ?: VideoRatingSnapshot()
-                if (rating != null) {
-                    rating.ensureLoaded()
-                    rating.state.collect { ratingState.value = it }
-                }
-            }
+        val store = graph.ownLibrary
+        val membership = if (store == null) {
+            flowOf(Unit)
+        } else {
+            merge(*AppMode.entries.flatMap { listOf(store.likedIds(it), store.kidsIds(it)) }.toTypedArray()).map { }
         }
         serviceScope.launch {
-            combine(player.status, player.queue, ratingState) { status, queue, rating ->
-                customButtons(queue.shuffle, queue.loopMode, isPlaying(status, queue), rating.takeIf {
-                    it.videoId == (queue.currentItem as? PlayableItem.YtMedia)?.videoId
-                })
+            combine(player.status, player.queue, membership) { status, queue, _ ->
+                customButtons(queue.shuffle, queue.loopMode, isPlaying(status, queue), ownMembership(queue))
             }.distinctUntilChanged().collect { buttons ->
                 session?.setMediaButtonPreferences(buttons)
             }
@@ -251,24 +252,39 @@ class PlaybackService : MediaLibraryService() {
 
     /** Auto shows custom actions only (a legacy controller sees no shuffle/repeat otherwise). Android 13+
      *  media controls show two custom actions, so a paused session trades repeat for close. */
-    private suspend fun customButtons(shuffle: Boolean, loop: LoopMode, playing: Boolean, rating: VideoRatingSnapshot?): ImmutableList<CommandButton> {
+    /** Whether the current video is in its mode's own Liked and Kids lists; null when it is not a video that can be saved. */
+    private class OwnMembership(val videoId: String, val liked: Boolean, val kids: Boolean)
+
+    private fun ownMembership(queue: io.ymusic.player.QueueState): OwnMembership? {
+        val store = ownLibrary ?: return null
+        val video = coordinator?.downloadable(queue.currentItem) ?: return null
+        val mode = modes?.ofQueue(queue.queueId) ?: return null
+        return OwnMembership(video.id, video.id in store.likedIds(mode).value, video.id in store.kidsIds(mode).value)
+    }
+
+    private suspend fun customButtons(shuffle: Boolean, loop: LoopMode, playing: Boolean, own: OwnMembership?): ImmutableList<CommandButton> {
         val buttons = ImmutableList.builder<CommandButton>()
-        if (rating != null) {
-            val liked = rating.status == YtVideoDetails.LIKE
-            val extras = Bundle().apply { putString(RATING_VIDEO_ID, rating.videoId) }
-            val command = if (liked) COMMAND_UNLIKE else COMMAND_LIKE
+        val extras = own?.let { Bundle().apply { putString(RATING_VIDEO_ID, it.videoId) } }
+        if (own != null && extras != null) {
+            val command = if (own.liked) COMMAND_UNLIKE else COMMAND_LIKE
             buttons.add(
-                CommandButton.Builder(if (liked && !rating.pending && !rating.loading) CommandButton.ICON_THUMB_UP_FILLED else CommandButton.ICON_THUMB_UP_UNFILLED)
-                    .setDisplayName(getString(when {
-                        rating.loaded && !rating.available -> Res.string.video_details_sign_in_to_rate
-                        liked -> Res.string.video_details_unlike
-                        else -> Res.string.video_details_like
-                    }))
+                CommandButton.Builder(if (own.liked) CommandButton.ICON_HEART_FILLED else CommandButton.ICON_HEART_UNFILLED)
+                    .setDisplayName(getString(if (own.liked) Res.string.video_details_unlike else Res.string.video_details_like))
                     .setSessionCommand(SessionCommand(command.customAction, extras))
                     .setExtras(extras)
-                    .setEnabled(!rating.loaded || rating.available)
                     .build(),
             )
+        }
+        // Last: the phone's media controls show the first two actions, the car shows them all.
+        val kidsButton = if (own != null && extras != null) {
+            CommandButton.Builder(CommandButton.ICON_UNDEFINED)
+                .setCustomIconResId(if (own.kids) R.drawable.ic_kids_on else R.drawable.ic_kids)
+                .setDisplayName(getString(if (own.kids) Res.string.own_remove_from_kids else Res.string.own_add_to_kids))
+                .setSessionCommand(SessionCommand(COMMAND_KIDS.customAction, extras))
+                .setExtras(extras)
+                .build()
+        } else {
+            null
         }
         val shuffleButton = CommandButton.Builder(if (shuffle) CommandButton.ICON_SHUFFLE_ON else CommandButton.ICON_SHUFFLE_OFF)
             .setDisplayName(getString(Res.string.cd_shuffle))
@@ -280,9 +296,11 @@ class PlaybackService : MediaLibraryService() {
                 .setDisplayName(getString(R.string.notification_close))
                 .setSessionCommand(COMMAND_CLOSE)
                 .build()
-            return buttons.add(shuffleButton).add(closeButton).build()
+            buttons.add(shuffleButton).add(closeButton)
+            kidsButton?.let(buttons::add)
+            return buttons.build()
         }
-        return buttons.add(
+        buttons.add(
             shuffleButton,
             CommandButton.Builder(
                 when (loop) {
@@ -302,7 +320,9 @@ class PlaybackService : MediaLibraryService() {
                 )
                 .setSessionCommand(COMMAND_REPEAT)
                 .build(),
-        ).build()
+        )
+        kidsButton?.let(buttons::add)
+        return buttons.build()
     }
 
     /** [playOrResume] once the graph exists. Single-flight: one play press reaches both
@@ -355,12 +375,18 @@ class PlaybackService : MediaLibraryService() {
             channelTitle = chosen.mediaMetadata.artist?.toString(),
         )
 
+    private fun offlineChosen(): Boolean = offline?.value?.chosen == true
+
+    private fun graphOffline(): Boolean = offline?.value.let { it != null && it != OfflineState.Online }
+
     /** A controller's setMediaItems (Auto browse/search tap), applied with phone-app semantics. */
     private fun applyBrowseItems(items: List<MediaItem>, startIndex: Int) {
         val tree = this.tree ?: return
         val coordinator = this.coordinator ?: return
         val chosen = items.getOrNull(startIndex) ?: items.firstOrNull() ?: return
         val id = chosen.mediaId
+        // What the car starts belongs to the mode it was browsed in.
+        modes?.pendingOverride = tree.mode
         when {
             // A voice request: no id, the words in requestMetadata (see onAddMediaItems).
             id.isEmpty() -> playFromVoice(chosen.requestMetadata.searchQuery, chosen.requestMetadata.extras)
@@ -379,6 +405,53 @@ class PlaybackService : MediaLibraryService() {
                     }
                     if (page == null || !coordinator.playPlaylist(listUrl, page, videoId)) {
                         coordinator.playNow(browsedVideo(tree, videoId, chosen))
+                    }
+                }
+            }
+            id.startsWith(MediaBrowseTree.SHUFFLE_PREFIX) -> {
+                val mode = AppMode.of(id.removePrefix(MediaBrowseTree.SHUFFLE_PREFIX)) ?: return
+                modes?.pendingOverride = mode
+                serviceScope.launch {
+                    try {
+                        coordinator.shuffle(mode, offline = graphOffline())
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        log?.fork("auto-shuffle")?.captureError(e, "shuffle failed")
+                    }
+                    if (player?.queue?.value?.currentItem == null) updateNotification()
+                }
+            }
+            id.startsWith(MediaBrowseTree.OWN_SONG_PREFIX) -> {
+                val (videoId, containerId) = tree.parseContextSongId(id, MediaBrowseTree.OWN_SONG_PREFIX) ?: return
+                serviceScope.launch {
+                    val videos = try {
+                        tree.ownContext(containerId)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        log?.fork("auto-own-list", mapOf("videoId" to videoId))?.log(Logger.Level.WARN, "own list load failed, playing the video alone", e)
+                        emptyList()
+                    }
+                    val index = videos.indexOfFirst { it.id == videoId }
+                    when {
+                        index < 0 -> coordinator.playNow(browsedVideo(tree, videoId, chosen))
+                        offlineChosen() -> coordinator.playOffline(videos, index)
+                        else -> coordinator.playAll(videos, startIndex = index)
+                    }
+                }
+            }
+            id.startsWith(MediaBrowseTree.DOWNLOAD_SONG_PREFIX) -> {
+                val (taskId, modeKey) = tree.parseContextSongId(id, MediaBrowseTree.DOWNLOAD_SONG_PREFIX) ?: return
+                val mode = AppMode.of(modeKey) ?: return
+                modes?.pendingOverride = mode
+                serviceScope.launch {
+                    try {
+                        coordinator.playDownloads(tree.downloadsContext(mode), taskId)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        log?.fork("auto-downloads")?.captureError(e, "download playback failed")
                     }
                 }
             }
@@ -481,6 +554,7 @@ class PlaybackService : MediaLibraryService() {
                         .add(COMMAND_CLOSE)
                         .add(COMMAND_LIKE)
                         .add(COMMAND_UNLIKE)
+                        .add(COMMAND_KIDS)
                         .build(),
                 )
                 .build(),
@@ -505,24 +579,25 @@ class PlaybackService : MediaLibraryService() {
                     },
                 )
                 COMMAND_CLOSE.customAction -> dismiss()
-                COMMAND_LIKE.customAction, COMMAND_UNLIKE.customAction -> {
+                COMMAND_LIKE.customAction, COMMAND_UNLIKE.customAction, COMMAND_KIDS.customAction -> {
                     val id = args.getString(RATING_VIDEO_ID) ?: customCommand.customExtras.getString(RATING_VIDEO_ID)
-                    val rating = currentRating?.takeIf { it.videoId == id && (queue.currentItem as? PlayableItem.YtMedia)?.videoId == id }
-                        ?: return Futures.immediateFuture(SessionResult(SessionError.ERROR_BAD_VALUE))
-                    if (rating.state.value.pending) return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
-                    val target = if (customCommand.customAction == COMMAND_LIKE.customAction) YtVideoDetails.LIKE else YtVideoDetails.INDIFFERENT
+                    val store = ownLibrary
+                    val video = coordinator?.downloadable(queue.currentItem)?.takeIf { it.id == id }
+                    if (store == null || video == null) return Futures.immediateFuture(SessionResult(SessionError.ERROR_BAD_VALUE))
+                    val mode = modes?.ofQueue(queue.queueId) ?: AppMode.Music
+                    val action = customCommand.customAction
                     return future {
                         try {
-                            val (success, state) = withContext(Dispatchers.Main.immediate) { rating.setRating(target) to rating.state.value }
-                            if (success || state.pending) SessionResult(SessionResult.RESULT_SUCCESS)
-                            else state.errorCode?.let { code ->
-                                SessionResult(SessionError(SessionError.ERROR_IO, videoRatingErrorMessage(code)))
-                            } ?: SessionResult(SessionError(SessionError.ERROR_SESSION_AUTHENTICATION_EXPIRED, getString(Res.string.video_details_sign_in_to_rate)))
+                            when (action) {
+                                COMMAND_KIDS.customAction -> store.setKids(mode, video.toOwnItem(), video.id !in store.kidsIds(mode).value)
+                                else -> store.setLiked(mode, video.toOwnItem(), action == COMMAND_LIKE.customAction)
+                            }
+                            SessionResult(SessionResult.RESULT_SUCCESS)
                         } catch (error: CancellationException) {
                             throw error
-                        } catch (error: Throwable) {
-                            log?.log(Logger.Level.WARN, "car rating failed", error)
-                            SessionResult(SessionError(SessionError.ERROR_IO, videoRatingErrorMessage(error.errorCode() ?: "E20097")))
+                        } catch (error: Exception) {
+                            log?.captureError(error, "own library change from a controller failed")
+                            SessionResult(SessionError(SessionError.ERROR_IO, getString(Res.string.own_library_error, error.errorCode() ?: "E28015")))
                         }
                     }
                 }
@@ -1021,6 +1096,7 @@ class PlaybackService : MediaLibraryService() {
         val COMMAND_CLOSE = SessionCommand("io.ymusic.android.playback.CLOSE", Bundle.EMPTY)
         val COMMAND_LIKE = SessionCommand("io.ymusic.android.playback.LIKE", Bundle.EMPTY)
         val COMMAND_UNLIKE = SessionCommand("io.ymusic.android.playback.UNLIKE", Bundle.EMPTY)
+        val COMMAND_KIDS = SessionCommand("io.ymusic.android.playback.KIDS", Bundle.EMPTY)
         const val RATING_VIDEO_ID = "io.ymusic.android.playback.VIDEO_ID"
         const val DISMISS_REQUEST_CODE = 100
         const val LOCK_RELEASE_GRACE_MS = 60_000L

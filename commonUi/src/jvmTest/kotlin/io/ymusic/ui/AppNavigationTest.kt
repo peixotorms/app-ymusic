@@ -45,7 +45,7 @@ class AppNavigationTest {
                 url.contains("youtubei/v1/search") -> textResponse(request, searchJson, "application/json")
                 // The tapped result is the Mix lockup (RDEM… id) → its detail loads via /next.
                 url.contains("youtubei/v1/next") -> textResponse(request, mixJson, "application/json")
-                // Discover's home browse — an empty page is fine, the test never looks at it.
+                // The home browse — an empty page is fine, the test never looks at it.
                 else -> textResponse(request, "{}", "application/json")
             }
         }
@@ -54,7 +54,7 @@ class AppNavigationTest {
         try {
             runComposeUiTest {
                 val graph = AppGraph(settings = InMemorySettingsStore(), engines = engines, player = StubPlayer(), playerSurface = {})
-                setContent { App(graph, androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(AppSection.Discover) }) }
+                setContent { App(graph, androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(AppSection.YouTube) }) }
 
                 onNodeWithActionLabel("Search").performClick()
                 onNode(hasSetTextAction()).performTextInput("son tung")
@@ -72,9 +72,9 @@ class AppNavigationTest {
                 waitUntilAtLeastOneExists(hasText("son tung mtp"), 10_000)
                 waitUntilAtLeastOneExists(hasText("Mix - Sơn Tùng M-TP", substring = true), 10_000)
 
-                // Back again leaves search for the Discover shell.
+                // Back again leaves search for the YouTube mode's tabs.
                 onNodeWithActionLabel("Back").performClick()
-                waitUntilAtLeastOneExists(hasText("Trending music"), 10_000)
+                waitUntilAtLeastOneExists(hasText("Subscriptions"), 10_000)
             }
         } finally {
             runBlocking { engines.close() }
@@ -103,7 +103,7 @@ class AppNavigationTest {
         try {
             runComposeUiTest {
                 val graph = AppGraph(settings = InMemorySettingsStore(), engines = engines, player = StubPlayer(), playerSurface = {})
-                setContent { App(graph, androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(AppSection.Discover) }) }
+                setContent { App(graph, androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(AppSection.YouTube) }) }
 
                 // Search → results → a result's detail page.
                 onNodeWithActionLabel("Search").performClick()
@@ -124,7 +124,7 @@ class AppNavigationTest {
                 onNodeWithActionLabel("Back").performClick()
                 waitUntilAtLeastOneExists(hasText("Mix - Adele - Rolling in the Deep (Official Music Video)"), 20_000)
                 onNodeWithActionLabel("Back").performClick()
-                waitUntilAtLeastOneExists(hasText("Trending music"), 10_000)
+                waitUntilAtLeastOneExists(hasText("Subscriptions"), 10_000)
             }
         } finally {
             runBlocking { engines.close() }
@@ -153,10 +153,10 @@ class AppNavigationTest {
                 val graph = AppGraph(settings = InMemorySettingsStore(), engines = engines, player = StubPlayer(), playerSurface = {})
                 // Hoisted so the test can switch sections the way a drawer tap does — over the
                 // results layer the drawer only opens by touch edge-swipe, which jvm can't drive.
-                val section = androidx.compose.runtime.mutableStateOf(AppSection.Discover)
+                val section = androidx.compose.runtime.mutableStateOf(AppSection.YouTube)
                 setContent { App(graph, section) }
 
-                // Discover: search → submitted results.
+                // YouTube: search → submitted results.
                 onNodeWithActionLabel("Search").performClick()
                 onNode(hasSetTextAction()).performTextInput("son tung")
                 waitUntilAtLeastOneExists(hasText("son tung mtp"), 20_000)
@@ -167,13 +167,13 @@ class AppNavigationTest {
                 // YouTube results), and no YouTube search action — Library's search is a
                 // different, local-files flow.
                 section.value = AppSection.Library
-                waitUntilAtLeastOneExists(hasText("Library"), 10_000)
+                waitUntilAtLeastOneExists(hasText("Files on this device"), 10_000)
                 onNodeWithText("Mix - Sơn Tùng M-TP", substring = true).assertDoesNotExist()
                 onNodeWithActionLabel("Search").assertDoesNotExist()
 
-                // → Discover: the section restores its RETAINED stack — the search results are
-                // right there, query and all, not a bare Discover feed.
-                section.value = AppSection.Discover
+                // → YouTube: the section restores its RETAINED stack — the search results are
+                // right there, query and all, not the bare tabs.
+                section.value = AppSection.YouTube
                 waitUntilAtLeastOneExists(hasText("Mix - Sơn Tùng M-TP", substring = true), 10_000)
                 waitUntilAtLeastOneExists(hasText("son tung mtp"), 10_000)
             }
@@ -203,12 +203,15 @@ class AppNavigationTest {
         try {
             runComposeUiTest {
                 val graph = AppGraph(settings = InMemorySettingsStore(), engines = engines, player = StubPlayer(), playerSurface = {})
-                setContent { App(graph, androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(AppSection.Discover) }) }
+                setContent { App(graph, androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(AppSection.YouTube) }) }
+                onNodeWithActionLabel("Explore").performClick()
 
-                // Home loads once, then the desktop F5 path (AppGraph.requestRefresh) refetches it.
-                waitUntil(timeoutMillis = 20_000) { browseCalls.get() == 1 }
+                // Explore loads, then the refresh path (AppGraph.requestRefresh) refetches it.
+                waitUntil(timeoutMillis = 20_000) { browseCalls.get() >= 1 }
+                waitForIdle()
+                val loaded = browseCalls.get()
                 graph.requestRefresh()
-                waitUntil(timeoutMillis = 10_000) { browseCalls.get() == 2 }
+                waitUntil(timeoutMillis = 10_000) { browseCalls.get() > loaded }
             }
         } finally {
             runBlocking { engines.close() }
@@ -258,7 +261,10 @@ class AppNavigationTest {
         }
         try {
             runComposeUiTest {
-                val graph = AppGraph(settings = InMemorySettingsStore(), engines = engines, player = StubPlayer(), playerSurface = {}, mediaStore = store)
+                // The online hand-off searches the mode last used: YouTube here.
+                val settings = InMemorySettingsStore()
+                runBlocking { settings.putString("nav.lastSection", "discover") }
+                val graph = AppGraph(settings = settings, engines = engines, player = StubPlayer(), playerSurface = {}, mediaStore = store)
                 val section = androidx.compose.runtime.mutableStateOf(AppSection.Library)
                 setContent { App(graph, section) }
 
@@ -277,12 +283,12 @@ class AppNavigationTest {
                 onNode(hasText("Bao Anh") and hasText("1 song")).performClick()
                 waitUntilAtLeastOneExists(hasText("Tinh Ta Bien Bac Dong Xanh", substring = true), 10_000)
 
-                // The online CTA jumps to Discover and runs the query as a YouTube search.
+                // The online CTA jumps to the YouTube mode and runs the query as a YouTube search.
                 // Two Backs while drilled in (input bar + drill header); either exits the drill.
                 onAllNodesWithActionLabel("Back").onFirst().performClick()
                 onNodeWithText("Search “anh” online").performClick()
                 waitUntilAtLeastOneExists(hasText("Mix - Sơn Tùng M-TP", substring = true), 20_000)
-                assertEquals(AppSection.Discover, section.value)
+                assertEquals(AppSection.YouTube, section.value)
             }
         } finally {
             runBlocking { engines.close() }
@@ -331,17 +337,17 @@ class AppNavigationTest {
                 onNodeWithText("RootFolder").performClick()
                 waitUntilAtLeastOneExists(hasText("SubFolder"), 10_000)
 
-                // Away to Discover and back: still INSIDE RootFolder, not reset to the root.
-                section.value = AppSection.Discover
-                waitUntilAtLeastOneExists(hasText("Trending music"), 20_000)
+                // Away to YouTube and back: still INSIDE RootFolder, not reset to the root.
+                section.value = AppSection.YouTube
+                waitUntilAtLeastOneExists(hasText("Subscriptions"), 20_000)
                 section.value = AppSection.Library
                 waitUntilAtLeastOneExists(hasText("SubFolder"), 10_000)
 
                 // Pick the Songs tab, leave, come back: still on Songs.
                 onNodeWithText("Songs").performClick()
                 waitUntilAtLeastOneExists(hasText("Local Song A", substring = true), 10_000)
-                section.value = AppSection.Discover
-                waitUntilAtLeastOneExists(hasText("Trending music"), 10_000)
+                section.value = AppSection.YouTube
+                waitUntilAtLeastOneExists(hasText("Subscriptions"), 10_000)
                 section.value = AppSection.Library
                 waitUntilAtLeastOneExists(hasText("Local Song A", substring = true), 10_000)
 
@@ -354,8 +360,8 @@ class AppNavigationTest {
                 waitUntilAtLeastOneExists(hasText("MyList"), 10_000)
                 onNodeWithText("MyList").performClick()
                 waitUntilAtLeastOneExists(hasText("Local Song A", substring = true), 10_000)
-                section.value = AppSection.Discover
-                waitUntilAtLeastOneExists(hasText("Trending music"), 10_000)
+                section.value = AppSection.YouTube
+                waitUntilAtLeastOneExists(hasText("Subscriptions"), 10_000)
                 section.value = AppSection.Library
                 waitUntilAtLeastOneExists(hasText("Local Song A", substring = true), 10_000)
 
@@ -364,8 +370,8 @@ class AppNavigationTest {
                 waitUntilAtLeastOneExists(hasText("ArtistX"), 10_000)
                 onNodeWithText("ArtistX").performClick()
                 waitUntilAtLeastOneExists(hasText("Local Song A", substring = true), 10_000)
-                section.value = AppSection.Discover
-                waitUntilAtLeastOneExists(hasText("Trending music"), 10_000)
+                section.value = AppSection.YouTube
+                waitUntilAtLeastOneExists(hasText("Subscriptions"), 10_000)
                 section.value = AppSection.Library
                 waitUntilAtLeastOneExists(hasText("Local Song A", substring = true), 10_000)
             }

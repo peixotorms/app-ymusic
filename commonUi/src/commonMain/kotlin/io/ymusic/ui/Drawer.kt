@@ -16,24 +16,31 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -45,6 +52,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.app_name
 import io.ymusic.ui.resources.badge_premium
+import io.ymusic.ui.resources.drawer_group_app
+import io.ymusic.ui.resources.drawer_group_modes
+import io.ymusic.ui.resources.drawer_later
+import io.ymusic.ui.resources.drawer_offline_library
 import io.ymusic.ui.resources.update_check
 import io.ymusic.ui.resources.ymusic_logo_square
 import org.jetbrains.compose.resources.painterResource
@@ -66,12 +77,14 @@ internal fun AppLogo(size: Dp, modifier: Modifier = Modifier) {
 }
 
 /** The sections the app's navigation lists, on both the drawer and the rail. */
-internal fun listedSections(showCatalogue: Boolean, guest: Boolean, showDonate: Boolean): List<AppSection> =
-    AppSection.entries
-        .filter { it != AppSection.Telegram } // fork: no Telegram entry
-        .filter { it != AppSection.Catalogue || showCatalogue }
-        .filter { it != AppSection.PlayAgain || !guest }
-        .filter { it != AppSection.Donate || showDonate }
+internal fun listedSections(showCatalogue: Boolean): List<AppSection> =
+    AppSection.entries.filter { it.group >= 0 && (it != AppSection.Catalogue || showCatalogue) }
+
+/** The drawer's group titles, by [AppSection.group]. */
+internal val DrawerGroupTitles = listOf(Res.string.drawer_group_modes, Res.string.drawer_group_app)
+
+/** The "Offline library" switch: on, the app shows and plays downloads only. */
+class OfflineLibraryToggle(val on: Boolean, val set: (Boolean) -> Unit)
 
 /** The navigation drawer (design/final/drawer.html): brand header + three nav sections. */
 @Composable
@@ -80,15 +93,13 @@ fun AppDrawer(
     appVersion: String?,
     onSelect: (AppSection) -> Unit,
     showCatalogue: Boolean = false,
-    guest: Boolean = false,
+    offlineLibrary: OfflineLibraryToggle? = null,
     /** The updater: "Check for update" is highlighted while it has an update waiting. */
     updates: AppUpdates? = null,
     /** "Check for update", or null where the app cannot update itself (iOS). */
     onCheckUpdate: (() -> Unit)? = null,
     /** Shows the PREMIUM badge. */
     premium: Boolean = false,
-    /** Lists Donate (only where a donation screen exists). */
-    showDonate: Boolean = false,
     websiteUrl: String = AppLinks(null).website,
     /** Whether the drawer is open: each opening lands keyboard focus on the current section's item. */
     open: Boolean = false,
@@ -106,7 +117,7 @@ fun AppDrawer(
             val updateWaiting = updateStatus is AppUpdateStatus.Offered
             DrawerHeader(appVersion, premium, onCheckUpdate, updateWaiting, websiteUrl)
             HorizontalDivider(color = DesignColors.Divider)
-            val listed = listedSections(showCatalogue, guest, showDonate)
+            val listed = listedSections(showCatalogue)
             // Keyed on open: Material3's drawer keeps its content composed while closed.
             val activeItemFocus = remember { FocusRequester() }
             LaunchedEffect(open) {
@@ -116,10 +127,12 @@ fun AppDrawer(
                 listed
                     .groupBy { it.group }
                     .entries
-                    .forEachIndexed { index, (_, sections) ->
+                    .forEachIndexed { index, (group, sections) ->
                         if (index > 0) {
                             HorizontalDivider(color = DesignColors.Divider, modifier = Modifier.padding(vertical = 4.dp))
                         }
+                        DrawerGroupTitles.getOrNull(group)?.let { DrawerGroupTitle(stringResource(it)) }
+                        if (group == 1 && offlineLibrary != null) DrawerOfflineToggle(offlineLibrary)
                         sections.forEach { s ->
                             val active = s == section
                             DrawerItem(s, active = active, focusRequester = if (active) activeItemFocus else null) { onSelect(s) }
@@ -127,6 +140,31 @@ fun AppDrawer(
                     }
             }
         }
+    }
+}
+
+@Composable
+internal fun DrawerGroupTitle(text: String, start: Dp = DrawerIconStart) {
+    Text(
+        text.uppercase(),
+        style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp, color = DesignColors.InkFaint),
+        modifier = Modifier.fillMaxWidth().padding(start = start, end = DrawerIconStart, top = 10.dp, bottom = 6.dp),
+    )
+}
+
+@Composable
+internal fun DrawerOfflineToggle(toggle: OfflineLibraryToggle, iconStart: Dp = DrawerIconStart) {
+    val label = stringResource(Res.string.drawer_offline_library)
+    Row(
+        Modifier.fillMaxWidth()
+            .toggleable(toggle.on, role = Role.Switch, onValueChange = toggle.set)
+            .padding(start = iconStart, end = DrawerIconStart, top = 4.dp, bottom = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Outlined.CloudOff, null, Modifier.size(DrawerIconSize), tint = if (toggle.on) DesignColors.Accent else DesignColors.Ink)
+        Text(label, style = TextStyle(fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.InkStrong), modifier = Modifier.weight(1f))
+        Switch(checked = toggle.on, onCheckedChange = null, colors = SwitchDefaults.colors(checkedTrackColor = DesignColors.Accent))
     }
 }
 
@@ -215,7 +253,7 @@ internal fun DrawerItem(
     focusRequester: FocusRequester? = null,
     iconStart: Dp = DrawerIconStart,
     onClick: () -> Unit,
-) = DrawerRow(section.icon, stringResource(section.label), active, focusRequester, iconStart, onClick)
+) = DrawerRow(section.icon, stringResource(section.label), active, focusRequester, iconStart, enabled = section.available, onClick = onClick)
 
 @Composable
 private fun DrawerRow(
@@ -224,13 +262,15 @@ private fun DrawerRow(
     active: Boolean,
     focusRequester: FocusRequester?,
     iconStart: Dp,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     val scheme = androidx.compose.material3.MaterialTheme.colorScheme
     val focusMod = if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier
     Box(
         Modifier.fillMaxWidth().then(focusMod)
-            .clickable(onClick = onClick)
+            .clickable(enabled = enabled, onClick = onClick)
+            .alpha(if (enabled) 1f else DisabledSectionAlpha)
             .semantics { selected = active }
             .background(if (active) scheme.primaryContainer else Color.Transparent),
     ) {
@@ -258,9 +298,14 @@ private fun DrawerRow(
                 else -> TextStyle(fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.InkStrong)
             }
             Text(label, style = labelStyle, modifier = Modifier.weight(1f))
+            if (!enabled) {
+                Text(stringResource(Res.string.drawer_later), style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Medium, color = DesignColors.InkSecondary))
+            }
         }
     }
 }
+
+internal const val DisabledSectionAlpha = 0.4f
 
 private val DrawerSheetWidth = 300.dp
 internal val DrawerIconSize = DesignSpacing.Space24

@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">Откриј</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">Библиотека</string>
-    <string name="section_play_again">Пусти поново</string>
-    <string name="section_downloads">Управљач преузимања</string>
     <string name="downloads_filter_all">Све</string>
     <string name="downloads_filter_running">У току</string>
     <string name="downloads_filter_waiting">На чекању</string>
@@ -28,33 +24,19 @@
     <string name="menu_reveal_explorer">Прикажи у Истраживачу датотека</string>
     <string name="menu_reveal_file_manager">Прикажи у менаџеру датотека</string>
     <string name="section_settings">Подешавања</string>
-    <string name="section_donate">Донирајте</string>
-    <string name="section_feedback">Повратне информације</string>
     <string name="coming_soon">%1$s — стиже у некој од наредних верзија</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">Почетна</string>
-    <string name="tab_music">Популарна музика</string>
-    <string name="tab_recommended">Препоручено</string>
-    <string name="tab_top_tracks">Топ песме</string>
-    <string name="tab_account_library">Библиотека</string>
-    <string name="discover_needs_account">%1$s прати ваш YouTube налог — стиже уз пријављивање</string>
     <string name="discover_no_anonymous_home">YouTube препоручује када погледате неколико видеа — потражите нешто за пуштање</string>
-    <string name="discover_no_trending">Нема објављених топ листа за овај регион</string>
-    <string name="discover_no_recommendations">Пустите неколико песама и ваше препоруке ће се појавити овде</string>
-    <string name="discover_no_top_tracks">Пустите неколико видеа и ваше најслушаније песме ће се појавити овде</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">Почетна</string>
     <string name="ytmusic_tab_explore">Истражи</string>
-    <string name="ytmusic_tab_new_releases">Нова издања</string>
-    <string name="ytmusic_tab_charts">Топ листе</string>
     <string name="ytmusic_tab_library">Библиотека</string>
     <string name="ytmusic_search_hint">Претражите песме, албуме, извођаче</string>
     <string name="ytmusic_home_empty">Тренутно нема музике — повуците да освежите</string>
     <string name="ytmusic_explore_empty">Тренутно нема ничега за истраживање — повуците да освежите</string>
     <string name="ytmusic_search_empty">Нема резултата</string>
-    <string name="ytmusic_library_empty">Ваша YouTube Music библиотека је празна — сачувајте неке плејлисте и албуме</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Популарни музички спотови</string>
@@ -74,7 +56,6 @@
     <string name="error_generic">Дошло је до грешке (%1$s)</string>
     <string name="retry">Покушај поново</string>
     <string name="reload">Учитај поново</string>
-    <string name="search_videos">Претражи видее</string>
     <string name="show_more">Прикажи још</string>
     <string name="show_more_n">Прикажи још (%1$d)</string>
     <string name="show_less">Прикажи мање</string>
@@ -108,21 +89,9 @@
     <string name="subscribed">Пријављени сте</string>
     <string name="channel_sign_in_to_subscribe">Пријавите се на налог да бисте се пријавили на овај канал</string>
     <string name="cd_save_playlist">Сачувај плејлисту</string>
-    <string name="cd_remove_playlist_from_library">Уклони из библиотеке</string>
-    <string name="playlist_sign_in_to_save">Пријавите се да бисте сачували ову плејлисту</string>
     <string name="playlist_saved">Сачувано у вашој библиотеци</string>
-    <string name="playlist_removed">Уклоњено из ваше библиотеке</string>
     <string name="menu_add_to_playlist">Додај на плејлисту</string>
-    <string name="yt_playlist_sign_in">Пријавите се да бисте користили своје YouTube плејлисте</string>
-    <string name="yt_playlist_added">Додато на „%1$s“</string>
-    <string name="yt_playlist_created">Направљена је плејлиста „%1$s“</string>
-    <string name="yt_playlist_privacy_public">Јавно</string>
-    <string name="yt_playlist_privacy_unlisted">Није наведено</string>
-    <string name="yt_playlist_privacy_private">Приватно</string>
-    <string name="yt_playlist_from_queue">Биће додато видеа из реда: %1$d</string>
-    <string name="queue_save_as_yt_playlist">Сачувај ред као YouTube плејлисту</string>
     <string name="yt_playlist_queue_empty">У реду нема YouTube видеа</string>
-    <string name="yt_playlist_removed_video">„%1$s“ је уклоњено са плејлисте</string>
     <string name="cd_add_to_playlist">Додај на плејлисту</string>
     <string name="cd_share">Дели</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -250,7 +219,6 @@
     <string name="playback_failed">Неуспело (%1$s)</string>
     <string name="playback_botguard_failed">Заобилажење Botguard-а није успело</string>
 
-
     <!-- Settings -->
     <string name="settings_language">Језик</string>
     <string name="settings_content_language">Језик садржаја</string>
@@ -268,17 +236,6 @@
     <string name="settings_licenses">Лиценце отвореног кода</string>
     <string name="settings_terms">Услови и приватност</string>
     <string name="settings_licenses_intro">YMusic је отвореног кода под лиценцом GNU GPL v3.0. Обухвата следеће компоненте:</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">Анонимни подаци</string>
-    <string name="feedback_copy">Копирај</string>
-    <string name="feedback_copied">Копирано</string>
-    <string name="feedback_device_id">ID уређаја</string>
-    <string name="feedback_app">Апликација</string>
-    <string name="feedback_engine">Механизам</string>
-    <string name="feedback_language">Језик</string>
-    <string name="feedback_github_title">Отвори пријаву на GitHub-у</string>
-    <string name="feedback_github_hint">Јавно. Најбоље за грешке и идеје — други могу да прате и допуњују.</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Мени</string>
@@ -332,10 +289,7 @@
     <string name="signin_enables">Пријављивање омогућава:</string>
     <string name="signin_feature_home">Персонализовани YouTube почетни фид</string>
     <string name="signin_feature_subscriptions">Фид праћених канала</string>
-    <string name="signin_feature_playlists">Прављење и праћење плејлиста</string>
-    <string name="signin_feature_history">Историја гледања, додавање видеа у „Гледај касније“</string>
     <string name="signin_feature_subscribe">Праћење нових канала</string>
-    <string name="signin_feature_like">Свиђање или несвиђање видеа</string>
     <string name="signin_feature_more">Бројне друге функције</string>
     <string name="signin_button">Пријави се</string>
     <string name="signin_screen_title">Пријављивање</string>
@@ -393,12 +347,8 @@
     <string name="account_sign_out">Одјави се</string>
     <string name="account_switch">Промени налог</string>
     <string name="switch_account_hint">Изаберите жељени налог, па затворите овај екран стрелицом назад — апликација ће се освежити под новим налогом.</string>
-    <string name="account_my_channel">Мој канал</string>
-    <string name="account_watch_history">Историја гледања</string>
-    <string name="account_watch_later">Гледај касније</string>
     <string name="account_liked_videos">Видеи који ми се свиђају</string>
     <string name="account_subscriptions">Праћења</string>
-    <string name="account_library_empty">Ваша библиотека је празна</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">Аутоматски преузимај ажурирања</string>
@@ -578,7 +528,6 @@
     <string name="video_details_like">Свиђа ми се</string>
     <string name="video_details_unlike">Уклони свиђање</string>
     <string name="video_details_dislike">Не свиђа ми се</string>
-    <string name="video_details_sign_in_to_rate">Пријавите се да бисте оценили овај видео</string>
     <string name="video_details_reply">Одговори</string>
     <string name="video_details_reply_posted">Одговор је објављен</string>
     <string name="video_details_edit">Измени</string>

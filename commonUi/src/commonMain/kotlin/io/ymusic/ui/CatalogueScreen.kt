@@ -54,6 +54,7 @@ import io.ymusic.dynamicengine.yt.YtThumb
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.ic_sleep_timer
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Development-only component catalogue (a Storybook, not a product screen): every shared UI
@@ -95,12 +96,6 @@ private fun CatalogueList() {
     LazyColumn(Modifier.fillMaxSize()) {
         item { CatLabel("App bars — ONE bar language (AppBars.kt): home · search input · search results · detail") }
         item { DesignAppBar("Home", onMenu = {}, onSearch = {}) }
-        item { BarGap() }
-        item {
-            DesignAppBar("Home", onMenu = {}, onSearch = {}, inlineContent = {
-                DiscoverTabRow(DiscoverTab.Home, inline = true) {}
-            })
-        }
         item { BarGap() }
         item {
             var field by remember { mutableStateOf(TextFieldValue("bảo anh")) }
@@ -184,12 +179,12 @@ private fun CatalogueList() {
             }
         }
 
-        item { CatLabel("DiscoverTabRow — standalone · inline (app-bar) form") }
+        item { CatLabel("Mode tabs — UnderlineTabRow · ModeBottomBar") }
         item {
-            var tab by remember { mutableStateOf(DiscoverTab.Home) }
-            Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                DiscoverTabRow(tab) { tab = it }
-                DiscoverTabRow(tab, inline = true) { tab = it }
+            var tab by remember { mutableStateOf(ModeTab.Home) }
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                UnderlineTabRow(tab, ModeTab.of(AppMode.Video), { 0f }, { tab = it }) { t, active -> TabLabel(stringResource(t.label), active) }
+                ModeBottomBar(homeSelected = tab == ModeTab.Home, historySelected = tab == ModeTab.History, onHome = { tab = ModeTab.Home }, onSearch = {}, onShuffle = {}, onHistory = { tab = ModeTab.History })
             }
         }
 
@@ -331,7 +326,7 @@ private fun CatalogueList() {
 
         item { CatLabel("AppDrawer") }
         item {
-            var selected by remember { mutableStateOf(AppSection.Discover) }
+            var selected by remember { mutableStateOf(AppSection.YtMusic) }
             Box(
                 Modifier
                     .padding(horizontal = 16.dp)

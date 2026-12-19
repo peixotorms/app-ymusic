@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">Jelajahi</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">Perpustakaan</string>
-    <string name="section_play_again">Putar lagi</string>
-    <string name="section_downloads">Pengelola unduhan</string>
     <string name="downloads_filter_all">Semua</string>
     <string name="downloads_filter_running">Berjalan</string>
     <string name="downloads_filter_waiting">Menunggu</string>
@@ -28,33 +24,19 @@
     <string name="menu_reveal_explorer">Tampilkan di File Explorer</string>
     <string name="menu_reveal_file_manager">Tampilkan di pengelola file</string>
     <string name="section_settings">Setelan</string>
-    <string name="section_donate">Donasi</string>
-    <string name="section_feedback">Masukan</string>
     <string name="coming_soon">%1$s — hadir di versi mendatang</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">Beranda</string>
-    <string name="tab_music">Musik trending</string>
-    <string name="tab_recommended">Rekomendasi</string>
-    <string name="tab_top_tracks">Lagu teratas</string>
-    <string name="tab_account_library">Perpustakaan</string>
-    <string name="discover_needs_account">%1$s mengikuti akun YouTube Anda — hadir bersama fitur masuk</string>
     <string name="discover_no_anonymous_home">YouTube memberi rekomendasi setelah Anda menonton beberapa video — cari sesuatu untuk diputar</string>
-    <string name="discover_no_trending">Tidak ada tangga lagu untuk wilayah ini</string>
-    <string name="discover_no_recommendations">Putar beberapa lagu dan rekomendasi Anda akan muncul di sini</string>
-    <string name="discover_no_top_tracks">Putar beberapa video dan lagu yang paling sering Anda dengarkan akan muncul di sini</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">Beranda</string>
     <string name="ytmusic_tab_explore">Jelajahi</string>
-    <string name="ytmusic_tab_new_releases">Rilis baru</string>
-    <string name="ytmusic_tab_charts">Tangga lagu</string>
     <string name="ytmusic_tab_library">Perpustakaan</string>
     <string name="ytmusic_search_hint">Cari lagu, album, artis</string>
     <string name="ytmusic_home_empty">Belum ada musik untuk ditampilkan — tarik untuk memuat ulang</string>
     <string name="ytmusic_explore_empty">Belum ada yang bisa dijelajahi — tarik untuk memuat ulang</string>
     <string name="ytmusic_search_empty">Tidak ada hasil</string>
-    <string name="ytmusic_library_empty">Perpustakaan YouTube Music Anda kosong — simpan beberapa daftar putar dan album</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Video Musik Trending</string>
@@ -74,7 +56,6 @@
     <string name="error_generic">Terjadi kesalahan (%1$s)</string>
     <string name="retry">Coba lagi</string>
     <string name="reload">Muat ulang</string>
-    <string name="search_videos">Cari video</string>
     <string name="show_more">Tampilkan lebih banyak</string>
     <string name="show_more_n">Tampilkan lebih banyak (%1$d)</string>
     <string name="show_less">Tampilkan lebih sedikit</string>
@@ -108,21 +89,9 @@
     <string name="subscribed">Sudah berlangganan</string>
     <string name="channel_sign_in_to_subscribe">Masuk untuk berlangganan channel ini</string>
     <string name="cd_save_playlist">Simpan daftar putar</string>
-    <string name="cd_remove_playlist_from_library">Hapus dari perpustakaan</string>
-    <string name="playlist_sign_in_to_save">Masuk untuk menyimpan daftar putar ini</string>
     <string name="playlist_saved">Disimpan ke perpustakaan Anda</string>
-    <string name="playlist_removed">Dihapus dari perpustakaan Anda</string>
     <string name="menu_add_to_playlist">Tambahkan ke daftar putar</string>
-    <string name="yt_playlist_sign_in">Masuk untuk menggunakan daftar putar YouTube Anda</string>
-    <string name="yt_playlist_added">Ditambahkan ke %1$s</string>
-    <string name="yt_playlist_created">Daftar putar %1$s dibuat</string>
-    <string name="yt_playlist_privacy_public">Publik</string>
-    <string name="yt_playlist_privacy_unlisted">Tidak publik</string>
-    <string name="yt_playlist_privacy_private">Pribadi</string>
-    <string name="yt_playlist_from_queue">%1$d video dari antrean akan ditambahkan</string>
-    <string name="queue_save_as_yt_playlist">Simpan antrean sebagai daftar putar YouTube</string>
     <string name="yt_playlist_queue_empty">Tidak ada video YouTube di antrean</string>
-    <string name="yt_playlist_removed_video">%1$s dihapus dari daftar putar</string>
     <string name="cd_add_to_playlist">Tambahkan ke daftar putar</string>
     <string name="cd_share">Bagikan</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -240,7 +209,6 @@
     <string name="playback_failed">Gagal (%1$s)</string>
     <string name="playback_botguard_failed">Gagal melewati Botguard</string>
 
-
     <!-- Settings -->
     <string name="settings_language">Bahasa</string>
     <string name="settings_content_language">Bahasa konten</string>
@@ -258,17 +226,6 @@
     <string name="settings_licenses">Lisensi open source</string>
     <string name="settings_terms">Ketentuan &amp; privasi</string>
     <string name="settings_licenses_intro">YMusic adalah open source di bawah GNU GPL v3.0. Aplikasi ini menyertakan komponen berikut:</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">Info anonim</string>
-    <string name="feedback_copy">Salin</string>
-    <string name="feedback_copied">Disalin</string>
-    <string name="feedback_device_id">ID Perangkat</string>
-    <string name="feedback_app">Aplikasi</string>
-    <string name="feedback_engine">Mesin</string>
-    <string name="feedback_language">Bahasa</string>
-    <string name="feedback_github_title">Buka issue di GitHub</string>
-    <string name="feedback_github_hint">Publik. Paling cocok untuk bug dan ide — orang lain bisa mengikuti dan menambahkan.</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Menu</string>
@@ -322,10 +279,7 @@
     <string name="signin_enables">Dengan masuk, Anda bisa:</string>
     <string name="signin_feature_home">Feed beranda YouTube yang dipersonalisasi</string>
     <string name="signin_feature_subscriptions">Feed langganan</string>
-    <string name="signin_feature_playlists">Buat atau berlangganan daftar putar</string>
-    <string name="signin_feature_history">Riwayat tontonan, tambahkan video ke Tonton nanti</string>
     <string name="signin_feature_subscribe">Berlangganan channel baru</string>
-    <string name="signin_feature_like">Suka atau tidak suka video</string>
     <string name="signin_feature_more">Berbagai fitur lainnya</string>
     <string name="signin_button">Masuk</string>
     <string name="signin_screen_title">Masuk</string>
@@ -383,12 +337,8 @@
     <string name="account_sign_out">Keluar</string>
     <string name="account_switch">Ganti akun</string>
     <string name="switch_account_hint">Pilih akun yang Anda inginkan, lalu tutup layar ini dengan panah kembali — aplikasi akan dimuat ulang dengan akun baru.</string>
-    <string name="account_my_channel">Channel saya</string>
-    <string name="account_watch_history">Riwayat tontonan</string>
-    <string name="account_watch_later">Tonton nanti</string>
     <string name="account_liked_videos">Video yang disukai</string>
     <string name="account_subscriptions">Langganan</string>
-    <string name="account_library_empty">Perpustakaan Anda kosong</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">Unduh pembaruan secara otomatis</string>
@@ -560,7 +510,6 @@
     <string name="video_details_like">Suka</string>
     <string name="video_details_unlike">Batal suka</string>
     <string name="video_details_dislike">Tidak suka</string>
-    <string name="video_details_sign_in_to_rate">Masuk untuk menilai video ini</string>
     <string name="video_details_reply">Balas</string>
     <string name="video_details_reply_posted">Balasan dikirim</string>
     <string name="video_details_edit">Edit</string>

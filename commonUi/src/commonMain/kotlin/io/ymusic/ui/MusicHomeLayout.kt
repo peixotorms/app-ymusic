@@ -118,3 +118,7 @@ fun musicHomeSections(sections: List<YtSection>, playlistsTitle: String): List<Y
         merged(listen, listen.flatMap { it.items }.filterNot { hasMixSection && (likedMusic(it) || supermix(it) || musicItemKey(it) in supermixIds) })?.let(::add)
     }
 }
+
+/** Explore's arrangement: the home shelves without the account's own playlists, which the Home tab lists. */
+fun musicExploreSections(sections: List<YtSection>): List<YtSection> =
+    musicHomeSections(sections.filter { homeGroup(it) != MusicHomeGroup.Playlists }, "")

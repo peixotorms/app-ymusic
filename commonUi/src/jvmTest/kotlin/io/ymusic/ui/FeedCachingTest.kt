@@ -16,7 +16,7 @@ import kotlin.test.assertEquals
 
 /**
  * The Home feed must survive navigation: opening the search layer and backing out shows the
- * already-loaded feed again with NO second /browse request (the Discover session cache).
+ * already-loaded feed again with NO second /browse request (the mode session cache).
  */
 @OptIn(ExperimentalTestApi::class)
 class FeedCachingTest {
@@ -43,11 +43,11 @@ class FeedCachingTest {
         try {
             runComposeUiTest {
                 val graph = AppGraph(settings = InMemorySettingsStore(), engines = engines, player = StubPlayer(), playerSurface = {})
-                setContent { App(graph, androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(AppSection.Discover) }) }
-                onNodeWithActionLabel("Home").performClick()
+                setContent { App(graph, androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(AppSection.YouTube) }) }
+                onNodeWithActionLabel("Explore").performClick()
 
                 waitUntilAtLeastOneExists(hasText("Mock Text 010", substring = true), 20_000)
-                // The startup Trending tab is a /browse too.
+                // Every /browse the first load made is counted.
                 val loadedCalls = browseCalls.get()
 
                 // Into the search layer and straight back out.

@@ -1683,7 +1683,7 @@ internal fun AddToPlaylistDialog(
 
 /** A full-bleed picker row matching the region dialog's rows (24/12 inset, 14sp). */
 @Composable
-private fun PlaylistPickRow(icon: ImageVector, label: String, color: Color, onClick: () -> Unit) {
+internal fun PlaylistPickRow(icon: ImageVector, label: String, color: Color, onClick: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 24.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),

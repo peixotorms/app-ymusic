@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">کاوش</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">کتابخانه</string>
-    <string name="section_play_again">پخش دوباره</string>
-    <string name="section_downloads">مدیریت دانلود</string>
     <string name="downloads_filter_all">همه</string>
     <string name="downloads_filter_running">در حال اجرا</string>
     <string name="downloads_filter_waiting">در انتظار</string>
@@ -28,33 +24,19 @@
     <string name="menu_reveal_explorer">نمایش در کاوشگر فایل</string>
     <string name="menu_reveal_file_manager">نمایش در مدیر فایل</string>
     <string name="section_settings">تنظیمات</string>
-    <string name="section_donate">حمایت مالی</string>
-    <string name="section_feedback">بازخورد</string>
     <string name="coming_soon">%1$s — در نسخه‌های بعدی</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">خانه</string>
-    <string name="tab_music">موسیقی پرطرفدار</string>
-    <string name="tab_recommended">پیشنهادی</string>
-    <string name="tab_top_tracks">آهنگ‌های برتر</string>
-    <string name="tab_account_library">کتابخانه</string>
-    <string name="discover_needs_account">%1$s حساب YouTube شما را نشان می‌دهد — همراه با ورود به حساب می‌آید</string>
     <string name="discover_no_anonymous_home">YouTube پس از تماشای چند ویدیو پیشنهاد می‌دهد — چیزی را برای پخش جستجو کنید</string>
-    <string name="discover_no_trending">برای این منطقه جدولی منتشر نشده است</string>
-    <string name="discover_no_recommendations">چند آهنگ پخش کنید تا پیشنهادهای شما اینجا نمایش داده شوند</string>
-    <string name="discover_no_top_tracks">چند ویدیو پخش کنید تا پرشنیده‌ترین آهنگ‌هایتان اینجا نمایش داده شوند</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">خانه</string>
     <string name="ytmusic_tab_explore">کاوش</string>
-    <string name="ytmusic_tab_new_releases">تازه‌ها</string>
-    <string name="ytmusic_tab_charts">جدول‌ها</string>
     <string name="ytmusic_tab_library">کتابخانه</string>
     <string name="ytmusic_search_hint">جستجوی آهنگ، آلبوم، هنرمند</string>
     <string name="ytmusic_home_empty">فعلاً موسیقی‌ای برای نمایش نیست — برای تازه‌سازی به پایین بکشید</string>
     <string name="ytmusic_explore_empty">فعلاً چیزی برای کاوش نیست — برای تازه‌سازی به پایین بکشید</string>
     <string name="ytmusic_search_empty">نتیجه‌ای یافت نشد</string>
-    <string name="ytmusic_library_empty">کتابخانه YouTube Music شما خالی است — چند لیست پخش و آلبوم ذخیره کنید</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">موزیک ویدیوهای پرطرفدار</string>
@@ -74,7 +56,6 @@
     <string name="error_generic">مشکلی پیش آمد (%1$s)</string>
     <string name="retry">تلاش دوباره</string>
     <string name="reload">بارگذاری مجدد</string>
-    <string name="search_videos">جستجوی ویدیو</string>
     <string name="show_more">نمایش بیشتر</string>
     <string name="show_more_n">نمایش بیشتر (%1$d)</string>
     <string name="show_less">نمایش کمتر</string>
@@ -108,21 +89,9 @@
     <string name="subscribed">مشترک شده</string>
     <string name="channel_sign_in_to_subscribe">برای اشتراک در این کانال وارد شوید</string>
     <string name="cd_save_playlist">ذخیره لیست پخش</string>
-    <string name="cd_remove_playlist_from_library">حذف از کتابخانه</string>
-    <string name="playlist_sign_in_to_save">برای ذخیره این لیست پخش وارد شوید</string>
     <string name="playlist_saved">در کتابخانه شما ذخیره شد</string>
-    <string name="playlist_removed">از کتابخانه شما حذف شد</string>
     <string name="menu_add_to_playlist">افزودن به لیست پخش</string>
-    <string name="yt_playlist_sign_in">برای استفاده از لیست‌های پخش YouTube وارد شوید</string>
-    <string name="yt_playlist_added">به %1$s افزوده شد</string>
-    <string name="yt_playlist_created">لیست پخش %1$s ساخته شد</string>
-    <string name="yt_playlist_privacy_public">عمومی</string>
-    <string name="yt_playlist_privacy_unlisted">فهرست‌نشده</string>
-    <string name="yt_playlist_privacy_private">خصوصی</string>
-    <string name="yt_playlist_from_queue">%1$d ویدیو از صف افزوده می‌شود</string>
-    <string name="queue_save_as_yt_playlist">ذخیره صف به‌عنوان لیست پخش YouTube</string>
     <string name="yt_playlist_queue_empty">صف هیچ ویدیوی YouTube ندارد</string>
-    <string name="yt_playlist_removed_video">%1$s از لیست پخش حذف شد</string>
     <string name="cd_add_to_playlist">افزودن به لیست پخش</string>
     <string name="cd_share">اشتراک‌گذاری</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -245,7 +214,6 @@
     <string name="playback_failed">ناموفق (%1$s)</string>
     <string name="playback_botguard_failed">دور زدن Botguard ناموفق بود</string>
 
-
     <!-- Settings -->
     <string name="settings_language">زبان</string>
     <string name="settings_content_language">زبان محتوا</string>
@@ -263,17 +231,6 @@
     <string name="settings_licenses">مجوزهای متن‌باز</string>
     <string name="settings_terms">شرایط و حریم خصوصی</string>
     <string name="settings_licenses_intro">YMusic متن‌باز و تحت مجوز GNU GPL v3.0 است. این برنامه شامل این اجزا است:</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">اطلاعات ناشناس</string>
-    <string name="feedback_copy">کپی</string>
-    <string name="feedback_copied">کپی شد</string>
-    <string name="feedback_device_id">شناسه دستگاه</string>
-    <string name="feedback_app">برنامه</string>
-    <string name="feedback_engine">موتور</string>
-    <string name="feedback_language">زبان</string>
-    <string name="feedback_github_title">باز کردن مسئله در GitHub</string>
-    <string name="feedback_github_hint">عمومی. بهترین گزینه برای اشکال‌ها و ایده‌ها — دیگران می‌توانند آن را دنبال کنند و به آن بیفزایند.</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">منو</string>
@@ -327,10 +284,7 @@
     <string name="signin_enables">ورود این امکانات را فعال می‌کند:</string>
     <string name="signin_feature_home">صفحه اصلی شخصی‌سازی‌شده YouTube</string>
     <string name="signin_feature_subscriptions">فید اشتراک‌ها</string>
-    <string name="signin_feature_playlists">ساخت لیست پخش یا اشتراک در آن</string>
-    <string name="signin_feature_history">تاریخچه تماشا، افزودن ویدیو به «تماشا در آینده»</string>
     <string name="signin_feature_subscribe">اشتراک در کانال‌های جدید</string>
-    <string name="signin_feature_like">پسندیدن یا نپسندیدن ویدیوها</string>
     <string name="signin_feature_more">بسیاری امکانات دیگر</string>
     <string name="signin_button">ورود</string>
     <string name="signin_screen_title">ورود</string>
@@ -388,12 +342,8 @@
     <string name="account_sign_out">خروج از حساب</string>
     <string name="account_switch">تغییر حساب</string>
     <string name="switch_account_hint">حساب مورد نظر را انتخاب کنید، سپس این صفحه را با پیکان بازگشت ببندید — برنامه با حساب جدید تازه‌سازی می‌شود.</string>
-    <string name="account_my_channel">کانال من</string>
-    <string name="account_watch_history">تاریخچه تماشا</string>
-    <string name="account_watch_later">تماشا در آینده</string>
     <string name="account_liked_videos">ویدیوهای پسندیده</string>
     <string name="account_subscriptions">اشتراک‌ها</string>
-    <string name="account_library_empty">کتابخانه شما خالی است</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">دانلود خودکار به‌روزرسانی‌ها</string>
@@ -569,7 +519,6 @@
     <string name="video_details_like">پسندیدن</string>
     <string name="video_details_unlike">لغو پسندیدن</string>
     <string name="video_details_dislike">نپسندیدن</string>
-    <string name="video_details_sign_in_to_rate">برای امتیاز دادن به این ویدیو وارد شوید</string>
     <string name="video_details_reply">پاسخ</string>
     <string name="video_details_reply_posted">پاسخ ارسال شد</string>
     <string name="video_details_edit">ویرایش</string>

@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">Avasta</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">Kogu</string>
-    <string name="section_play_again">Esita uuesti</string>
-    <string name="section_downloads">Allalaadimiste haldur</string>
     <string name="downloads_filter_all">Kõik</string>
     <string name="downloads_filter_running">Käimas</string>
     <string name="downloads_filter_waiting">Ootel</string>
@@ -28,33 +24,19 @@
     <string name="menu_reveal_explorer">Näita failihalduris</string>
     <string name="menu_reveal_file_manager">Näita failihalduris</string>
     <string name="section_settings">Sätted</string>
-    <string name="section_donate">Anneta</string>
-    <string name="section_feedback">Tagasiside</string>
     <string name="coming_soon">%1$s — tuleb hilisemas versioonis</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">Avaleht</string>
-    <string name="tab_music">Populaarne muusika</string>
-    <string name="tab_recommended">Soovitatud</string>
-    <string name="tab_top_tracks">Parimad palad</string>
-    <string name="tab_account_library">Kogu</string>
-    <string name="discover_needs_account">%1$s peegeldab sinu YouTube'i kontot — tuleb koos sisselogimisega</string>
     <string name="discover_no_anonymous_home">YouTube hakkab soovitama, kui oled mõne video vaadanud — otsi midagi esitamiseks</string>
-    <string name="discover_no_trending">Selle piirkonna edetabeleid pole avaldatud</string>
-    <string name="discover_no_recommendations">Esita mõni lugu ja sinu soovitused ilmuvad siia</string>
-    <string name="discover_no_top_tracks">Esita mõni video ja enim kuulatud palad ilmuvad siia</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">Avaleht</string>
     <string name="ytmusic_tab_explore">Avastamine</string>
-    <string name="ytmusic_tab_new_releases">Uued väljaanded</string>
-    <string name="ytmusic_tab_charts">Edetabelid</string>
     <string name="ytmusic_tab_library">Kogu</string>
     <string name="ytmusic_search_hint">Otsi lugusid, albumeid, esitajaid</string>
     <string name="ytmusic_home_empty">Praegu pole muusikat näidata — värskendamiseks tõmba alla</string>
     <string name="ytmusic_explore_empty">Praegu pole midagi avastada — värskendamiseks tõmba alla</string>
     <string name="ytmusic_search_empty">Tulemusi pole</string>
-    <string name="ytmusic_library_empty">Sinu YouTube Musicu kogu on tühi — salvesta mõned esitusloendid ja albumid</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Populaarsed muusikavideod</string>
@@ -74,7 +56,6 @@
     <string name="error_generic">Midagi läks valesti (%1$s)</string>
     <string name="retry">Proovi uuesti</string>
     <string name="reload">Laadi uuesti</string>
-    <string name="search_videos">Otsi videoid</string>
     <string name="show_more">Näita rohkem</string>
     <string name="show_more_n">Näita rohkem (%1$d)</string>
     <string name="show_less">Näita vähem</string>
@@ -108,21 +89,9 @@
     <string name="subscribed">Tellitud</string>
     <string name="channel_sign_in_to_subscribe">Selle kanali tellimiseks logi sisse</string>
     <string name="cd_save_playlist">Salvesta esitusloend</string>
-    <string name="cd_remove_playlist_from_library">Eemalda kogust</string>
-    <string name="playlist_sign_in_to_save">Selle esitusloendi salvestamiseks logi sisse</string>
     <string name="playlist_saved">Salvestatud sinu kogusse</string>
-    <string name="playlist_removed">Eemaldatud sinu kogust</string>
     <string name="menu_add_to_playlist">Lisa esitusloendisse</string>
-    <string name="yt_playlist_sign_in">YouTube'i esitusloendite kasutamiseks logi sisse</string>
-    <string name="yt_playlist_added">Lisatud: %1$s</string>
-    <string name="yt_playlist_created">Esitusloend loodud: %1$s</string>
-    <string name="yt_playlist_privacy_public">Avalik</string>
-    <string name="yt_playlist_privacy_unlisted">Loendisse kandmata</string>
-    <string name="yt_playlist_privacy_private">Privaatne</string>
-    <string name="yt_playlist_from_queue">Järjekorrast lisatakse %1$d videot</string>
-    <string name="queue_save_as_yt_playlist">Salvesta järjekord YouTube'i esitusloendina</string>
     <string name="yt_playlist_queue_empty">Järjekorras pole YouTube'i videoid</string>
-    <string name="yt_playlist_removed_video">Esitusloendist eemaldatud: %1$s</string>
     <string name="cd_add_to_playlist">Lisa esitusloendisse</string>
     <string name="cd_share">Jaga</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -245,7 +214,6 @@
     <string name="playback_failed">Ebaõnnestus (%1$s)</string>
     <string name="playback_botguard_failed">Botguardi möödumine ebaõnnestus</string>
 
-
     <!-- Settings -->
     <string name="settings_language">Keel</string>
     <string name="settings_content_language">Sisu keel</string>
@@ -263,17 +231,6 @@
     <string name="settings_licenses">Avatud lähtekoodi litsentsid</string>
     <string name="settings_terms">Tingimused ja privaatsus</string>
     <string name="settings_licenses_intro">YMusic on avatud lähtekoodiga litsentsi GNU GPL v3.0 alusel. See sisaldab järgmisi komponente:</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">Anonüümne teave</string>
-    <string name="feedback_copy">Kopeeri</string>
-    <string name="feedback_copied">Kopeeritud</string>
-    <string name="feedback_device_id">Seadme ID</string>
-    <string name="feedback_app">Rakendus</string>
-    <string name="feedback_engine">Mootor</string>
-    <string name="feedback_language">Keel</string>
-    <string name="feedback_github_title">Ava probleem GitHubis</string>
-    <string name="feedback_github_hint">Avalik. Sobib kõige paremini vigade ja ideede jaoks — teised saavad seda jälgida ja täiendada.</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Menüü</string>
@@ -327,10 +284,7 @@
     <string name="signin_enables">Sisselogimine võimaldab:</string>
     <string name="signin_feature_home">Isikupärastatud YouTube'i avalehe voog</string>
     <string name="signin_feature_subscriptions">Tellimuste voog</string>
-    <string name="signin_feature_playlists">Loo või telli esitusloendeid</string>
-    <string name="signin_feature_history">Vaatamisajalugu, lisa videoid hiljem vaatamiseks</string>
     <string name="signin_feature_subscribe">Telli uusi kanaleid</string>
-    <string name="signin_feature_like">Märgi videod meeldivaks või mittemeeldivaks</string>
     <string name="signin_feature_more">Palju muid funktsioone</string>
     <string name="signin_button">Logi sisse</string>
     <string name="signin_screen_title">Sisselogimine</string>
@@ -388,12 +342,8 @@
     <string name="account_sign_out">Logi välja</string>
     <string name="account_switch">Vaheta kontot</string>
     <string name="switch_account_hint">Vali soovitud konto ja sulge see ekraan tagasinoolega — rakendus värskendub uue kontoga.</string>
-    <string name="account_my_channel">Minu kanal</string>
-    <string name="account_watch_history">Vaatamisajalugu</string>
-    <string name="account_watch_later">Vaata hiljem</string>
     <string name="account_liked_videos">Meeldinud videod</string>
     <string name="account_subscriptions">Tellimused</string>
-    <string name="account_library_empty">Sinu kogu on tühi</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">Laadi värskendused automaatselt alla</string>
@@ -569,7 +519,6 @@
     <string name="video_details_like">Meeldib</string>
     <string name="video_details_unlike">Eemalda meeldimine</string>
     <string name="video_details_dislike">Ei meeldi</string>
-    <string name="video_details_sign_in_to_rate">Selle video hindamiseks logi sisse</string>
     <string name="video_details_reply">Vasta</string>
     <string name="video_details_reply_posted">Vastus postitatud</string>
     <string name="video_details_edit">Muuda</string>

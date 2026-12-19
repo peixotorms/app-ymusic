@@ -21,7 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
-import androidx.compose.material.icons.automirrored.filled.PlaylistAddCheck
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shuffle
@@ -58,24 +57,17 @@ import io.ymusic.dynamicengine.yt.YtPageHeader
 import io.ymusic.dynamicengine.yt.YtPageTab
 import io.ymusic.dynamicengine.yt.extractChannelDetail
 import io.ymusic.dynamicengine.yt.extractPlaylistDetail
-import io.ymusic.dynamicengine.yt.removeFromPlaylist
-import io.ymusic.dynamicengine.yt.savePlaylist
 import io.ymusic.dynamicengine.yt.subscribeChannel
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.cd_back
 import io.ymusic.ui.resources.cd_download
-import io.ymusic.ui.resources.cd_remove_playlist_from_library
 import io.ymusic.ui.resources.cd_save_playlist
 import io.ymusic.ui.resources.cd_search
 import io.ymusic.ui.resources.cd_shuffle
 import io.ymusic.ui.resources.channel_sign_in_to_subscribe
 import io.ymusic.ui.resources.play_all
-import io.ymusic.ui.resources.playlist_removed
-import io.ymusic.ui.resources.playlist_saved
-import io.ymusic.ui.resources.playlist_sign_in_to_save
 import io.ymusic.ui.resources.subscribe
 import io.ymusic.ui.resources.subscribed
-import io.ymusic.ui.resources.yt_playlist_removed_video
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -98,64 +90,15 @@ class PlaylistSession(
 ) {
     internal val log = parentLog?.fork("PlaylistDetail", mapOf("url" to url))
 
-    /** Whether the playlist is in the viewer's library; null while unknown or signed out. Flips once
-     *  the server confirms. */
-    var saved by mutableStateOf<Boolean?>(null)
-        private set
-    var saving by mutableStateOf(false)
-        private set
-
-    /** A finished save/unsave: the new state on success, or the failure's code — for the screen to
-     *  show once and clear. */
-    var saveResult by mutableStateOf<Result<Boolean>?>(null)
-
     val feed = FeedSession(scope, log) { continuation ->
-        graph.engines.extractPlaylistDetail(url, continuation = continuation, logger = log).also { page ->
-            page.pageHeader?.takeIf { it.savePlaylistId != null }?.let { saved = it.saved }
-        }
+        graph.engines.extractPlaylistDetail(url, continuation = continuation, logger = log)
     }
+
+    /** One more page of the playlist, for copying all of it into the user's own library. */
+    suspend fun page(continuation: String): YtFeedPage = graph.engines.extractPlaylistDetail(url, continuation = continuation, logger = log)
 
     init {
         feed.pager.refresh()
-    }
-
-    /** A finished removal: the removed video on success, or the failure — shown once and cleared. */
-    var removeResult by mutableStateOf<Result<YtFeedItem>?>(null)
-
-    fun removeVideo(item: YtFeedItem) {
-        val token = item.removeToken ?: return
-        scope.launch {
-            removeResult = try {
-                graph.engines.removeFromPlaylist(token, log)
-                feed.pager.removeItems { it.removeToken == token }
-                Result.success(item)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Throwable) {
-                log?.log(Logger.Level.WARN, "remove from playlist failed", error)
-                Result.failure(error)
-            }
-        }
-    }
-
-    fun toggleSaved(playlistId: String) {
-        val current = saved ?: return
-        if (saving) return
-        saving = true
-        scope.launch {
-            try {
-                graph.engines.savePlaylist(playlistId, !current, log)
-                saved = !current
-                saveResult = Result.success(!current)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Throwable) {
-                log?.log(Logger.Level.WARN, "save playlist failed", error)
-                saveResult = Result.failure(error)
-            } finally {
-                saving = false
-            }
-        }
     }
 
     fun close() {
@@ -181,34 +124,9 @@ fun PlaylistDetailScreen(
     val state by s.feed.pager.state.collectAsStateWithLifecycle()
     val ready = state as? Pager.State.Ready
     val videos = ready?.sections.orEmpty().flatMap { it.items }.filter { it.kind == YtFeedItem.KIND_VIDEO }
-    s.saveResult?.let { result ->
-        val snackbar = LocalSnackbar.current
-        val message = when {
-            result.isFailure -> errorMessage(result.exceptionOrNull()?.errorCode() ?: "E20104")
-            result.getOrNull() == true -> stringResource(Res.string.playlist_saved)
-            else -> stringResource(Res.string.playlist_removed)
-        }
-        LaunchedEffect(result, message) {
-            snackbar(message)
-            s.saveResult = null
-        }
-    }
-
-    s.removeResult?.let { result ->
-        val snackbar = LocalSnackbar.current
-        val message = result.fold(
-            onSuccess = { stringResource(Res.string.yt_playlist_removed_video, it.title) },
-            onFailure = { errorMessage(it.errorCode() ?: "E20112") },
-        )
-        LaunchedEffect(result, message) {
-            snackbar(message)
-            s.removeResult = null
-        }
-    }
-
     val art = ready?.pageHeader?.thumbs?.largestThumbUrl() ?: item.thumbs.largestThumbUrl() ?: videos.firstOrNull()?.thumbs?.largestThumbUrl()
     ArtworkTheme(art, gradient = false) {
-        CompositionLocalProvider(LocalRemoveFromYtPlaylist provides { s.removeVideo(it) }, LocalCompactMusicRows provides true) {
+        CompositionLocalProvider(LocalCompactMusicRows provides true) {
             FeedList(
                 s.feed.pager,
                 coordinator,
@@ -244,9 +162,7 @@ fun PlaylistDetailScreen(
                             }
                         },
                         onDownload = onDownload?.let { open -> { open(title, s.feed.pager) } },
-                        save = ready?.pageHeader?.savePlaylistId?.let { playlistId ->
-                            { SavePlaylistToggle(s.saved, s.saving) { s.toggleSaved(playlistId) } }
-                        },
+                        save = saveToOwnLibrary(title, videos, ready?.continuation, s::page),
                     )
                 },
                 listState = s.feed.listState,
@@ -606,23 +522,23 @@ private fun SubscribePill(subscribed: Boolean?, subscribing: Boolean, onToggle: 
     }
 }
 
-/** Save to / remove from the YouTube library: accent check when saved, a spinner while [saving];
- *  signed out ([saved] null), a tap explains that saving needs sign-in. */
+/** The header's "Save playlist": copies the whole playlist into a new playlist of the user's own. Null without an own library. */
 @Composable
-private fun SavePlaylistToggle(saved: Boolean?, saving: Boolean, onToggle: () -> Unit) {
-    if (saving) {
-        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(Modifier.size(18.dp), color = DesignColors.InkMuted, strokeWidth = 2.dp)
-        }
-        return
+internal fun saveToOwnLibrary(
+    title: String,
+    loaded: List<YtFeedItem>,
+    continuation: String?,
+    more: suspend (String) -> YtFeedPage,
+): (@Composable () -> Unit)? {
+    val own = LocalOwnLibrary.current ?: return null
+    val mode = LocalAppMode.current
+    if (loaded.isEmpty()) return null
+    return {
+        ActionIcon(
+            Icons.AutoMirrored.Filled.PlaylistAdd,
+            stringResource(Res.string.cd_save_playlist),
+            hitSize = 48.dp,
+            onClick = { own.saveAsPlaylist(mode, title, loaded, continuation, more) },
+        )
     }
-    val snackbar = LocalSnackbar.current
-    val signIn = stringResource(Res.string.playlist_sign_in_to_save)
-    ActionIcon(
-        if (saved == true) Icons.AutoMirrored.Filled.PlaylistAddCheck else Icons.AutoMirrored.Filled.PlaylistAdd,
-        stringResource(if (saved == true) Res.string.cd_remove_playlist_from_library else Res.string.cd_save_playlist),
-        hitSize = 48.dp,
-        tint = if (saved == true) DesignColors.Accent else DesignColors.InkMuted,
-        onClick = { if (saved == null) snackbar(signIn) else onToggle() },
-    )
 }

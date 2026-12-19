@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">Ανακάλυψη</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">Βιβλιοθήκη</string>
-    <string name="section_play_again">Αναπαραγωγή ξανά</string>
-    <string name="section_downloads">Διαχείριση λήψεων</string>
     <string name="downloads_filter_all">Όλες</string>
     <string name="downloads_filter_running">Σε εξέλιξη</string>
     <string name="downloads_filter_waiting">Σε αναμονή</string>
@@ -28,33 +24,19 @@
     <string name="menu_reveal_explorer">Εμφάνιση στην Εξερεύνηση αρχείων</string>
     <string name="menu_reveal_file_manager">Εμφάνιση στη διαχείριση αρχείων</string>
     <string name="section_settings">Ρυθμίσεις</string>
-    <string name="section_donate">Δωρεά</string>
-    <string name="section_feedback">Σχόλια</string>
     <string name="coming_soon">%1$s — έρχεται σε επόμενη έκδοση</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">Αρχική</string>
-    <string name="tab_music">Δημοφιλής μουσική</string>
-    <string name="tab_recommended">Προτεινόμενα</string>
-    <string name="tab_top_tracks">Κορυφαία κομμάτια</string>
-    <string name="tab_account_library">Βιβλιοθήκη</string>
-    <string name="discover_needs_account">Το %1$s αντικατοπτρίζει τον λογαριασμό σας στο YouTube — έρχεται με τη σύνδεση</string>
     <string name="discover_no_anonymous_home">Το YouTube κάνει προτάσεις αφού δείτε μερικά βίντεο — αναζητήστε κάτι για αναπαραγωγή</string>
-    <string name="discover_no_trending">Δεν υπάρχουν charts για αυτήν την περιοχή</string>
-    <string name="discover_no_recommendations">Παίξτε μερικά τραγούδια και οι προτάσεις σας θα εμφανιστούν εδώ</string>
-    <string name="discover_no_top_tracks">Παίξτε μερικά βίντεο και τα κομμάτια που ακούτε περισσότερο θα εμφανιστούν εδώ</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">Αρχική</string>
     <string name="ytmusic_tab_explore">Εξερεύνηση</string>
-    <string name="ytmusic_tab_new_releases">Νέες κυκλοφορίες</string>
-    <string name="ytmusic_tab_charts">Charts</string>
     <string name="ytmusic_tab_library">Βιβλιοθήκη</string>
     <string name="ytmusic_search_hint">Αναζήτηση τραγουδιών, άλμπουμ, καλλιτεχνών</string>
     <string name="ytmusic_home_empty">Δεν υπάρχει μουσική αυτή τη στιγμή — σύρετε για ανανέωση</string>
     <string name="ytmusic_explore_empty">Τίποτα για εξερεύνηση αυτή τη στιγμή — σύρετε για ανανέωση</string>
     <string name="ytmusic_search_empty">Κανένα αποτέλεσμα</string>
-    <string name="ytmusic_library_empty">Η βιβλιοθήκη σας στο YouTube Music είναι κενή — αποθηκεύστε λίστες αναπαραγωγής και άλμπουμ</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Δημοφιλή μουσικά βίντεο</string>
@@ -74,7 +56,6 @@
     <string name="error_generic">Κάτι πήγε στραβά (%1$s)</string>
     <string name="retry">Επανάληψη</string>
     <string name="reload">Επαναφόρτωση</string>
-    <string name="search_videos">Αναζήτηση βίντεο</string>
     <string name="show_more">Περισσότερα</string>
     <string name="show_more_n">Περισσότερα (%1$d)</string>
     <string name="show_less">Λιγότερα</string>
@@ -108,21 +89,9 @@
     <string name="subscribed">Εγγεγραμμένος</string>
     <string name="channel_sign_in_to_subscribe">Συνδεθείτε για να εγγραφείτε σε αυτό το κανάλι</string>
     <string name="cd_save_playlist">Αποθήκευση λίστας αναπαραγωγής</string>
-    <string name="cd_remove_playlist_from_library">Αφαίρεση από τη βιβλιοθήκη</string>
-    <string name="playlist_sign_in_to_save">Συνδεθείτε για να αποθηκεύσετε αυτήν τη λίστα αναπαραγωγής</string>
     <string name="playlist_saved">Αποθηκεύτηκε στη βιβλιοθήκη σας</string>
-    <string name="playlist_removed">Αφαιρέθηκε από τη βιβλιοθήκη σας</string>
     <string name="menu_add_to_playlist">Προσθήκη σε λίστα αναπαραγωγής</string>
-    <string name="yt_playlist_sign_in">Συνδεθείτε για να χρησιμοποιήσετε τις λίστες αναπαραγωγής σας στο YouTube</string>
-    <string name="yt_playlist_added">Προστέθηκε στη λίστα %1$s</string>
-    <string name="yt_playlist_created">Δημιουργήθηκε η λίστα αναπαραγωγής %1$s</string>
-    <string name="yt_playlist_privacy_public">Δημόσια</string>
-    <string name="yt_playlist_privacy_unlisted">Μη καταχωρισμένη</string>
-    <string name="yt_playlist_privacy_private">Ιδιωτική</string>
-    <string name="yt_playlist_from_queue">Θα προστεθούν %1$d βίντεο από την ουρά</string>
-    <string name="queue_save_as_yt_playlist">Αποθήκευση ουράς ως λίστα αναπαραγωγής YouTube</string>
     <string name="yt_playlist_queue_empty">Η ουρά δεν περιέχει βίντεο του YouTube</string>
-    <string name="yt_playlist_removed_video">Το %1$s αφαιρέθηκε από τη λίστα αναπαραγωγής</string>
     <string name="cd_add_to_playlist">Προσθήκη σε λίστα αναπαραγωγής</string>
     <string name="cd_share">Κοινοποίηση</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -245,7 +214,6 @@
     <string name="playback_failed">Αποτυχία (%1$s)</string>
     <string name="playback_botguard_failed">Αποτυχία παράκαμψης του Botguard</string>
 
-
     <!-- Settings -->
     <string name="settings_language">Γλώσσα</string>
     <string name="settings_content_language">Γλώσσα περιεχομένου</string>
@@ -263,17 +231,6 @@
     <string name="settings_licenses">Άδειες ανοιχτού κώδικα</string>
     <string name="settings_terms">Όροι &amp; απόρρητο</string>
     <string name="settings_licenses_intro">Το YMusic είναι ανοιχτού κώδικα με άδεια GNU GPL v3.0. Περιλαμβάνει τα εξής στοιχεία:</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">Ανώνυμες πληροφορίες</string>
-    <string name="feedback_copy">Αντιγραφή</string>
-    <string name="feedback_copied">Αντιγράφηκε</string>
-    <string name="feedback_device_id">ID συσκευής</string>
-    <string name="feedback_app">Εφαρμογή</string>
-    <string name="feedback_engine">Μηχανή</string>
-    <string name="feedback_language">Γλώσσα</string>
-    <string name="feedback_github_title">Άνοιγμα θέματος στο GitHub</string>
-    <string name="feedback_github_hint">Δημόσιο. Ιδανικό για σφάλματα και ιδέες — άλλοι μπορούν να το παρακολουθούν και να προσθέτουν.</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Μενού</string>
@@ -327,10 +284,7 @@
     <string name="signin_enables">Η σύνδεση ενεργοποιεί:</string>
     <string name="signin_feature_home">Εξατομικευμένη αρχική ροή YouTube</string>
     <string name="signin_feature_subscriptions">Ροή εγγραφών</string>
-    <string name="signin_feature_playlists">Δημιουργία ή εγγραφή σε λίστες αναπαραγωγής</string>
-    <string name="signin_feature_history">Ιστορικό παρακολούθησης, προσθήκη βίντεο στο «Παρακολούθηση αργότερα»</string>
     <string name="signin_feature_subscribe">Εγγραφή σε νέα κανάλια</string>
-    <string name="signin_feature_like">Like ή dislike σε βίντεο</string>
     <string name="signin_feature_more">Πολλές άλλες λειτουργίες</string>
     <string name="signin_button">Σύνδεση</string>
     <string name="signin_screen_title">Σύνδεση</string>
@@ -388,12 +342,8 @@
     <string name="account_sign_out">Αποσύνδεση</string>
     <string name="account_switch">Εναλλαγή λογαριασμού</string>
     <string name="switch_account_hint">Επιλέξτε τον λογαριασμό που θέλετε και κλείστε αυτήν την οθόνη με το βέλος επιστροφής — η εφαρμογή ανανεώνεται με τον νέο λογαριασμό.</string>
-    <string name="account_my_channel">Το κανάλι μου</string>
-    <string name="account_watch_history">Ιστορικό παρακολούθησης</string>
-    <string name="account_watch_later">Παρακολούθηση αργότερα</string>
     <string name="account_liked_videos">Βίντεο που σας αρέσουν</string>
     <string name="account_subscriptions">Εγγραφές</string>
-    <string name="account_library_empty">Η βιβλιοθήκη σας είναι κενή</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">Αυτόματη λήψη ενημερώσεων</string>
@@ -569,7 +519,6 @@
     <string name="video_details_like">Μου αρέσει</string>
     <string name="video_details_unlike">Κατάργηση επισήμανσης Μου αρέσει</string>
     <string name="video_details_dislike">Δεν μου αρέσει</string>
-    <string name="video_details_sign_in_to_rate">Συνδεθείτε για να αξιολογήσετε αυτό το βίντεο</string>
     <string name="video_details_reply">Απάντηση</string>
     <string name="video_details_reply_posted">Η απάντηση δημοσιεύτηκε</string>
     <string name="video_details_edit">Επεξεργασία</string>

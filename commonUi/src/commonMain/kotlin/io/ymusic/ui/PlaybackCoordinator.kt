@@ -220,6 +220,55 @@ class PlaybackCoordinator(
         }
     }
 
+    /**
+     * Starts the [mode]'s shuffle: its liked items, else anything in its visible playlists; [offline],
+     * its finished downloads. False when there is nothing to play.
+     */
+    suspend fun shuffle(mode: AppMode, offline: Boolean): Boolean {
+        if (offline) {
+            val tasks = downloads(mode).shuffled()
+            val first = tasks.firstOrNull() ?: return false
+            playDownloads(tasks, first.id)
+            return true
+        }
+        val pool = graph.ownLibrary?.shufflePool(mode).orEmpty()
+        if (pool.isEmpty()) return false
+        withContext(Dispatchers.Main) { playAll(pool.map { it.toFeedItem() }, startIndex = 0, shuffle = true) }
+        return true
+    }
+
+    /** The [mode]'s finished downloads, newest first: audio files for music, video files for YouTube. */
+    suspend fun downloads(mode: AppMode): List<DownloadTask> {
+        val kind = if (mode == AppMode.Music) io.ymusic.download.DownloadKind.AUDIO else io.ymusic.download.DownloadKind.VIDEO
+        return graph.downloads?.snapshot().orEmpty()
+            .filter { it.state == DownloadState.COMPLETED && it.format.kind == kind && it.fileUri != null }
+            .sortedByDescending { it.createdAt }
+    }
+
+    /** Play the downloaded files of [videos] as the queue, leaving out any that is not downloaded. */
+    fun playOffline(videos: List<YtFeedItem>, startIndex: Int = 0, shuffle: Boolean? = null) {
+        val store = mediaStore ?: return
+        val wanted = videos.getOrNull(startIndex)?.id
+        scope.launch {
+            val files = try {
+                videos.mapNotNull { video -> store.findItemsByVideoId(video.id).firstOrNull()?.let { video.id to it.toLocalMedia() } }
+            } catch (c: kotlinx.coroutines.CancellationException) {
+                throw c
+            } catch (e: Exception) {
+                log?.fork("play-offline")?.captureError(e, "downloaded files lookup failed")
+                return@launch
+            }
+            if (files.isEmpty()) return@launch
+            val items = files.map { it.second }
+            val index = files.indexOfFirst { it.first == wanted }.coerceAtLeast(0)
+            withContext(Dispatchers.Main) {
+                startOnce(queueRequest(QueueOrigin.Library, items, index, null, shuffle)) {
+                    player.setQueue(items, playIndex = index, origin = QueueOrigin.Library, shuffle = shuffle)
+                }
+            }
+        }
+    }
+
     /** Play just [song] now (queue of one). */
     fun playLocalSingle(song: MediaStoreItem) {
         val items = listOf(song.toLocalMedia())
@@ -334,6 +383,12 @@ class PlaybackCoordinator(
         player.add(listOf(video.toYtMedia()))
     }
 
+    /** The History tab the current queue's plays belong to; null for a queue kept out of it (Shorts). */
+    private fun historyMode(): String? {
+        val queueId = player.queue.value.queueId
+        return graph.modes.ofQueue(queueId).key.takeUnless { graph.modes.isUntracked(queueId) }
+    }
+
     private suspend fun addWatchTime(item: PlayableItem, watchTimeMs: Long) {
         val history = playHistory ?: return
         when (item) {
@@ -342,7 +397,7 @@ class PlaybackCoordinator(
                 val row = mediaStore?.findItem(id) ?: return
                 history.trackLocal(row.playlistCode, watchTimeMs)
                 val vid = row.youtubeVid
-                if (vid != null && !graph.guest) history.trackYoutube(vid, watchTimeMs)
+                if (vid != null && !graph.guest) history.trackYoutube(vid, watchTimeMs, historyMode())
             }
             is PlayableItem.YtMedia -> {
                 if (graph.guest) return
@@ -355,7 +410,7 @@ class PlaybackCoordinator(
                     durationMs = item.durationMs,
                     live = item.live,
                 )
-                history.trackYoutube(item.videoId, watchTimeMs)
+                history.trackYoutube(item.videoId, watchTimeMs, historyMode())
             }
         }
     }

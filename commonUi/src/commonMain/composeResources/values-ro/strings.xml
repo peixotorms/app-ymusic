@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">Descoperă</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">Bibliotecă</string>
-    <string name="section_play_again">Redă din nou</string>
-    <string name="section_downloads">Manager de descărcări</string>
     <string name="downloads_filter_all">Toate</string>
     <string name="downloads_filter_running">În curs</string>
     <string name="downloads_filter_waiting">În așteptare</string>
@@ -28,33 +24,19 @@
     <string name="menu_reveal_explorer">Afișează în Explorer fișiere</string>
     <string name="menu_reveal_file_manager">Afișează în managerul de fișiere</string>
     <string name="section_settings">Setări</string>
-    <string name="section_donate">Donează</string>
-    <string name="section_feedback">Feedback</string>
     <string name="coming_soon">%1$s — disponibil într-o versiune viitoare</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">Acasă</string>
-    <string name="tab_music">Muzică în tendințe</string>
-    <string name="tab_recommended">Recomandate</string>
-    <string name="tab_top_tracks">Piese de top</string>
-    <string name="tab_account_library">Bibliotecă</string>
-    <string name="discover_needs_account">%1$s reflectă contul tău YouTube — disponibil odată cu conectarea</string>
     <string name="discover_no_anonymous_home">YouTube face recomandări după ce urmărești câteva videoclipuri — caută ceva de redat</string>
-    <string name="discover_no_trending">Niciun clasament publicat pentru această regiune</string>
-    <string name="discover_no_recommendations">Redă câteva melodii și recomandările tale vor apărea aici</string>
-    <string name="discover_no_top_tracks">Redă câteva videoclipuri și piesele ascultate cel mai des vor apărea aici</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">Acasă</string>
     <string name="ytmusic_tab_explore">Explorează</string>
-    <string name="ytmusic_tab_new_releases">Lansări noi</string>
-    <string name="ytmusic_tab_charts">Clasamente</string>
     <string name="ytmusic_tab_library">Bibliotecă</string>
     <string name="ytmusic_search_hint">Caută melodii, albume, artiști</string>
     <string name="ytmusic_home_empty">Nicio muzică de afișat acum — trage în jos pentru a reîmprospăta</string>
     <string name="ytmusic_explore_empty">Nimic de explorat acum — trage în jos pentru a reîmprospăta</string>
     <string name="ytmusic_search_empty">Niciun rezultat</string>
-    <string name="ytmusic_library_empty">Biblioteca ta YouTube Music este goală — salvează câteva playlisturi și albume</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Videoclipuri muzicale în tendințe</string>
@@ -74,7 +56,6 @@
     <string name="error_generic">A apărut o eroare (%1$s)</string>
     <string name="retry">Reîncearcă</string>
     <string name="reload">Reîncarcă</string>
-    <string name="search_videos">Caută videoclipuri</string>
     <string name="show_more">Afișează mai mult</string>
     <string name="show_more_n">Afișează mai mult (%1$d)</string>
     <string name="show_less">Afișează mai puțin</string>
@@ -108,21 +89,9 @@
     <string name="subscribed">Abonat</string>
     <string name="channel_sign_in_to_subscribe">Conectează-te pentru a te abona la acest canal</string>
     <string name="cd_save_playlist">Salvează playlistul</string>
-    <string name="cd_remove_playlist_from_library">Elimină din bibliotecă</string>
-    <string name="playlist_sign_in_to_save">Conectează-te pentru a salva acest playlist</string>
     <string name="playlist_saved">Salvat în biblioteca ta</string>
-    <string name="playlist_removed">Eliminat din biblioteca ta</string>
     <string name="menu_add_to_playlist">Adaugă în playlist</string>
-    <string name="yt_playlist_sign_in">Conectează-te pentru a folosi playlisturile tale YouTube</string>
-    <string name="yt_playlist_added">Adăugat în %1$s</string>
-    <string name="yt_playlist_created">Playlistul %1$s a fost creat</string>
-    <string name="yt_playlist_privacy_public">Public</string>
-    <string name="yt_playlist_privacy_unlisted">Nelistat</string>
-    <string name="yt_playlist_privacy_private">Privat</string>
-    <string name="yt_playlist_from_queue">Se vor adăuga %1$d videoclipuri din coadă</string>
-    <string name="queue_save_as_yt_playlist">Salvează coada ca playlist YouTube</string>
     <string name="yt_playlist_queue_empty">Coada nu conține videoclipuri YouTube</string>
-    <string name="yt_playlist_removed_video">%1$s a fost eliminat din playlist</string>
     <string name="cd_add_to_playlist">Adaugă în playlist</string>
     <string name="cd_share">Distribuie</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -250,7 +219,6 @@
     <string name="playback_failed">Eșuat (%1$s)</string>
     <string name="playback_botguard_failed">Ocolirea Botguard a eșuat</string>
 
-
     <!-- Settings -->
     <string name="settings_language">Limbă</string>
     <string name="settings_content_language">Limba conținutului</string>
@@ -268,17 +236,6 @@
     <string name="settings_licenses">Licențe open source</string>
     <string name="settings_terms">Termeni și confidențialitate</string>
     <string name="settings_licenses_intro">YMusic este open source sub licența GNU GPL v3.0. Include aceste componente:</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">Informații anonime</string>
-    <string name="feedback_copy">Copiază</string>
-    <string name="feedback_copied">Copiat</string>
-    <string name="feedback_device_id">ID dispozitiv</string>
-    <string name="feedback_app">Aplicație</string>
-    <string name="feedback_engine">Motor</string>
-    <string name="feedback_language">Limbă</string>
-    <string name="feedback_github_title">Deschide o problemă pe GitHub</string>
-    <string name="feedback_github_hint">Public. Ideal pentru erori și idei — alții pot urmări și adăuga.</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Meniu</string>
@@ -332,10 +289,7 @@
     <string name="signin_enables">Conectarea îți oferă:</string>
     <string name="signin_feature_home">Pagină de pornire YouTube personalizată</string>
     <string name="signin_feature_subscriptions">Feed abonamente</string>
-    <string name="signin_feature_playlists">Creează sau abonează-te la playlisturi</string>
-    <string name="signin_feature_history">Istoricul vizionărilor, adaugă videoclipuri la Vizionează mai târziu</string>
     <string name="signin_feature_subscribe">Abonează-te la canale noi</string>
-    <string name="signin_feature_like">Apreciază sau nu videoclipuri</string>
     <string name="signin_feature_more">Numeroase alte funcții</string>
     <string name="signin_button">Conectează-te</string>
     <string name="signin_screen_title">Conectare</string>
@@ -393,12 +347,8 @@
     <string name="account_sign_out">Deconectează-te</string>
     <string name="account_switch">Schimbă contul</string>
     <string name="switch_account_hint">Alege contul dorit, apoi închide acest ecran cu săgeata înapoi — aplicația se reîmprospătează cu noul cont.</string>
-    <string name="account_my_channel">Canalul meu</string>
-    <string name="account_watch_history">Istoricul vizionărilor</string>
-    <string name="account_watch_later">Vizionează mai târziu</string>
     <string name="account_liked_videos">Videoclipuri apreciate</string>
     <string name="account_subscriptions">Abonamente</string>
-    <string name="account_library_empty">Biblioteca ta este goală</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">Descarcă automat actualizările</string>
@@ -578,7 +528,6 @@
     <string name="video_details_like">Apreciez</string>
     <string name="video_details_unlike">Nu-mi mai place</string>
     <string name="video_details_dislike">Nu apreciez</string>
-    <string name="video_details_sign_in_to_rate">Conectează-te pentru a evalua acest videoclip</string>
     <string name="video_details_reply">Răspunde</string>
     <string name="video_details_reply_posted">Răspuns publicat</string>
     <string name="video_details_edit">Editează</string>

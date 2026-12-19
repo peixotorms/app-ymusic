@@ -1,9 +1,5 @@
 <resources>
-    <string name="section_discover">Khám phá</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">Thư viện</string>
-    <string name="section_play_again">Phát lại</string>
-    <string name="section_downloads">Trình quản lý tải xuống</string>
     <string name="downloads_filter_all">Tất cả</string>
     <string name="downloads_filter_running">Đang tải</string>
     <string name="downloads_filter_waiting">Đang chờ</string>
@@ -61,31 +57,16 @@
     <string name="download_location_prompt_set_default">Đặt làm mặc định</string>
     <string name="download_location_prompt_message">Lưu các bản tải xuống vào “%1$s”? Bạn có thể đổi lại trong Cài đặt.</string>
     <string name="section_settings">Cài đặt</string>
-    <string name="section_donate">Ủng hộ</string>
-    <string name="section_telegram">Thông báo trên Telegram</string>
-    <string name="section_feedback">Phản hồi</string>
     <string name="coming_soon">%1$s — sẽ có trong bản cập nhật sau</string>
 
     <string name="tab_home">Trang chủ</string>
-    <string name="tab_music">Nhạc thịnh hành</string>
-    <string name="tab_recommended">Đề xuất</string>
-    <string name="tab_top_tracks">Bài hát nổi bật</string>
-    <string name="tab_account_library">Thư viện</string>
-    <string name="discover_needs_account">%1$s phản chiếu tài khoản YouTube của bạn — sẽ có khi đăng nhập</string>
     <string name="discover_no_anonymous_home">YouTube sẽ đề xuất sau khi bạn xem vài video — hãy tìm gì đó để phát</string>
-    <string name="discover_no_trending">Không có bảng xếp hạng cho khu vực này</string>
-    <string name="discover_no_recommendations">Hãy nghe vài bài hát, gợi ý cho bạn sẽ xuất hiện ở đây</string>
-    <string name="discover_no_top_tracks">Hãy phát vài video, bài hát bạn nghe nhiều nhất sẽ xuất hiện ở đây</string>
-    <string name="ytmusic_tab_home">Trang chủ</string>
     <string name="ytmusic_tab_explore">Khám phá</string>
-    <string name="ytmusic_tab_new_releases">Mới phát hành</string>
-    <string name="ytmusic_tab_charts">Bảng xếp hạng</string>
     <string name="ytmusic_tab_library">Thư viện</string>
     <string name="ytmusic_search_hint">Tìm bài hát, album, nghệ sĩ</string>
     <string name="ytmusic_home_empty">Hiện chưa có nhạc để hiển thị — kéo xuống để làm mới</string>
     <string name="ytmusic_explore_empty">Hiện chưa có gì để khám phá — kéo xuống để làm mới</string>
     <string name="ytmusic_search_empty">Không có kết quả</string>
-    <string name="ytmusic_library_empty">Thư viện YouTube Music của bạn đang trống — hãy lưu vài danh sách phát và album</string>
 
     <string name="chart_trending_music_videos">Video âm nhạc thịnh hành</string>
     <string name="chart_top_songs">Bài hát hàng đầu</string>
@@ -104,7 +85,6 @@
     <string name="startup_failed">Khởi động thất bại: %1$s</string>
     <string name="retry">Thử lại</string>
     <string name="reload">Tải lại</string>
-    <string name="search_videos">Tìm video</string>
     <string name="show_more">Xem thêm</string>
     <string name="show_more_n">Xem thêm (%1$d)</string>
     <string name="show_less">Thu gọn</string>
@@ -137,21 +117,9 @@
     <string name="subscribed">Đã đăng ký</string>
     <string name="channel_sign_in_to_subscribe">Đăng nhập để đăng ký kênh này</string>
     <string name="cd_save_playlist">Lưu danh sách phát</string>
-    <string name="cd_remove_playlist_from_library">Xóa khỏi thư viện</string>
-    <string name="playlist_sign_in_to_save">Đăng nhập để lưu danh sách phát này</string>
     <string name="playlist_saved">Đã lưu vào thư viện</string>
-    <string name="playlist_removed">Đã xóa khỏi thư viện</string>
     <string name="menu_add_to_playlist">Thêm vào danh sách phát</string>
-    <string name="yt_playlist_sign_in">Đăng nhập để dùng danh sách phát YouTube của bạn</string>
-    <string name="yt_playlist_added">Đã thêm vào %1$s</string>
-    <string name="yt_playlist_created">Đã tạo danh sách phát %1$s</string>
-    <string name="yt_playlist_privacy_public">Công khai</string>
-    <string name="yt_playlist_privacy_unlisted">Không công khai</string>
-    <string name="yt_playlist_privacy_private">Riêng tư</string>
-    <string name="yt_playlist_from_queue">%1$d video trong hàng đợi sẽ được thêm</string>
-    <string name="queue_save_as_yt_playlist">Lưu hàng đợi thành danh sách phát YouTube</string>
     <string name="yt_playlist_queue_empty">Hàng đợi không có video YouTube nào</string>
-    <string name="yt_playlist_removed_video">Đã xóa %1$s khỏi danh sách phát</string>
     <string name="cd_add_to_playlist">Thêm vào danh sách phát</string>
     <string name="cd_share">Chia sẻ</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -279,7 +247,6 @@
     <string name="playback_botguard_failed">Vượt Botguard thất bại</string>
     <string name="menu_reload_player">Tải lại trình phát</string>
 
-
     <string name="settings_language">Ngôn ngữ</string>
     <string name="settings_content_language">Ngôn ngữ nội dung</string>
     <string name="settings_content_region">Khu vực nội dung</string>
@@ -302,15 +269,6 @@
     <string name="settings_versions_engine">EngineJs %1$s</string>
     <string name="settings_versions_player">PlayerJs %1$s</string>
     <string name="settings_licenses_intro">YMusic là phần mềm mã nguồn mở theo giấy phép GNU GPL v3.0. Ứng dụng bao gồm các thành phần sau:</string>
-    <string name="feedback_info_title">Thông tin ẩn danh</string>
-    <string name="feedback_copy">Sao chép</string>
-    <string name="feedback_copied">Đã sao chép</string>
-    <string name="feedback_device_id">Mã thiết bị</string>
-    <string name="feedback_app">Ứng dụng</string>
-    <string name="feedback_engine">Engine</string>
-    <string name="feedback_language">Ngôn ngữ</string>
-    <string name="feedback_github_title">Mở issue trên GitHub</string>
-    <string name="feedback_github_hint">Công khai. Phù hợp nhất cho lỗi và ý tưởng — người khác có thể theo dõi và bổ sung.</string>
 
     <string name="cd_menu">Menu</string>
     <string name="cd_search">Tìm kiếm</string>
@@ -389,10 +347,7 @@
     <string name="signin_enables">Đăng nhập để có:</string>
     <string name="signin_feature_home">Trang chủ YouTube dành riêng cho bạn</string>
     <string name="signin_feature_subscriptions">Nguồn cấp kênh đăng ký</string>
-    <string name="signin_feature_playlists">Tạo hoặc theo dõi danh sách phát</string>
-    <string name="signin_feature_history">Lịch sử xem, thêm video vào Xem sau</string>
     <string name="signin_feature_subscribe">Đăng ký kênh mới</string>
-    <string name="signin_feature_like">Thích hoặc không thích video</string>
     <string name="signin_feature_more">Nhiều tính năng khác</string>
     <string name="signin_button">Đăng nhập</string>
     <string name="signin_screen_title">Đăng nhập</string>
@@ -451,12 +406,8 @@
     <string name="account_sign_out">Đăng xuất</string>
     <string name="account_switch">Chuyển tài khoản</string>
     <string name="switch_account_hint">Chọn tài khoản bạn muốn, rồi đóng màn hình này bằng nút quay lại — ứng dụng sẽ làm mới theo tài khoản mới.</string>
-    <string name="account_my_channel">Kênh của tôi</string>
-    <string name="account_watch_history">Lịch sử xem</string>
-    <string name="account_watch_later">Xem sau</string>
     <string name="account_liked_videos">Video đã thích</string>
     <string name="account_subscriptions">Kênh đăng ký</string>
-    <string name="account_library_empty">Thư viện của bạn đang trống</string>
     <string name="sound_title">Âm thanh</string>
     <string name="sound_playback">Phát</string>
     <string name="sound_volume">Âm lượng %1$d%</string>
@@ -639,7 +590,6 @@
     <string name="video_details_like">Thích</string>
     <string name="video_details_unlike">Bỏ thích</string>
     <string name="video_details_dislike">Không thích</string>
-    <string name="video_details_sign_in_to_rate">Đăng nhập để đánh giá video này</string>
     <string name="video_details_reply">Phản hồi</string>
     <string name="video_details_reply_posted">Đã đăng phản hồi</string>
     <string name="video_details_edit">Chỉnh sửa</string>

@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">શોધો</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">લાઇબ્રેરી</string>
-    <string name="section_play_again">ફરી વગાડો</string>
-    <string name="section_downloads">ડાઉનલોડ મેનેજર</string>
     <string name="downloads_filter_all">બધા</string>
     <string name="downloads_filter_running">ચાલુ</string>
     <string name="downloads_filter_waiting">રાહ જોઈ રહ્યા છે</string>
@@ -28,33 +24,19 @@
     <string name="menu_reveal_explorer">ફાઇલ એક્સપ્લોરરમાં બતાવો</string>
     <string name="menu_reveal_file_manager">ફાઇલ મેનેજરમાં બતાવો</string>
     <string name="section_settings">સેટિંગ્સ</string>
-    <string name="section_donate">દાન કરો</string>
-    <string name="section_feedback">પ્રતિસાદ</string>
     <string name="coming_soon">%1$s — આગામી સંસ્કરણમાં આવી રહ્યું છે</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">હોમ</string>
-    <string name="tab_music">ટ્રેન્ડિંગ મ્યુઝિક</string>
-    <string name="tab_recommended">ભલામણ કરેલ</string>
-    <string name="tab_top_tracks">ટોચના ટ્રેક</string>
-    <string name="tab_account_library">લાઇબ્રેરી</string>
-    <string name="discover_needs_account">%1$s તમારા YouTube એકાઉન્ટને અનુસરે છે — સાઇન ઇન સાથે આવી રહ્યું છે</string>
     <string name="discover_no_anonymous_home">થોડા વીડિયો જોયા પછી YouTube ભલામણો આપે છે — વગાડવા માટે કંઈક શોધો</string>
-    <string name="discover_no_trending">આ પ્રદેશ માટે કોઈ ચાર્ટ પ્રકાશિત થયા નથી</string>
-    <string name="discover_no_recommendations">થોડા ગીતો વગાડો અને તમારી ભલામણો અહીં દેખાશે</string>
-    <string name="discover_no_top_tracks">થોડા વીડિયો વગાડો અને તમારા સૌથી વધુ સાંભળેલા ટ્રેક અહીં દેખાશે</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">હોમ</string>
     <string name="ytmusic_tab_explore">અન્વેષણ</string>
-    <string name="ytmusic_tab_new_releases">નવી રિલીઝ</string>
-    <string name="ytmusic_tab_charts">ચાર્ટ</string>
     <string name="ytmusic_tab_library">લાઇબ્રેરી</string>
     <string name="ytmusic_search_hint">ગીતો, આલ્બમ, કલાકારો શોધો</string>
     <string name="ytmusic_home_empty">હાલમાં બતાવવા માટે કોઈ મ્યુઝિક નથી — રિફ્રેશ કરવા માટે ખેંચો</string>
     <string name="ytmusic_explore_empty">હાલમાં અન્વેષણ કરવા માટે કંઈ નથી — રિફ્રેશ કરવા માટે ખેંચો</string>
     <string name="ytmusic_search_empty">કોઈ પરિણામ નથી</string>
-    <string name="ytmusic_library_empty">તમારી YouTube Music લાઇબ્રેરી ખાલી છે — થોડા પ્લેલિસ્ટ અને આલ્બમ સેવ કરો</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">ટ્રેન્ડિંગ મ્યુઝિક વીડિયો</string>
@@ -74,7 +56,6 @@
     <string name="error_generic">કંઈક ખોટું થયું (%1$s)</string>
     <string name="retry">ફરી પ્રયાસ કરો</string>
     <string name="reload">ફરી લોડ કરો</string>
-    <string name="search_videos">વીડિયો શોધો</string>
     <string name="show_more">વધુ બતાવો</string>
     <string name="show_more_n">વધુ બતાવો (%1$d)</string>
     <string name="show_less">ઓછું બતાવો</string>
@@ -108,21 +89,9 @@
     <string name="subscribed">સબ્સ્ક્રાઇબ કર્યું</string>
     <string name="channel_sign_in_to_subscribe">આ ચૅનલને સબ્સ્ક્રાઇબ કરવા સાઇન ઇન કરો</string>
     <string name="cd_save_playlist">પ્લેલિસ્ટ સેવ કરો</string>
-    <string name="cd_remove_playlist_from_library">લાઇબ્રેરીમાંથી દૂર કરો</string>
-    <string name="playlist_sign_in_to_save">આ પ્લેલિસ્ટ સેવ કરવા સાઇન ઇન કરો</string>
     <string name="playlist_saved">તમારી લાઇબ્રેરીમાં સેવ કર્યું</string>
-    <string name="playlist_removed">તમારી લાઇબ્રેરીમાંથી દૂર કર્યું</string>
     <string name="menu_add_to_playlist">પ્લેલિસ્ટમાં ઉમેરો</string>
-    <string name="yt_playlist_sign_in">તમારા YouTube પ્લેલિસ્ટ વાપરવા સાઇન ઇન કરો</string>
-    <string name="yt_playlist_added">%1$s માં ઉમેર્યું</string>
-    <string name="yt_playlist_created">પ્લેલિસ્ટ %1$s બનાવ્યું</string>
-    <string name="yt_playlist_privacy_public">સાર્વજનિક</string>
-    <string name="yt_playlist_privacy_unlisted">અસૂચિબદ્ધ</string>
-    <string name="yt_playlist_privacy_private">ખાનગી</string>
-    <string name="yt_playlist_from_queue">કતારમાંથી %1$d વીડિયો ઉમેરવામાં આવશે</string>
-    <string name="queue_save_as_yt_playlist">કતારને YouTube પ્લેલિસ્ટ તરીકે સેવ કરો</string>
     <string name="yt_playlist_queue_empty">કતારમાં કોઈ YouTube વીડિયો નથી</string>
-    <string name="yt_playlist_removed_video">પ્લેલિસ્ટમાંથી %1$s દૂર કર્યું</string>
     <string name="cd_add_to_playlist">પ્લેલિસ્ટમાં ઉમેરો</string>
     <string name="cd_share">શેર કરો</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -245,7 +214,6 @@
     <string name="playback_failed">નિષ્ફળ (%1$s)</string>
     <string name="playback_botguard_failed">Botguard બાયપાસ નિષ્ફળ</string>
 
-
     <!-- Settings -->
     <string name="settings_language">ભાષા</string>
     <string name="settings_content_language">કન્ટેન્ટની ભાષા</string>
@@ -263,17 +231,6 @@
     <string name="settings_licenses">ઓપન સોર્સ લાઇસન્સ</string>
     <string name="settings_terms">શરતો અને ગોપનીયતા</string>
     <string name="settings_licenses_intro">YMusic GNU GPL v3.0 હેઠળ ઓપન સોર્સ છે. તેમાં આ ઘટકો શામેલ છે:</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">અનામી માહિતી</string>
-    <string name="feedback_copy">કૉપિ કરો</string>
-    <string name="feedback_copied">કૉપિ થયું</string>
-    <string name="feedback_device_id">ડિવાઇસ ID</string>
-    <string name="feedback_app">ઍપ</string>
-    <string name="feedback_engine">એન્જિન</string>
-    <string name="feedback_language">ભાષા</string>
-    <string name="feedback_github_title">GitHub પર ઇશ્યૂ ખોલો</string>
-    <string name="feedback_github_hint">જાહેર. બગ અને વિચારો માટે શ્રેષ્ઠ — અન્ય લોકો તેને અનુસરી અને ઉમેરી શકે છે.</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">મેનુ</string>
@@ -327,10 +284,7 @@
     <string name="signin_enables">સાઇન ઇન કરવાથી મળે છે:</string>
     <string name="signin_feature_home">વ્યક્તિગત YouTube હોમ ફીડ</string>
     <string name="signin_feature_subscriptions">સબ્સ્ક્રિપ્શન ફીડ</string>
-    <string name="signin_feature_playlists">પ્લેલિસ્ટ બનાવો અથવા સબ્સ્ક્રાઇબ કરો</string>
-    <string name="signin_feature_history">જોવાનો ઇતિહાસ, પછીથી જોવા માટે વીડિયો ઉમેરો</string>
     <string name="signin_feature_subscribe">નવી ચૅનલ સબ્સ્ક્રાઇબ કરો</string>
-    <string name="signin_feature_like">વીડિયો લાઇક કે ડિસલાઇક કરો</string>
     <string name="signin_feature_more">બીજી અનેક સુવિધાઓ</string>
     <string name="signin_button">સાઇન ઇન કરો</string>
     <string name="signin_screen_title">સાઇન ઇન</string>
@@ -388,12 +342,8 @@
     <string name="account_sign_out">સાઇન આઉટ</string>
     <string name="account_switch">એકાઉન્ટ બદલો</string>
     <string name="switch_account_hint">તમને જોઈતું એકાઉન્ટ પસંદ કરો, પછી પાછળના તીરથી આ સ્ક્રીન બંધ કરો — ઍપ નવા એકાઉન્ટ હેઠળ રિફ્રેશ થશે.</string>
-    <string name="account_my_channel">મારી ચૅનલ</string>
-    <string name="account_watch_history">જોવાનો ઇતિહાસ</string>
-    <string name="account_watch_later">પછીથી જુઓ</string>
     <string name="account_liked_videos">લાઇક કરેલા વીડિયો</string>
     <string name="account_subscriptions">સબ્સ્ક્રિપ્શન</string>
-    <string name="account_library_empty">તમારી લાઇબ્રેરી ખાલી છે</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">અપડેટ આપમેળે ડાઉનલોડ કરો</string>
@@ -569,7 +519,6 @@
     <string name="video_details_like">લાઇક</string>
     <string name="video_details_unlike">પસંદગી દૂર કરો</string>
     <string name="video_details_dislike">ડિસલાઇક</string>
-    <string name="video_details_sign_in_to_rate">આ વીડિયોને રેટ કરવા સાઇન ઇન કરો</string>
     <string name="video_details_reply">જવાબ આપો</string>
     <string name="video_details_reply_posted">જવાબ પોસ્ટ થયો</string>
     <string name="video_details_edit">સંપાદિત કરો</string>

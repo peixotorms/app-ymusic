@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">Огляд</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">Бібліотека</string>
-    <string name="section_play_again">Слухати знову</string>
-    <string name="section_downloads">Менеджер завантажень</string>
     <string name="downloads_filter_all">Усі</string>
     <string name="downloads_filter_running">Завантажуються</string>
     <string name="downloads_filter_waiting">Очікують</string>
@@ -64,34 +60,19 @@
     <string name="download_location_prompt_message">Зберігати завантаження до «%1$s»? Це можна змінити в налаштуваннях.</string>
     <string name="section_settings">Налаштування</string>
     <string name="section_catalogue">Каталог інтерфейсу</string>
-    <string name="section_donate">Підтримати</string>
-    <string name="section_telegram">Анонси в Telegram</string>
-    <string name="section_feedback">Зворотний зв’язок</string>
     <string name="coming_soon">%1$s — з’явиться в наступних версіях</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">Головна</string>
-    <string name="tab_music">Популярна музика</string>
-    <string name="tab_recommended">Рекомендації</string>
-    <string name="tab_top_tracks">Топ треків</string>
-    <string name="tab_account_library">Бібліотека</string>
-    <string name="discover_needs_account">%1$s відображає ваш акаунт YouTube — з’явиться після входу</string>
     <string name="discover_no_anonymous_home">YouTube почне радити, коли ви переглянете кілька відео — знайдіть щось для відтворення</string>
-    <string name="discover_no_trending">Для цього регіону немає чартів</string>
-    <string name="discover_no_recommendations">Послухайте кілька пісень, і тут з’являться рекомендації</string>
-    <string name="discover_no_top_tracks">Перегляньте кілька відео, і тут з’являться ваші найпопулярніші треки</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">Головна</string>
     <string name="ytmusic_tab_explore">Огляд</string>
-    <string name="ytmusic_tab_new_releases">Новинки</string>
-    <string name="ytmusic_tab_charts">Чарти</string>
     <string name="ytmusic_tab_library">Бібліотека</string>
     <string name="ytmusic_search_hint">Пошук пісень, альбомів, виконавців</string>
     <string name="ytmusic_home_empty">Зараз немає музики — потягніть, щоб оновити</string>
     <string name="ytmusic_explore_empty">Зараз нічого показати — потягніть, щоб оновити</string>
     <string name="ytmusic_search_empty">Нічого не знайдено</string>
-    <string name="ytmusic_library_empty">Ваша бібліотека YouTube Music порожня — збережіть плейлисти й альбоми</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Популярні кліпи</string>
@@ -112,7 +93,6 @@
     <string name="startup_failed">Не вдалося запустити: %1$s</string>
     <string name="retry">Повторити</string>
     <string name="reload">Перезавантажити</string>
-    <string name="search_videos">Пошук відео</string>
     <string name="show_more">Показати більше</string>
     <string name="show_more_n">Показати більше (%1$d)</string>
     <string name="show_less">Згорнути</string>
@@ -146,21 +126,9 @@
     <string name="subscribed">Ви підписані</string>
     <string name="channel_sign_in_to_subscribe">Увійдіть, щоб підписатися на цей канал</string>
     <string name="cd_save_playlist">Зберегти плейлист</string>
-    <string name="cd_remove_playlist_from_library">Видалити з бібліотеки</string>
-    <string name="playlist_sign_in_to_save">Увійдіть, щоб зберегти цей плейлист</string>
     <string name="playlist_saved">Збережено в бібліотеці</string>
-    <string name="playlist_removed">Видалено з бібліотеки</string>
     <string name="menu_add_to_playlist">Додати в плейлист</string>
-    <string name="yt_playlist_sign_in">Увійдіть, щоб користуватися плейлистами YouTube</string>
-    <string name="yt_playlist_added">Додано в «%1$s»</string>
-    <string name="yt_playlist_created">Плейлист «%1$s» створено</string>
-    <string name="yt_playlist_privacy_public">Загальнодоступний</string>
-    <string name="yt_playlist_privacy_unlisted">Доступ за посиланням</string>
-    <string name="yt_playlist_privacy_private">Приватний</string>
-    <string name="yt_playlist_from_queue">Буде додано відео з черги: %1$d</string>
-    <string name="queue_save_as_yt_playlist">Зберегти чергу як плейлист YouTube</string>
     <string name="yt_playlist_queue_empty">У черзі немає відео з YouTube</string>
-    <string name="yt_playlist_removed_video">«%1$s» видалено з плейлиста</string>
     <string name="cd_add_to_playlist">Додати в плейлист</string>
     <string name="cd_share">Поділитися</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -326,17 +294,6 @@
     <string name="settings_versions_engine">EngineJs %1$s</string>
     <string name="settings_versions_player">PlayerJs %1$s</string>
     <string name="settings_licenses_intro">YMusic — відкрите ПЗ за ліцензією GNU GPL v3.0. Воно містить такі компоненти:</string>
-    <string name="feedback_info_title">Анонімні дані</string>
-    <string name="feedback_copy">Копіювати</string>
-    <string name="feedback_copied">Скопійовано</string>
-    <string name="feedback_device_id">ID пристрою</string>
-    <string name="feedback_app">Застосунок</string>
-    <string name="feedback_engine">Рушій</string>
-    <string name="feedback_language">Мова</string>
-    <string name="feedback_github_title">Створити issue на GitHub</string>
-    <string name="feedback_github_hint">Публічно. Найкраще для помилок та ідей — інші зможуть стежити й доповнювати.</string>
-
-    <!-- Feedback -->
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Меню</string>
@@ -397,10 +354,7 @@
     <string name="signin_enables">Після входу доступні:</string>
     <string name="signin_feature_home">Персональна головна стрічка YouTube</string>
     <string name="signin_feature_subscriptions">Стрічка підписок</string>
-    <string name="signin_feature_playlists">Створення плейлистів і підписка на них</string>
-    <string name="signin_feature_history">Історія переглядів, «Переглянути пізніше»</string>
     <string name="signin_feature_subscribe">Підписка на нові канали</string>
-    <string name="signin_feature_like">Оцінки «Подобається» й «Не подобається»</string>
     <string name="signin_feature_more">І багато іншого</string>
     <string name="signin_button">Увійти</string>
     <string name="signin_screen_title">Вхід</string>
@@ -459,12 +413,8 @@
     <string name="account_sign_out">Вийти</string>
     <string name="account_switch">Змінити акаунт</string>
     <string name="switch_account_hint">Виберіть потрібний акаунт, потім закрийте цей екран стрілкою «Назад» — застосунок оновиться під новим акаунтом.</string>
-    <string name="account_my_channel">Мій канал</string>
-    <string name="account_watch_history">Історія переглядів</string>
-    <string name="account_watch_later">Переглянути пізніше</string>
     <string name="account_liked_videos">Сподобалися</string>
     <string name="account_subscriptions">Підписки</string>
-    <string name="account_library_empty">Ваша бібліотека порожня</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">Завантажувати оновлення автоматично</string>
@@ -685,7 +635,6 @@
     <string name="video_details_like">Подобається</string>
     <string name="video_details_unlike">Прибрати вподобання</string>
     <string name="video_details_dislike">Не подобається</string>
-    <string name="video_details_sign_in_to_rate">Увійдіть, щоб оцінити відео</string>
     <string name="video_details_reply">Відповісти</string>
     <string name="video_details_reply_posted">Відповідь опубліковано</string>
     <string name="video_details_edit">Редагувати</string>

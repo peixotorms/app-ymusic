@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">ಅನ್ವೇಷಿಸಿ</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">ಲೈಬ್ರರಿ</string>
-    <string name="section_play_again">ಮತ್ತೆ ಪ್ಲೇ ಮಾಡಿ</string>
-    <string name="section_downloads">ಡೌನ್‌ಲೋಡ್ ಮ್ಯಾನೇಜರ್</string>
     <string name="downloads_filter_all">ಎಲ್ಲಾ</string>
     <string name="downloads_filter_running">ಚಾಲನೆಯಲ್ಲಿದೆ</string>
     <string name="downloads_filter_waiting">ಕಾಯುತ್ತಿದೆ</string>
@@ -28,33 +24,19 @@
     <string name="menu_reveal_explorer">ಫೈಲ್ ಎಕ್ಸ್‌ಪ್ಲೋರರ್‌ನಲ್ಲಿ ತೋರಿಸಿ</string>
     <string name="menu_reveal_file_manager">ಫೈಲ್ ಮ್ಯಾನೇಜರ್‌ನಲ್ಲಿ ತೋರಿಸಿ</string>
     <string name="section_settings">ಸೆಟ್ಟಿಂಗ್‌ಗಳು</string>
-    <string name="section_donate">ದೇಣಿಗೆ ನೀಡಿ</string>
-    <string name="section_feedback">ಪ್ರತಿಕ್ರಿಯೆ</string>
     <string name="coming_soon">%1$s — ಮುಂದಿನ ಆವೃತ್ತಿಯಲ್ಲಿ ಬರಲಿದೆ</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">ಮುಖಪುಟ</string>
-    <string name="tab_music">ಟ್ರೆಂಡಿಂಗ್ ಸಂಗೀತ</string>
-    <string name="tab_recommended">ಶಿಫಾರಸು ಮಾಡಿರುವುದು</string>
-    <string name="tab_top_tracks">ಟಾಪ್ ಟ್ರ್ಯಾಕ್‌ಗಳು</string>
-    <string name="tab_account_library">ಲೈಬ್ರರಿ</string>
-    <string name="discover_needs_account">%1$s ನಿಮ್ಮ YouTube ಖಾತೆಯನ್ನು ಅನುಸರಿಸುತ್ತದೆ — ಸೈನ್ ಇನ್ ಜೊತೆಗೆ ಬರಲಿದೆ</string>
     <string name="discover_no_anonymous_home">ಕೆಲವು ವೀಡಿಯೊಗಳನ್ನು ನೋಡಿದ ನಂತರ YouTube ಶಿಫಾರಸು ಮಾಡುತ್ತದೆ — ಪ್ಲೇ ಮಾಡಲು ಏನನ್ನಾದರೂ ಹುಡುಕಿ</string>
-    <string name="discover_no_trending">ಈ ಪ್ರದೇಶಕ್ಕೆ ಯಾವುದೇ ಚಾರ್ಟ್‌ಗಳು ಪ್ರಕಟವಾಗಿಲ್ಲ</string>
-    <string name="discover_no_recommendations">ಕೆಲವು ಹಾಡುಗಳನ್ನು ಪ್ಲೇ ಮಾಡಿ, ನಿಮ್ಮ ಶಿಫಾರಸುಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ</string>
-    <string name="discover_no_top_tracks">ಕೆಲವು ವೀಡಿಯೊಗಳನ್ನು ಪ್ಲೇ ಮಾಡಿ, ನೀವು ಹೆಚ್ಚು ಕೇಳಿದ ಟ್ರ್ಯಾಕ್‌ಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">ಮುಖಪುಟ</string>
     <string name="ytmusic_tab_explore">ಅನ್ವೇಷಿಸಿ</string>
-    <string name="ytmusic_tab_new_releases">ಹೊಸ ಬಿಡುಗಡೆಗಳು</string>
-    <string name="ytmusic_tab_charts">ಚಾರ್ಟ್‌ಗಳು</string>
     <string name="ytmusic_tab_library">ಲೈಬ್ರರಿ</string>
     <string name="ytmusic_search_hint">ಹಾಡುಗಳು, ಆಲ್ಬಮ್‌ಗಳು, ಕಲಾವಿದರನ್ನು ಹುಡುಕಿ</string>
     <string name="ytmusic_home_empty">ಈಗ ತೋರಿಸಲು ಯಾವುದೇ ಸಂಗೀತವಿಲ್ಲ — ರಿಫ್ರೆಶ್ ಮಾಡಲು ಎಳೆಯಿರಿ</string>
     <string name="ytmusic_explore_empty">ಈಗ ಅನ್ವೇಷಿಸಲು ಏನೂ ಇಲ್ಲ — ರಿಫ್ರೆಶ್ ಮಾಡಲು ಎಳೆಯಿರಿ</string>
     <string name="ytmusic_search_empty">ಯಾವುದೇ ಫಲಿತಾಂಶಗಳಿಲ್ಲ</string>
-    <string name="ytmusic_library_empty">ನಿಮ್ಮ YouTube Music ಲೈಬ್ರರಿ ಖಾಲಿಯಾಗಿದೆ — ಕೆಲವು ಪ್ಲೇಲಿಸ್ಟ್‌ಗಳು ಮತ್ತು ಆಲ್ಬಮ್‌ಗಳನ್ನು ಉಳಿಸಿ</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">ಟ್ರೆಂಡಿಂಗ್ ಸಂಗೀತ ವೀಡಿಯೊಗಳು</string>
@@ -74,7 +56,6 @@
     <string name="error_generic">ಏನೋ ತಪ್ಪಾಗಿದೆ (%1$s)</string>
     <string name="retry">ಮರುಪ್ರಯತ್ನಿಸಿ</string>
     <string name="reload">ಮರುಲೋಡ್ ಮಾಡಿ</string>
-    <string name="search_videos">ವೀಡಿಯೊಗಳನ್ನು ಹುಡುಕಿ</string>
     <string name="show_more">ಇನ್ನಷ್ಟು ತೋರಿಸಿ</string>
     <string name="show_more_n">ಇನ್ನಷ್ಟು ತೋರಿಸಿ (%1$d)</string>
     <string name="show_less">ಕಡಿಮೆ ತೋರಿಸಿ</string>
@@ -108,21 +89,9 @@
     <string name="subscribed">ಸಬ್‌ಸ್ಕ್ರೈಬ್ ಮಾಡಲಾಗಿದೆ</string>
     <string name="channel_sign_in_to_subscribe">ಈ ಚಾನಲ್‌ಗೆ ಸಬ್‌ಸ್ಕ್ರೈಬ್ ಮಾಡಲು ಸೈನ್ ಇನ್ ಮಾಡಿ</string>
     <string name="cd_save_playlist">ಪ್ಲೇಲಿಸ್ಟ್ ಉಳಿಸಿ</string>
-    <string name="cd_remove_playlist_from_library">ಲೈಬ್ರರಿಯಿಂದ ತೆಗೆದುಹಾಕಿ</string>
-    <string name="playlist_sign_in_to_save">ಈ ಪ್ಲೇಲಿಸ್ಟ್ ಉಳಿಸಲು ಸೈನ್ ಇನ್ ಮಾಡಿ</string>
     <string name="playlist_saved">ನಿಮ್ಮ ಲೈಬ್ರರಿಗೆ ಉಳಿಸಲಾಗಿದೆ</string>
-    <string name="playlist_removed">ನಿಮ್ಮ ಲೈಬ್ರರಿಯಿಂದ ತೆಗೆದುಹಾಕಲಾಗಿದೆ</string>
     <string name="menu_add_to_playlist">ಪ್ಲೇಲಿಸ್ಟ್‌ಗೆ ಸೇರಿಸಿ</string>
-    <string name="yt_playlist_sign_in">ನಿಮ್ಮ YouTube ಪ್ಲೇಲಿಸ್ಟ್‌ಗಳನ್ನು ಬಳಸಲು ಸೈನ್ ಇನ್ ಮಾಡಿ</string>
-    <string name="yt_playlist_added">%1$s ಗೆ ಸೇರಿಸಲಾಗಿದೆ</string>
-    <string name="yt_playlist_created">%1$s ಪ್ಲೇಲಿಸ್ಟ್ ರಚಿಸಲಾಗಿದೆ</string>
-    <string name="yt_playlist_privacy_public">ಸಾರ್ವಜನಿಕ</string>
-    <string name="yt_playlist_privacy_unlisted">ಪಟ್ಟಿ ಮಾಡದಿರುವುದು</string>
-    <string name="yt_playlist_privacy_private">ಖಾಸಗಿ</string>
-    <string name="yt_playlist_from_queue">ಸರದಿಯಿಂದ %1$d ವೀಡಿಯೊಗಳನ್ನು ಸೇರಿಸಲಾಗುತ್ತದೆ</string>
-    <string name="queue_save_as_yt_playlist">ಸರದಿಯನ್ನು YouTube ಪ್ಲೇಲಿಸ್ಟ್ ಆಗಿ ಉಳಿಸಿ</string>
     <string name="yt_playlist_queue_empty">ಸರದಿಯಲ್ಲಿ ಯಾವುದೇ YouTube ವೀಡಿಯೊಗಳಿಲ್ಲ</string>
-    <string name="yt_playlist_removed_video">ಪ್ಲೇಲಿಸ್ಟ್‌ನಿಂದ %1$s ತೆಗೆದುಹಾಕಲಾಗಿದೆ</string>
     <string name="cd_add_to_playlist">ಪ್ಲೇಲಿಸ್ಟ್‌ಗೆ ಸೇರಿಸಿ</string>
     <string name="cd_share">ಹಂಚಿಕೊಳ್ಳಿ</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -245,7 +214,6 @@
     <string name="playback_failed">ವಿಫಲವಾಗಿದೆ (%1$s)</string>
     <string name="playback_botguard_failed">Botguard ಬೈಪಾಸ್ ವಿಫಲವಾಗಿದೆ</string>
 
-
     <!-- Settings -->
     <string name="settings_language">ಭಾಷೆ</string>
     <string name="settings_content_language">ವಿಷಯದ ಭಾಷೆ</string>
@@ -263,17 +231,6 @@
     <string name="settings_licenses">ಓಪನ್ ಸೋರ್ಸ್ ಪರವಾನಗಿಗಳು</string>
     <string name="settings_terms">ನಿಯಮಗಳು ಮತ್ತು ಗೌಪ್ಯತೆ</string>
     <string name="settings_licenses_intro">YMusic GNU GPL v3.0 ಅಡಿಯಲ್ಲಿ ಓಪನ್ ಸೋರ್ಸ್ ಆಗಿದೆ. ಇದು ಈ ಘಟಕಗಳನ್ನು ಒಳಗೊಂಡಿದೆ:</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">ಅನಾಮಧೇಯ ಮಾಹಿತಿ</string>
-    <string name="feedback_copy">ನಕಲಿಸಿ</string>
-    <string name="feedback_copied">ನಕಲಿಸಲಾಗಿದೆ</string>
-    <string name="feedback_device_id">ಸಾಧನ ID</string>
-    <string name="feedback_app">ಆ್ಯಪ್</string>
-    <string name="feedback_engine">ಎಂಜಿನ್</string>
-    <string name="feedback_language">ಭಾಷೆ</string>
-    <string name="feedback_github_title">GitHub ನಲ್ಲಿ ಸಮಸ್ಯೆ ತೆರೆಯಿರಿ</string>
-    <string name="feedback_github_hint">ಸಾರ್ವಜನಿಕ. ದೋಷಗಳು ಮತ್ತು ಐಡಿಯಾಗಳಿಗೆ ಉತ್ತಮ — ಇತರರು ಅನುಸರಿಸಬಹುದು ಮತ್ತು ಸೇರಿಸಬಹುದು.</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">ಮೆನು</string>
@@ -327,10 +284,7 @@
     <string name="signin_enables">ಸೈನ್ ಇನ್ ಮಾಡುವುದರಿಂದ ಇವುಗಳು ಸಕ್ರಿಯಗೊಳ್ಳುತ್ತವೆ:</string>
     <string name="signin_feature_home">ವೈಯಕ್ತೀಕರಿಸಿದ YouTube ಮುಖಪುಟ ಫೀಡ್</string>
     <string name="signin_feature_subscriptions">ಸಬ್‌ಸ್ಕ್ರಿಪ್ಶನ್ ಫೀಡ್</string>
-    <string name="signin_feature_playlists">ಪ್ಲೇಲಿಸ್ಟ್‌ಗಳನ್ನು ರಚಿಸಿ ಅಥವಾ ಸಬ್‌ಸ್ಕ್ರೈಬ್ ಮಾಡಿ</string>
-    <string name="signin_feature_history">ವೀಕ್ಷಣಾ ಇತಿಹಾಸ, ನಂತರ ವೀಕ್ಷಿಸಲು ವೀಡಿಯೊಗಳನ್ನು ಸೇರಿಸಿ</string>
     <string name="signin_feature_subscribe">ಹೊಸ ಚಾನಲ್‌ಗಳಿಗೆ ಸಬ್‌ಸ್ಕ್ರೈಬ್ ಮಾಡಿ</string>
-    <string name="signin_feature_like">ವೀಡಿಯೊಗಳನ್ನು ಲೈಕ್ ಅಥವಾ ಡಿಸ್‌ಲೈಕ್ ಮಾಡಿ</string>
     <string name="signin_feature_more">ಇನ್ನೂ ಹಲವು ವೈಶಿಷ್ಟ್ಯಗಳು</string>
     <string name="signin_button">ಸೈನ್ ಇನ್ ಮಾಡಿ</string>
     <string name="signin_screen_title">ಸೈನ್ ಇನ್</string>
@@ -388,12 +342,8 @@
     <string name="account_sign_out">ಸೈನ್ ಔಟ್</string>
     <string name="account_switch">ಖಾತೆ ಬದಲಿಸಿ</string>
     <string name="switch_account_hint">ನಿಮಗೆ ಬೇಕಾದ ಖಾತೆಯನ್ನು ಆರಿಸಿ, ನಂತರ ಹಿಂದಿನ ಬಾಣದ ಮೂಲಕ ಈ ಪರದೆಯನ್ನು ಮುಚ್ಚಿ — ಆ್ಯಪ್ ಹೊಸ ಖಾತೆಯಡಿ ರಿಫ್ರೆಶ್ ಆಗುತ್ತದೆ.</string>
-    <string name="account_my_channel">ನನ್ನ ಚಾನಲ್</string>
-    <string name="account_watch_history">ವೀಕ್ಷಣಾ ಇತಿಹಾಸ</string>
-    <string name="account_watch_later">ನಂತರ ವೀಕ್ಷಿಸಿ</string>
     <string name="account_liked_videos">ಲೈಕ್ ಮಾಡಿದ ವೀಡಿಯೊಗಳು</string>
     <string name="account_subscriptions">ಚಂದಾದಾರಿಕೆಗಳು</string>
-    <string name="account_library_empty">ನಿಮ್ಮ ಲೈಬ್ರರಿ ಖಾಲಿಯಾಗಿದೆ</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">ಅಪ್‌ಡೇಟ್‌ಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ</string>
@@ -569,7 +519,6 @@
     <string name="video_details_like">ಲೈಕ್</string>
     <string name="video_details_unlike">ಇಷ್ಟವನ್ನು ತೆಗೆದುಹಾಕಿ</string>
     <string name="video_details_dislike">ಡಿಸ್‌ಲೈಕ್</string>
-    <string name="video_details_sign_in_to_rate">ಈ ವೀಡಿಯೊವನ್ನು ರೇಟ್ ಮಾಡಲು ಸೈನ್ ಇನ್ ಮಾಡಿ</string>
     <string name="video_details_reply">ಪ್ರತ್ಯುತ್ತರಿಸಿ</string>
     <string name="video_details_reply_posted">ಪ್ರತ್ಯುತ್ತರ ಪೋಸ್ಟ್ ಆಗಿದೆ</string>
     <string name="video_details_edit">ಸಂಪಾದಿಸಿ</string>

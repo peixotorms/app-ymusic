@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Share
@@ -69,10 +70,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.ymusic.dynamicengine.yt.YtChip
 import io.ymusic.dynamicengine.yt.YtComment
 import io.ymusic.dynamicengine.yt.YtCommentPage
 import io.ymusic.dynamicengine.yt.YtFeedItem
+import io.ymusic.dynamicengine.yt.YtThumb
 import io.ymusic.dynamicengine.yt.YtVideoDetails
 import io.ymusic.dynamicengine.yt.commentAction
 import io.ymusic.dynamicengine.yt.createComment
@@ -109,7 +112,6 @@ import io.ymusic.ui.resources.video_details_replies
 import io.ymusic.ui.resources.video_details_reply
 import io.ymusic.ui.resources.video_details_reply_posted
 import io.ymusic.ui.resources.video_details_sign_in_to_comment
-import io.ymusic.ui.resources.video_details_sign_in_to_rate
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -134,7 +136,6 @@ internal class VideoDetailsState(
     parentLog: Logger?,
 ) {
     private val log = parentLog?.fork("VideoDetails", mapOf("videoId" to videoId))
-    private val rating = graph.videoRatings.forVideo(videoId)
 
     var details by mutableStateOf<YtVideoDetails?>(null)
     var detailsErrorCode by mutableStateOf<String?>(null)
@@ -145,11 +146,6 @@ internal class VideoDetailsState(
     val replies = mutableStateMapOf<String, CommentList>()
     var posting by mutableStateOf(false)
     var postErrorCode by mutableStateOf<String?>(null)
-    var likeStatus by mutableStateOf(YtVideoDetails.INDIFFERENT)
-    var ratingPending by mutableStateOf(false)
-    var ratingLoaded by mutableStateOf(false)
-    var ratingErrorCode by mutableStateOf<String?>(null)
-    var canRate by mutableStateOf(false)
     private var commentsRequested = false
 
     /** A failed rate / comment rating / delete, for the UI to surface once. */
@@ -172,22 +168,9 @@ internal class VideoDetailsState(
     var replyPosting by mutableStateOf(false)
     var replyErrorCode by mutableStateOf<String?>(null)
 
-    init {
-        scope.launch {
-            rating.state.collect {
-                likeStatus = it.status
-                ratingPending = it.pending
-                ratingLoaded = it.loaded
-                ratingErrorCode = it.errorCode
-                canRate = it.available
-            }
-        }
-    }
-
     fun load(includeComments: Boolean = true) {
         commentsRequested = commentsRequested || includeComments
         detailsErrorCode = null
-        rating.ensureLoaded()
         scope.launch {
             try {
                 val loaded = graph.engines.extractVideoDetails(videoId, log)
@@ -242,21 +225,6 @@ internal class VideoDetailsState(
         val list = CommentList().apply { continuation = comment.repliesContinuation }
         replies[comment.id] = list
         loadMore(list)
-    }
-
-    /** Toggle [status] (LIKE / DISLIKE) optimistically; a failure restores the previous rating. */
-    fun toggleRating(status: String) {
-        if (ratingPending) return
-        graph.processScope.launch {
-            try {
-                rating.toggleRating(status)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Throwable) {
-                log?.log(Logger.Level.WARN, "rate video failed", error)
-                actionErrorCode = error.errorCode() ?: "E20097"
-            }
-        }
     }
 
     fun ratingOf(comment: YtComment): String = commentRating[comment.id] ?: when {
@@ -522,46 +490,42 @@ private fun DetailsHeader(state: VideoDetailsState, details: YtVideoDetails, onO
     }
 }
 
-/** Like (with count) | dislike. Signed out, a tap explains that rating needs sign-in. */
+/** The heart with YouTube's like count: a tap likes the video in the user's own library. */
 @Composable
 internal fun RatingPill(state: VideoDetailsState, details: YtVideoDetails) {
-    val snackbar = LocalSnackbar.current
-    val signIn = stringResource(Res.string.video_details_sign_in_to_rate)
-    val canRate = state.canRate
-    val tap = { status: String -> if (canRate) state.toggleRating(status) else snackbar(signIn) }
-    val liked = state.likeStatus == YtVideoDetails.LIKE
-    val disliked = state.likeStatus == YtVideoDetails.DISLIKE
+    val own = LocalOwnLibrary.current
+    val mode = LocalAppMode.current
+    val liked = own?.store?.likedIds(mode)?.collectAsStateWithLifecycle()?.value?.contains(state.videoId) == true
     val ink = DesignColors.Ink
     Row(
-        Modifier.clip(RoundedCornerShape(999.dp)).background(DesignColors.SurfaceDim),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val likeCount = if (liked) details.likeCountLiked ?: details.likeCount else details.likeCount
-        Row(
-            Modifier
-                .toggleable(value = liked, enabled = !state.ratingPending, role = Role.Checkbox) { tap(YtVideoDetails.LIKE) }
-                .a11yActionLabel(listOfNotNull(stringResource(Res.string.video_details_like), likeCount).joinToString(", "))
-                .padding(horizontal = DesignSpacing.Space16, vertical = DesignSpacing.Space8),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space8),
-        ) {
-            Icon(if (liked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, null, Modifier.size(18.dp), tint = ink)
-            likeCount?.let {
-                Text(
-                    it,
-                    style = androidx.compose.ui.text.TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = ink),
-                    modifier = Modifier.a11ySilent(),
+        Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(DesignColors.SurfaceDim)
+            .toggleable(value = liked, enabled = own != null, role = Role.Checkbox) {
+                own?.toggleLiked(
+                    mode,
+                    YtFeedItem(
+                        kind = YtFeedItem.KIND_VIDEO,
+                        id = state.videoId,
+                        title = details.title ?: state.videoId,
+                        channelTitle = details.channelTitle,
+                        channelUrl = details.channelUrl,
+                        thumbs = listOf(YtThumb("https://i.ytimg.com/vi/${state.videoId}/hqdefault.jpg")),
+                    ),
                 )
             }
-        }
-        Box(Modifier.size(width = 1.dp, height = 20.dp).background(DesignColors.Divider))
-        Box(
-            Modifier
-                .toggleable(value = disliked, enabled = !state.ratingPending, role = Role.Checkbox) { tap(YtVideoDetails.DISLIKE) }
-                .a11yActionLabel(stringResource(Res.string.video_details_dislike))
-                .padding(horizontal = DesignSpacing.Space16, vertical = DesignSpacing.Space8),
-        ) {
-            Icon(if (disliked) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, null, Modifier.size(18.dp), tint = ink)
+            .a11yActionLabel(listOfNotNull(stringResource(Res.string.video_details_like), details.likeCount).joinToString(", "))
+            .padding(horizontal = DesignSpacing.Space16, vertical = DesignSpacing.Space8),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space8),
+    ) {
+        Icon(if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, null, Modifier.size(18.dp), tint = if (liked) DesignColors.Accent else ink)
+        details.likeCount?.let {
+            Text(
+                it,
+                style = androidx.compose.ui.text.TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = ink),
+                modifier = Modifier.a11ySilent(),
+            )
         }
     }
 }

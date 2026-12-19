@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">Scopri</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">Libreria</string>
-    <string name="section_play_again">Riascolta</string>
-    <string name="section_downloads">Gestione download</string>
     <string name="downloads_filter_all">Tutti</string>
     <string name="downloads_filter_running">In corso</string>
     <string name="downloads_filter_waiting">In attesa</string>
@@ -28,33 +24,19 @@
     <string name="menu_reveal_explorer">Mostra in Esplora file</string>
     <string name="menu_reveal_file_manager">Mostra nel gestore file</string>
     <string name="section_settings">Impostazioni</string>
-    <string name="section_donate">Fai una donazione</string>
-    <string name="section_feedback">Feedback</string>
     <string name="coming_soon">%1$s — in arrivo in una versione futura</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">Home</string>
-    <string name="tab_music">Musica di tendenza</string>
-    <string name="tab_recommended">Consigliati</string>
-    <string name="tab_top_tracks">Top brani</string>
-    <string name="tab_account_library">Libreria</string>
-    <string name="discover_needs_account">%1$s rispecchia il tuo account YouTube — disponibile con l'accesso</string>
     <string name="discover_no_anonymous_home">YouTube dà consigli dopo che hai guardato qualche video — cerca qualcosa da riprodurre</string>
-    <string name="discover_no_trending">Nessuna classifica pubblicata per questa regione</string>
-    <string name="discover_no_recommendations">Ascolta qualche brano e i tuoi consigli appariranno qui</string>
-    <string name="discover_no_top_tracks">Riproduci qualche video e i brani che ascolti di più appariranno qui</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">Home</string>
     <string name="ytmusic_tab_explore">Esplora</string>
-    <string name="ytmusic_tab_new_releases">Nuove uscite</string>
-    <string name="ytmusic_tab_charts">Classifiche</string>
     <string name="ytmusic_tab_library">Libreria</string>
     <string name="ytmusic_search_hint">Cerca brani, album, artisti</string>
     <string name="ytmusic_home_empty">Nessuna musica da mostrare ora — trascina verso il basso per aggiornare</string>
     <string name="ytmusic_explore_empty">Niente da esplorare ora — trascina verso il basso per aggiornare</string>
     <string name="ytmusic_search_empty">Nessun risultato</string>
-    <string name="ytmusic_library_empty">La tua libreria di YouTube Music è vuota — salva qualche playlist e album</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Video musicali di tendenza</string>
@@ -74,7 +56,6 @@
     <string name="error_generic">Si è verificato un problema (%1$s)</string>
     <string name="retry">Riprova</string>
     <string name="reload">Ricarica</string>
-    <string name="search_videos">Cerca video</string>
     <string name="show_more">Mostra altro</string>
     <string name="show_more_n">Mostra altro (%1$d)</string>
     <string name="show_less">Mostra meno</string>
@@ -108,21 +89,9 @@
     <string name="subscribed">Iscritto</string>
     <string name="channel_sign_in_to_subscribe">Accedi per iscriverti a questo canale</string>
     <string name="cd_save_playlist">Salva playlist</string>
-    <string name="cd_remove_playlist_from_library">Rimuovi dalla libreria</string>
-    <string name="playlist_sign_in_to_save">Accedi per salvare questa playlist</string>
     <string name="playlist_saved">Salvata nella tua libreria</string>
-    <string name="playlist_removed">Rimossa dalla tua libreria</string>
     <string name="menu_add_to_playlist">Aggiungi a playlist</string>
-    <string name="yt_playlist_sign_in">Accedi per usare le tue playlist di YouTube</string>
-    <string name="yt_playlist_added">Aggiunto a %1$s</string>
-    <string name="yt_playlist_created">Playlist %1$s creata</string>
-    <string name="yt_playlist_privacy_public">Pubblica</string>
-    <string name="yt_playlist_privacy_unlisted">Non in elenco</string>
-    <string name="yt_playlist_privacy_private">Privata</string>
-    <string name="yt_playlist_from_queue">Verranno aggiunti %1$d video dalla coda</string>
-    <string name="queue_save_as_yt_playlist">Salva la coda come playlist di YouTube</string>
     <string name="yt_playlist_queue_empty">La coda non contiene video di YouTube</string>
-    <string name="yt_playlist_removed_video">%1$s rimosso dalla playlist</string>
     <string name="cd_add_to_playlist">Aggiungi a playlist</string>
     <string name="cd_share">Condividi</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -250,7 +219,6 @@
     <string name="playback_failed">Non riuscito (%1$s)</string>
     <string name="playback_botguard_failed">Aggiramento di Botguard non riuscito</string>
 
-
     <!-- Settings -->
     <string name="settings_language">Lingua</string>
     <string name="settings_content_language">Lingua dei contenuti</string>
@@ -268,17 +236,6 @@
     <string name="settings_licenses">Licenze open source</string>
     <string name="settings_terms">Termini e privacy</string>
     <string name="settings_licenses_intro">YMusic è open source con licenza GNU GPL v3.0. Include questi componenti:</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">Info anonime</string>
-    <string name="feedback_copy">Copia</string>
-    <string name="feedback_copied">Copiato</string>
-    <string name="feedback_device_id">ID dispositivo</string>
-    <string name="feedback_app">App</string>
-    <string name="feedback_engine">Motore</string>
-    <string name="feedback_language">Lingua</string>
-    <string name="feedback_github_title">Apri una segnalazione su GitHub</string>
-    <string name="feedback_github_hint">Pubblico. Ideale per bug e idee — altri possono seguirla e contribuire.</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Menu</string>
@@ -332,10 +289,7 @@
     <string name="signin_enables">Con l'accesso puoi:</string>
     <string name="signin_feature_home">Home di YouTube personalizzata</string>
     <string name="signin_feature_subscriptions">Feed delle iscrizioni</string>
-    <string name="signin_feature_playlists">Creare playlist o iscriverti</string>
-    <string name="signin_feature_history">Cronologia visualizzazioni, aggiungere video a Guarda più tardi</string>
     <string name="signin_feature_subscribe">Iscriverti a nuovi canali</string>
-    <string name="signin_feature_like">Mettere Mi piace o Non mi piace ai video</string>
     <string name="signin_feature_more">Molte altre funzioni</string>
     <string name="signin_button">Accedi</string>
     <string name="signin_screen_title">Accedi</string>
@@ -393,12 +347,8 @@
     <string name="account_sign_out">Esci</string>
     <string name="account_switch">Cambia account</string>
     <string name="switch_account_hint">Scegli l'account che vuoi, poi chiudi questa schermata con la freccia indietro — l'app si aggiorna con il nuovo account.</string>
-    <string name="account_my_channel">Il mio canale</string>
-    <string name="account_watch_history">Cronologia visualizzazioni</string>
-    <string name="account_watch_later">Guarda più tardi</string>
     <string name="account_liked_videos">Video piaciuti</string>
     <string name="account_subscriptions">Iscrizioni</string>
-    <string name="account_library_empty">La tua libreria è vuota</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">Scarica aggiornamenti automaticamente</string>
@@ -578,7 +528,6 @@
     <string name="video_details_like">Mi piace</string>
     <string name="video_details_unlike">Rimuovi Mi piace</string>
     <string name="video_details_dislike">Non mi piace</string>
-    <string name="video_details_sign_in_to_rate">Accedi per valutare questo video</string>
     <string name="video_details_reply">Rispondi</string>
     <string name="video_details_reply_posted">Risposta pubblicata</string>
     <string name="video_details_edit">Modifica</string>

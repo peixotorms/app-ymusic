@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">Откриване</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">Библиотека</string>
-    <string name="section_play_again">Пусни отново</string>
-    <string name="section_downloads">Мениджър на изтеглянията</string>
     <string name="downloads_filter_all">Всички</string>
     <string name="downloads_filter_running">Изтеглят се</string>
     <string name="downloads_filter_waiting">Чакащи</string>
@@ -28,33 +24,19 @@
     <string name="menu_reveal_explorer">Покажи във Файлов мениджър</string>
     <string name="menu_reveal_file_manager">Покажи във файловия мениджър</string>
     <string name="section_settings">Настройки</string>
-    <string name="section_donate">Дарение</string>
-    <string name="section_feedback">Обратна връзка</string>
     <string name="coming_soon">%1$s — очаквайте в следваща версия</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">Начало</string>
-    <string name="tab_music">Популярна музика</string>
-    <string name="tab_recommended">Препоръчани</string>
-    <string name="tab_top_tracks">Топ песни</string>
-    <string name="tab_account_library">Библиотека</string>
-    <string name="discover_needs_account">%1$s отразява профила ви в YouTube — очаквайте с влизането</string>
     <string name="discover_no_anonymous_home">YouTube ще препоръчва, след като гледате няколко видеоклипа — потърсете нещо за пускане</string>
-    <string name="discover_no_trending">Няма публикувани класации за този регион</string>
-    <string name="discover_no_recommendations">Пуснете няколко песни и препоръките ви ще се появят тук</string>
-    <string name="discover_no_top_tracks">Пуснете няколко видеоклипа и най-слушаните ви песни ще се появят тук</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">Начало</string>
     <string name="ytmusic_tab_explore">Разглеждане</string>
-    <string name="ytmusic_tab_new_releases">Нови издания</string>
-    <string name="ytmusic_tab_charts">Класации</string>
     <string name="ytmusic_tab_library">Библиотека</string>
     <string name="ytmusic_search_hint">Търсете песни, албуми, изпълнители</string>
     <string name="ytmusic_home_empty">В момента няма музика — дръпнете за опресняване</string>
     <string name="ytmusic_explore_empty">В момента няма какво да се разгледа — дръпнете за опресняване</string>
     <string name="ytmusic_search_empty">Няма резултати</string>
-    <string name="ytmusic_library_empty">Библиотеката ви в YouTube Music е празна — запазете плейлисти и албуми</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Популярни музикални клипове</string>
@@ -74,7 +56,6 @@
     <string name="error_generic">Нещо се обърка (%1$s)</string>
     <string name="retry">Опитай пак</string>
     <string name="reload">Презареди</string>
-    <string name="search_videos">Търсене на видеоклипове</string>
     <string name="show_more">Покажи още</string>
     <string name="show_more_n">Покажи още (%1$d)</string>
     <string name="show_less">Покажи по-малко</string>
@@ -108,21 +89,9 @@
     <string name="subscribed">Абонирани сте</string>
     <string name="channel_sign_in_to_subscribe">Влезте, за да се абонирате за този канал</string>
     <string name="cd_save_playlist">Запази плейлиста</string>
-    <string name="cd_remove_playlist_from_library">Премахни от библиотеката</string>
-    <string name="playlist_sign_in_to_save">Влезте, за да запазите този плейлист</string>
     <string name="playlist_saved">Запазено в библиотеката ви</string>
-    <string name="playlist_removed">Премахнато от библиотеката ви</string>
     <string name="menu_add_to_playlist">Добави в плейлист</string>
-    <string name="yt_playlist_sign_in">Влезте, за да използвате плейлистите си в YouTube</string>
-    <string name="yt_playlist_added">Добавено в „%1$s“</string>
-    <string name="yt_playlist_created">Създаден е плейлист „%1$s“</string>
-    <string name="yt_playlist_privacy_public">Публичен</string>
-    <string name="yt_playlist_privacy_unlisted">Скрит</string>
-    <string name="yt_playlist_privacy_private">Частен</string>
-    <string name="yt_playlist_from_queue">Ще бъдат добавени видеоклипове от опашката: %1$d</string>
-    <string name="queue_save_as_yt_playlist">Запази опашката като плейлист в YouTube</string>
     <string name="yt_playlist_queue_empty">В опашката няма видеоклипове от YouTube</string>
-    <string name="yt_playlist_removed_video">„%1$s“ е премахнат от плейлиста</string>
     <string name="cd_add_to_playlist">Добави в плейлист</string>
     <string name="cd_share">Сподели</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -245,7 +214,6 @@
     <string name="playback_failed">Неуспешно (%1$s)</string>
     <string name="playback_botguard_failed">Неуспешно заобикаляне на Botguard</string>
 
-
     <!-- Settings -->
     <string name="settings_language">Език</string>
     <string name="settings_content_language">Език на съдържанието</string>
@@ -263,17 +231,6 @@
     <string name="settings_licenses">Лицензи за отворен код</string>
     <string name="settings_terms">Условия и поверителност</string>
     <string name="settings_licenses_intro">YMusic е с отворен код под лиценз GNU GPL v3.0. Включва следните компоненти:</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">Анонимна информация</string>
-    <string name="feedback_copy">Копиране</string>
-    <string name="feedback_copied">Копирано</string>
-    <string name="feedback_device_id">ID на устройството</string>
-    <string name="feedback_app">Приложение</string>
-    <string name="feedback_engine">Енджин</string>
-    <string name="feedback_language">Език</string>
-    <string name="feedback_github_title">Отваряне на проблем в GitHub</string>
-    <string name="feedback_github_hint">Публично. Най-добре за грешки и идеи — други могат да следят и да добавят.</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Меню</string>
@@ -327,10 +284,7 @@
     <string name="signin_enables">Входът дава достъп до:</string>
     <string name="signin_feature_home">Персонализирана начална емисия в YouTube</string>
     <string name="signin_feature_subscriptions">Емисия с абонаменти</string>
-    <string name="signin_feature_playlists">Създаване на плейлисти и абониране за тях</string>
-    <string name="signin_feature_history">История на гледане, „Гледай по-късно“</string>
     <string name="signin_feature_subscribe">Абониране за нови канали</string>
-    <string name="signin_feature_like">Харесване и нехаресване на видеоклипове</string>
     <string name="signin_feature_more">И много други функции</string>
     <string name="signin_button">Вход</string>
     <string name="signin_screen_title">Вход</string>
@@ -388,12 +342,8 @@
     <string name="account_sign_out">Изход</string>
     <string name="account_switch">Смяна на профила</string>
     <string name="switch_account_hint">Изберете желания профил, после затворете този екран със стрелката назад — приложението ще се опресни с новия профил.</string>
-    <string name="account_my_channel">Моят канал</string>
-    <string name="account_watch_history">История на гледане</string>
-    <string name="account_watch_later">Гледай по-късно</string>
     <string name="account_liked_videos">Харесани видеоклипове</string>
     <string name="account_subscriptions">Абонаменти</string>
-    <string name="account_library_empty">Библиотеката ви е празна</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">Автоматично изтегляне на актуализации</string>
@@ -569,7 +519,6 @@
     <string name="video_details_like">Харесва ми</string>
     <string name="video_details_unlike">Премахване на харесването</string>
     <string name="video_details_dislike">Не ми харесва</string>
-    <string name="video_details_sign_in_to_rate">Влезте, за да оцените това видео</string>
     <string name="video_details_reply">Отговор</string>
     <string name="video_details_reply_posted">Отговорът е публикуван</string>
     <string name="video_details_edit">Редактирай</string>

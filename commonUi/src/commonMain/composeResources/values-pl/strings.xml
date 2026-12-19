@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">Odkrywaj</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">Biblioteka</string>
-    <string name="section_play_again">Odtwórz ponownie</string>
-    <string name="section_downloads">Menedżer pobierania</string>
     <string name="downloads_filter_all">Wszystkie</string>
     <string name="downloads_filter_running">Pobierane</string>
     <string name="downloads_filter_waiting">Oczekujące</string>
@@ -28,33 +24,19 @@
     <string name="menu_reveal_explorer">Pokaż w Eksploratorze plików</string>
     <string name="menu_reveal_file_manager">Pokaż w menedżerze plików</string>
     <string name="section_settings">Ustawienia</string>
-    <string name="section_donate">Wesprzyj</string>
-    <string name="section_feedback">Opinie</string>
     <string name="coming_soon">%1$s — dostępne w późniejszej wersji</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">Główna</string>
-    <string name="tab_music">Popularna muzyka</string>
-    <string name="tab_recommended">Polecane</string>
-    <string name="tab_top_tracks">Najczęściej słuchane</string>
-    <string name="tab_account_library">Biblioteka</string>
-    <string name="discover_needs_account">%1$s odzwierciedla Twoje konto YouTube — dostępne po zalogowaniu</string>
     <string name="discover_no_anonymous_home">YouTube poleca filmy, gdy obejrzysz ich kilka — wyszukaj coś do odtworzenia</string>
-    <string name="discover_no_trending">Brak list przebojów dla tego regionu</string>
-    <string name="discover_no_recommendations">Odtwórz kilka utworów, a Twoje rekomendacje pojawią się tutaj</string>
-    <string name="discover_no_top_tracks">Odtwórz kilka filmów, a najczęściej słuchane utwory pojawią się tutaj</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">Główna</string>
     <string name="ytmusic_tab_explore">Odkrywaj</string>
-    <string name="ytmusic_tab_new_releases">Nowości</string>
-    <string name="ytmusic_tab_charts">Listy przebojów</string>
     <string name="ytmusic_tab_library">Biblioteka</string>
     <string name="ytmusic_search_hint">Szukaj utworów, albumów, wykonawców</string>
     <string name="ytmusic_home_empty">Brak muzyki do wyświetlenia — przeciągnij, aby odświeżyć</string>
     <string name="ytmusic_explore_empty">Nic do odkrycia — przeciągnij, aby odświeżyć</string>
     <string name="ytmusic_search_empty">Brak wyników</string>
-    <string name="ytmusic_library_empty">Twoja biblioteka YouTube Music jest pusta — zapisz jakieś playlisty i albumy</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Popularne teledyski</string>
@@ -74,7 +56,6 @@
     <string name="error_generic">Coś poszło nie tak (%1$s)</string>
     <string name="retry">Ponów</string>
     <string name="reload">Odśwież</string>
-    <string name="search_videos">Szukaj filmów</string>
     <string name="show_more">Pokaż więcej</string>
     <string name="show_more_n">Pokaż więcej (%1$d)</string>
     <string name="show_less">Pokaż mniej</string>
@@ -108,21 +89,9 @@
     <string name="subscribed">Subskrybujesz</string>
     <string name="channel_sign_in_to_subscribe">Zaloguj się, aby subskrybować ten kanał</string>
     <string name="cd_save_playlist">Zapisz playlistę</string>
-    <string name="cd_remove_playlist_from_library">Usuń z biblioteki</string>
-    <string name="playlist_sign_in_to_save">Zaloguj się, aby zapisać tę playlistę</string>
     <string name="playlist_saved">Zapisano w bibliotece</string>
-    <string name="playlist_removed">Usunięto z biblioteki</string>
     <string name="menu_add_to_playlist">Dodaj do playlisty</string>
-    <string name="yt_playlist_sign_in">Zaloguj się, aby korzystać z playlist YouTube</string>
-    <string name="yt_playlist_added">Dodano do: %1$s</string>
-    <string name="yt_playlist_created">Utworzono playlistę %1$s</string>
-    <string name="yt_playlist_privacy_public">Publiczna</string>
-    <string name="yt_playlist_privacy_unlisted">Niepubliczna</string>
-    <string name="yt_playlist_privacy_private">Prywatna</string>
-    <string name="yt_playlist_from_queue">Liczba filmów z kolejki do dodania: %1$d</string>
-    <string name="queue_save_as_yt_playlist">Zapisz kolejkę jako playlistę YouTube</string>
     <string name="yt_playlist_queue_empty">W kolejce nie ma filmów z YouTube</string>
-    <string name="yt_playlist_removed_video">Usunięto %1$s z playlisty</string>
     <string name="cd_add_to_playlist">Dodaj do playlisty</string>
     <string name="cd_share">Udostępnij</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -255,7 +224,6 @@
     <string name="playback_failed">Błąd (%1$s)</string>
     <string name="playback_botguard_failed">Nie udało się obejść Botguarda</string>
 
-
     <!-- Settings -->
     <string name="settings_language">Język</string>
     <string name="settings_content_language">Język treści</string>
@@ -273,17 +241,6 @@
     <string name="settings_licenses">Licencje open source</string>
     <string name="settings_terms">Warunki i prywatność</string>
     <string name="settings_licenses_intro">YMusic jest oprogramowaniem open source na licencji GNU GPL v3.0. Zawiera następujące komponenty:</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">Anonimowe informacje</string>
-    <string name="feedback_copy">Kopiuj</string>
-    <string name="feedback_copied">Skopiowano</string>
-    <string name="feedback_device_id">ID urządzenia</string>
-    <string name="feedback_app">Aplikacja</string>
-    <string name="feedback_engine">Silnik</string>
-    <string name="feedback_language">Język</string>
-    <string name="feedback_github_title">Zgłoś problem na GitHubie</string>
-    <string name="feedback_github_hint">Publiczne. Najlepsze do błędów i pomysłów — inni mogą je śledzić i uzupełniać.</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Menu</string>
@@ -337,10 +294,7 @@
     <string name="signin_enables">Logowanie umożliwia:</string>
     <string name="signin_feature_home">Spersonalizowana strona główna YouTube</string>
     <string name="signin_feature_subscriptions">Kanał subskrypcji</string>
-    <string name="signin_feature_playlists">Tworzenie i subskrybowanie playlist</string>
-    <string name="signin_feature_history">Historia oglądania, dodawanie filmów do Do obejrzenia</string>
     <string name="signin_feature_subscribe">Subskrybowanie nowych kanałów</string>
-    <string name="signin_feature_like">Ocenianie filmów łapką w górę lub w dół</string>
     <string name="signin_feature_more">Wiele innych funkcji</string>
     <string name="signin_button">Zaloguj się</string>
     <string name="signin_screen_title">Logowanie</string>
@@ -398,12 +352,8 @@
     <string name="account_sign_out">Wyloguj się</string>
     <string name="account_switch">Przełącz konto</string>
     <string name="switch_account_hint">Wybierz konto, a potem zamknij ten ekran strzałką wstecz — aplikacja odświeży się na nowym koncie.</string>
-    <string name="account_my_channel">Mój kanał</string>
-    <string name="account_watch_history">Historia oglądania</string>
-    <string name="account_watch_later">Do obejrzenia</string>
     <string name="account_liked_videos">Polubione filmy</string>
     <string name="account_subscriptions">Subskrypcje</string>
-    <string name="account_library_empty">Twoja biblioteka jest pusta</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">Pobieraj aktualizacje automatycznie</string>
@@ -587,7 +537,6 @@
     <string name="video_details_like">Podoba mi się</string>
     <string name="video_details_unlike">Usuń polubienie</string>
     <string name="video_details_dislike">Nie podoba mi się</string>
-    <string name="video_details_sign_in_to_rate">Zaloguj się, aby ocenić ten film</string>
     <string name="video_details_reply">Odpowiedz</string>
     <string name="video_details_reply_posted">Opublikowano odpowiedź</string>
     <string name="video_details_edit">Edytuj</string>

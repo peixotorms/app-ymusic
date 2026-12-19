@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">Otkrij</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">Zbirka</string>
-    <string name="section_play_again">Ponovno reproduciraj</string>
-    <string name="section_downloads">Upravitelj preuzimanja</string>
     <string name="downloads_filter_all">Sve</string>
     <string name="downloads_filter_running">U tijeku</string>
     <string name="downloads_filter_waiting">Na čekanju</string>
@@ -28,33 +24,19 @@
     <string name="menu_reveal_explorer">Prikaži u Eksploreru za datoteke</string>
     <string name="menu_reveal_file_manager">Prikaži u upravitelju datoteka</string>
     <string name="section_settings">Postavke</string>
-    <string name="section_donate">Doniraj</string>
-    <string name="section_feedback">Povratne informacije</string>
     <string name="coming_soon">%1$s — stiže u jednoj od sljedećih verzija</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">Početna</string>
-    <string name="tab_music">Popularna glazba</string>
-    <string name="tab_recommended">Preporučeno</string>
-    <string name="tab_top_tracks">Najslušanije</string>
-    <string name="tab_account_library">Zbirka</string>
-    <string name="discover_needs_account">%1$s prati vaš YouTube račun — dostupno nakon prijave</string>
     <string name="discover_no_anonymous_home">YouTube daje preporuke kad pogledate nekoliko videozapisa — potražite nešto za reprodukciju</string>
-    <string name="discover_no_trending">Za ovu regiju nema objavljenih ljestvica</string>
-    <string name="discover_no_recommendations">Reproducirajte nekoliko pjesama i vaše će se preporuke pojaviti ovdje</string>
-    <string name="discover_no_top_tracks">Reproducirajte nekoliko videozapisa i vaše najslušanije pjesme pojavit će se ovdje</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">Početna</string>
     <string name="ytmusic_tab_explore">Istraži</string>
-    <string name="ytmusic_tab_new_releases">Nova izdanja</string>
-    <string name="ytmusic_tab_charts">Ljestvice</string>
     <string name="ytmusic_tab_library">Zbirka</string>
     <string name="ytmusic_search_hint">Traži pjesme, albume, izvođače</string>
     <string name="ytmusic_home_empty">Trenutačno nema glazbe za prikaz — povucite za osvježavanje</string>
     <string name="ytmusic_explore_empty">Trenutačno nema ničega za istraživanje — povucite za osvježavanje</string>
     <string name="ytmusic_search_empty">Nema rezultata</string>
-    <string name="ytmusic_library_empty">Vaša YouTube Music zbirka je prazna — spremite neke popise za reprodukciju i albume</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Popularni glazbeni spotovi</string>
@@ -74,7 +56,6 @@
     <string name="error_generic">Nešto nije u redu (%1$s)</string>
     <string name="retry">Pokušaj ponovno</string>
     <string name="reload">Ponovno učitaj</string>
-    <string name="search_videos">Traži videozapise</string>
     <string name="show_more">Prikaži više</string>
     <string name="show_more_n">Prikaži više (%1$d)</string>
     <string name="show_less">Prikaži manje</string>
@@ -108,21 +89,9 @@
     <string name="subscribed">Pretplaćeni ste</string>
     <string name="channel_sign_in_to_subscribe">Prijavite se da biste se pretplatili na ovaj kanal</string>
     <string name="cd_save_playlist">Spremi popis za reprodukciju</string>
-    <string name="cd_remove_playlist_from_library">Ukloni iz zbirke</string>
-    <string name="playlist_sign_in_to_save">Prijavite se da biste spremili ovaj popis za reprodukciju</string>
     <string name="playlist_saved">Spremljeno u vašu zbirku</string>
-    <string name="playlist_removed">Uklonjeno iz vaše zbirke</string>
     <string name="menu_add_to_playlist">Dodaj na popis za reprodukciju</string>
-    <string name="yt_playlist_sign_in">Prijavite se da biste koristili svoje YouTube popise za reprodukciju</string>
-    <string name="yt_playlist_added">Dodano na %1$s</string>
-    <string name="yt_playlist_created">Izrađen popis za reprodukciju %1$s</string>
-    <string name="yt_playlist_privacy_public">Javno</string>
-    <string name="yt_playlist_privacy_unlisted">Nenavedeno</string>
-    <string name="yt_playlist_privacy_private">Privatno</string>
-    <string name="yt_playlist_from_queue">Broj videozapisa iz reda koji će biti dodani: %1$d</string>
-    <string name="queue_save_as_yt_playlist">Spremi red kao YouTube popis za reprodukciju</string>
     <string name="yt_playlist_queue_empty">U redu nema YouTube videozapisa</string>
-    <string name="yt_playlist_removed_video">%1$s uklonjeno s popisa za reprodukciju</string>
     <string name="cd_add_to_playlist">Dodaj na popis za reprodukciju</string>
     <string name="cd_share">Dijeli</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -250,7 +219,6 @@
     <string name="playback_failed">Nije uspjelo (%1$s)</string>
     <string name="playback_botguard_failed">Zaobilaženje Botguarda nije uspjelo</string>
 
-
     <!-- Settings -->
     <string name="settings_language">Jezik</string>
     <string name="settings_content_language">Jezik sadržaja</string>
@@ -268,17 +236,6 @@
     <string name="settings_licenses">Licence otvorenog koda</string>
     <string name="settings_terms">Uvjeti i privatnost</string>
     <string name="settings_licenses_intro">YMusic je otvorenog koda pod licencom GNU GPL v3.0. Uključuje ove komponente:</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">Anonimni podaci</string>
-    <string name="feedback_copy">Kopiraj</string>
-    <string name="feedback_copied">Kopirano</string>
-    <string name="feedback_device_id">ID uređaja</string>
-    <string name="feedback_app">Aplikacija</string>
-    <string name="feedback_engine">Mehanizam</string>
-    <string name="feedback_language">Jezik</string>
-    <string name="feedback_github_title">Otvori prijavu na GitHubu</string>
-    <string name="feedback_github_hint">Javno. Najbolje za pogreške i ideje — drugi je mogu pratiti i nadopuniti.</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Izbornik</string>
@@ -332,10 +289,7 @@
     <string name="signin_enables">Prijava omogućuje:</string>
     <string name="signin_feature_home">Personalizirani YouTube početni feed</string>
     <string name="signin_feature_subscriptions">Feed pretplata</string>
-    <string name="signin_feature_playlists">Izradu popisa za reprodukciju i pretplatu na njih</string>
-    <string name="signin_feature_history">Povijest gledanja, dodavanje videozapisa u Gledaj kasnije</string>
     <string name="signin_feature_subscribe">Pretplatu na nove kanale</string>
-    <string name="signin_feature_like">Označavanje videozapisa sa Sviđa mi se ili Ne sviđa mi se</string>
     <string name="signin_feature_more">Brojne druge značajke</string>
     <string name="signin_button">Prijavi se</string>
     <string name="signin_screen_title">Prijava</string>
@@ -393,12 +347,8 @@
     <string name="account_sign_out">Odjava</string>
     <string name="account_switch">Promijeni račun</string>
     <string name="switch_account_hint">Odaberite željeni račun, a zatim zatvorite ovaj zaslon strelicom natrag — aplikacija će se osvježiti s novim računom.</string>
-    <string name="account_my_channel">Moj kanal</string>
-    <string name="account_watch_history">Povijest gledanja</string>
-    <string name="account_watch_later">Gledaj kasnije</string>
     <string name="account_liked_videos">Videozapisi koji vam se sviđaju</string>
     <string name="account_subscriptions">Pretplate</string>
-    <string name="account_library_empty">Vaša zbirka je prazna</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">Automatski preuzimaj ažuriranja</string>
@@ -578,7 +528,6 @@
     <string name="video_details_like">Sviđa mi se</string>
     <string name="video_details_unlike">Ukloni oznaku sviđa mi se</string>
     <string name="video_details_dislike">Ne sviđa mi se</string>
-    <string name="video_details_sign_in_to_rate">Prijavite se da biste ocijenili ovaj videozapis</string>
     <string name="video_details_reply">Odgovori</string>
     <string name="video_details_reply_posted">Odgovor objavljen</string>
     <string name="video_details_edit">Uredi</string>

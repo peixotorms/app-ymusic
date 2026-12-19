@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">Բացահայտել</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">Գրադարան</string>
-    <string name="section_play_again">Կրկին նվագարկել</string>
-    <string name="section_downloads">Ներբեռնումների կառավարիչ</string>
     <string name="downloads_filter_all">Բոլորը</string>
     <string name="downloads_filter_running">Ընթացքում</string>
     <string name="downloads_filter_waiting">Սպասման մեջ</string>
@@ -28,33 +24,19 @@
     <string name="menu_reveal_explorer">Ցույց տալ File Explorer-ում</string>
     <string name="menu_reveal_file_manager">Ցույց տալ ֆայլերի կառավարիչում</string>
     <string name="section_settings">Կարգավորումներ</string>
-    <string name="section_donate">Նվիրաբերել</string>
-    <string name="section_feedback">Հետադարձ կապ</string>
     <string name="coming_soon">%1$s — կհայտնվի հաջորդ տարբերակներից մեկում</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">Գլխավոր</string>
-    <string name="tab_music">Թրենդային երաժշտություն</string>
-    <string name="tab_recommended">Առաջարկվող</string>
-    <string name="tab_top_tracks">Լավագույն երգեր</string>
-    <string name="tab_account_library">Գրադարան</string>
-    <string name="discover_needs_account">%1$s-ը արտացոլում է ձեր YouTube հաշիվը — հասանելի կլինի մուտքի հետ</string>
     <string name="discover_no_anonymous_home">YouTube-ը առաջարկներ է անում մի քանի տեսանյութ դիտելուց հետո — որոնեք ինչ-որ բան նվագարկելու համար</string>
-    <string name="discover_no_trending">Այս տարածաշրջանի համար վարկանիշներ չկան</string>
-    <string name="discover_no_recommendations">Նվագարկեք մի քանի երգ, և ձեր առաջարկները կհայտնվեն այստեղ</string>
-    <string name="discover_no_top_tracks">Նվագարկեք մի քանի տեսանյութ, և ձեր ամենալսված երգերը կհայտնվեն այստեղ</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">Գլխավոր</string>
     <string name="ytmusic_tab_explore">Ուսումնասիրել</string>
-    <string name="ytmusic_tab_new_releases">Նոր թողարկումներ</string>
-    <string name="ytmusic_tab_charts">Վարկանիշներ</string>
     <string name="ytmusic_tab_library">Գրադարան</string>
     <string name="ytmusic_search_hint">Որոնել երգեր, ալբոմներ, կատարողներ</string>
     <string name="ytmusic_home_empty">Այս պահին ցուցադրելու երաժշտություն չկա — քաշեք թարմացնելու համար</string>
     <string name="ytmusic_explore_empty">Այս պահին ուսումնասիրելու բան չկա — քաշեք թարմացնելու համար</string>
     <string name="ytmusic_search_empty">Արդյունքներ չկան</string>
-    <string name="ytmusic_library_empty">Ձեր YouTube Music գրադարանը դատարկ է — պահեք մի քանի երգացանկ և ալբոմ</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Թրենդային երաժշտական տեսահոլովակներ</string>
@@ -74,7 +56,6 @@
     <string name="error_generic">Ինչ-որ բան սխալ գնաց (%1$s)</string>
     <string name="retry">Կրկին փորձել</string>
     <string name="reload">Վերաբեռնել</string>
-    <string name="search_videos">Որոնել տեսանյութեր</string>
     <string name="show_more">Ցույց տալ ավելին</string>
     <string name="show_more_n">Ցույց տալ ավելին (%1$d)</string>
     <string name="show_less">Ցույց տալ քիչ</string>
@@ -108,21 +89,9 @@
     <string name="subscribed">Բաժանորդագրված եք</string>
     <string name="channel_sign_in_to_subscribe">Մուտք գործեք՝ այս ալիքին բաժանորդագրվելու համար</string>
     <string name="cd_save_playlist">Պահել երգացանկը</string>
-    <string name="cd_remove_playlist_from_library">Հեռացնել գրադարանից</string>
-    <string name="playlist_sign_in_to_save">Մուտք գործեք՝ այս երգացանկը պահելու համար</string>
     <string name="playlist_saved">Պահվեց ձեր գրադարանում</string>
-    <string name="playlist_removed">Հեռացվեց ձեր գրադարանից</string>
     <string name="menu_add_to_playlist">Ավելացնել երգացանկում</string>
-    <string name="yt_playlist_sign_in">Մուտք գործեք՝ ձեր YouTube երգացանկերն օգտագործելու համար</string>
-    <string name="yt_playlist_added">Ավելացվեց %1$s-ում</string>
-    <string name="yt_playlist_created">Ստեղծվեց %1$s երգացանկը</string>
-    <string name="yt_playlist_privacy_public">Հրապարակային</string>
-    <string name="yt_playlist_privacy_unlisted">Հղումով հասանելի</string>
-    <string name="yt_playlist_privacy_private">Անձնական</string>
-    <string name="yt_playlist_from_queue">Հերթից կավելացվի %1$d տեսանյութ</string>
-    <string name="queue_save_as_yt_playlist">Պահել հերթը որպես YouTube երգացանկ</string>
     <string name="yt_playlist_queue_empty">Հերթում YouTube տեսանյութեր չկան</string>
-    <string name="yt_playlist_removed_video">%1$s-ը հեռացվեց երգացանկից</string>
     <string name="cd_add_to_playlist">Ավելացնել երգացանկում</string>
     <string name="cd_share">Կիսվել</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -245,7 +214,6 @@
     <string name="playback_failed">Ձախողվեց (%1$s)</string>
     <string name="playback_botguard_failed">Botguard-ի շրջանցումը ձախողվեց</string>
 
-
     <!-- Settings -->
     <string name="settings_language">Լեզու</string>
     <string name="settings_content_language">Բովանդակության լեզու</string>
@@ -263,17 +231,6 @@
     <string name="settings_licenses">Բաց կոդի լիցենզիաներ</string>
     <string name="settings_terms">Պայմաններ և գաղտնիություն</string>
     <string name="settings_licenses_intro">YMusic-ը բաց կոդով է՝ GNU GPL v3.0 լիցենզիայով։ Այն ներառում է հետևյալ բաղադրիչները՝</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">Անանուն տեղեկություն</string>
-    <string name="feedback_copy">Պատճենել</string>
-    <string name="feedback_copied">Պատճենված է</string>
-    <string name="feedback_device_id">Սարքի ID</string>
-    <string name="feedback_app">Հավելված</string>
-    <string name="feedback_engine">Շարժիչ</string>
-    <string name="feedback_language">Լեզու</string>
-    <string name="feedback_github_title">Բացել խնդիր GitHub-ում</string>
-    <string name="feedback_github_hint">Հրապարակային։ Լավագույնը սխալների և գաղափարների համար — մյուսները կարող են հետևել և լրացնել։</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Ընտրացանկ</string>
@@ -327,10 +284,7 @@
     <string name="signin_enables">Մուտք գործելով ակտիվանում են՝</string>
     <string name="signin_feature_home">Անհատականացված YouTube գլխավոր լրահոս</string>
     <string name="signin_feature_subscriptions">Բաժանորդագրությունների լրահոս</string>
-    <string name="signin_feature_playlists">Երգացանկերի ստեղծում կամ բաժանորդագրում</string>
-    <string name="signin_feature_history">Դիտումների պատմություն, տեսանյութերի ավելացում «Դիտել ավելի ուշ»-ում</string>
     <string name="signin_feature_subscribe">Բաժանորդագրում նոր ալիքներին</string>
-    <string name="signin_feature_like">Տեսանյութերի հավանում կամ չհավանում</string>
     <string name="signin_feature_more">Բազմաթիվ այլ հնարավորություններ</string>
     <string name="signin_button">Մուտք գործել</string>
     <string name="signin_screen_title">Մուտք գործել</string>
@@ -388,12 +342,8 @@
     <string name="account_sign_out">Դուրս գալ</string>
     <string name="account_switch">Փոխել հաշիվը</string>
     <string name="switch_account_hint">Ընտրեք ցանկալի հաշիվը, ապա փակեք այս էկրանը հետ սլաքով — հավելվածը կթարմացվի նոր հաշվով։</string>
-    <string name="account_my_channel">Իմ ալիքը</string>
-    <string name="account_watch_history">Դիտումների պատմություն</string>
-    <string name="account_watch_later">Դիտել ավելի ուշ</string>
     <string name="account_liked_videos">Հավանած տեսանյութեր</string>
     <string name="account_subscriptions">Բաժանորդագրություններ</string>
-    <string name="account_library_empty">Ձեր գրադարանը դատարկ է</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">Ավտոմատ ներբեռնել թարմացումները</string>
@@ -569,7 +519,6 @@
     <string name="video_details_like">Հավանել</string>
     <string name="video_details_unlike">Հեռացնել հավանումը</string>
     <string name="video_details_dislike">Չհավանել</string>
-    <string name="video_details_sign_in_to_rate">Մուտք գործեք՝ այս տեսանյութը գնահատելու համար</string>
     <string name="video_details_reply">Պատասխանել</string>
     <string name="video_details_reply_posted">Պատասխանը հրապարակվեց</string>
     <string name="video_details_edit">Խմբագրել</string>

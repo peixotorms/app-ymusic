@@ -54,6 +54,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -124,6 +125,7 @@ import io.ymusic.ui.resources.cd_filter
 import io.ymusic.ui.resources.cd_menu
 import io.ymusic.ui.resources.cd_more_tabs
 import io.ymusic.ui.resources.cd_search
+import io.ymusic.ui.resources.cd_shuffle
 import io.ymusic.ui.resources.cd_voice_search
 import io.ymusic.ui.resources.search_youtube
 import kotlinx.coroutines.CoroutineScope
@@ -292,13 +294,20 @@ internal fun <T : Any> UnderlineTabRow(
     LaunchedEffect(Unit) {
         if (selected != null && selected in entries) activeTabFocus.requestFocus()
     }
+    // A tab picked from elsewhere (the bottom bar, a swipe) may sit outside a row wider than the screen.
+    val selectedBounds = selected?.let { bounds[it] }
+    LaunchedEffect(selected, selectedBounds) {
+        val (x, width) = selectedBounds ?: return@LaunchedEffect
+        val centre = with(density) { (UnderlineTabRowPadding + x + width / 2).roundToPx() }
+        scrollState.animateScrollTo((centre - scrollState.viewportSize / 2).coerceIn(0, scrollState.maxValue))
+    }
     HorizontalOverflowBox(scrollState) {
         Column(
             Modifier
                 .fillMaxWidth()
                 .horizontalWheelScroll(scrollState)
                 .horizontalScroll(scrollState)
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = UnderlineTabRowPadding),
         ) {
             Row(
                 Modifier.listKeyboardNavigation(ListOrientation.Horizontal),
@@ -328,6 +337,8 @@ internal fun <T : Any> UnderlineTabRow(
         }
     }
 }
+
+private val UnderlineTabRowPadding = 12.dp
 
 /** [UnderlineTabRow]'s underline, its own scope: a swipe's per-frame [dragProgress] recomposes only this. */
 @Composable
@@ -396,9 +407,10 @@ internal fun AppBarRow(content: @Composable RowScope.() -> Unit) {
  *  inline content follows). [reserveWidthOf] pads the slot to the widest of these labels so trailing
  *  inline content keeps a fixed position while the title text changes underneath it. */
 @Composable
-internal fun RowScope.AppBarTitle(text: String, fill: Boolean = true, reserveWidthOf: List<String> = emptyList()) {
+internal fun RowScope.AppBarTitle(text: String, fill: Boolean = true, reserveWidthOf: List<String> = emptyList(), onClick: (() -> Unit)? = null) {
     val style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold, color = DesignColors.Ink)
-    val modifier = if (fill) Modifier.weight(1f) else Modifier
+    val tap = if (onClick != null) Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick).padding(vertical = 8.dp) else Modifier
+    val modifier = (if (fill) Modifier.weight(1f) else Modifier).then(tap)
     if (reserveWidthOf.isEmpty()) {
         Text(text, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier.semantics { heading() })
     } else {
@@ -420,6 +432,7 @@ internal fun DesignAppBar(
     onSearch: (() -> Unit)?,
     titleReserveWidthOf: List<String> = emptyList(),
     inlineContent: (@Composable () -> Unit)? = null,
+    onShuffle: (() -> Unit)? = null,
 ) {
     AppBarRow {
         if (onMenu != null) {
@@ -432,6 +445,9 @@ internal fun DesignAppBar(
             Box(Modifier.weight(1f).padding(start = 16.dp)) { inlineContent() }
         } else {
             Box(Modifier.weight(1f))
+        }
+        if (onShuffle != null) {
+            ActionIcon(Icons.Default.Shuffle, stringResource(Res.string.cd_shuffle), onClick = onShuffle)
         }
         if (onSearch != null) {
             ActionIcon(Icons.Default.Search, stringResource(Res.string.cd_search), onClick = onSearch)
@@ -544,7 +560,8 @@ internal fun SearchResultsBar(
 ) = ElevatedBarColumn {
     AppBarRow {
         ActionIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.cd_back), onClick = onBack)
-        AppBarTitle(title)
+        // The query reads as an address bar: a tap on it edits it.
+        AppBarTitle(title, onClick = onSearch)
         if (showFilter) {
             ActionIcon(Icons.Outlined.FilterAlt, stringResource(Res.string.cd_filter), onClick = onFilter)
         }

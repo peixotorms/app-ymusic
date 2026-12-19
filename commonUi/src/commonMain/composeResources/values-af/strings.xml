@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">Ontdek</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">Biblioteek</string>
-    <string name="section_play_again">Speel weer</string>
-    <string name="section_downloads">Aflaaibestuurder</string>
     <string name="downloads_filter_all">Alles</string>
     <string name="downloads_filter_running">Besig</string>
     <string name="downloads_filter_waiting">Wag</string>
@@ -28,33 +24,19 @@
     <string name="menu_reveal_explorer">Wys in Lêerverkenner</string>
     <string name="menu_reveal_file_manager">Wys in lêerbestuurder</string>
     <string name="section_settings">Instellings</string>
-    <string name="section_donate">Skenk</string>
-    <string name="section_feedback">Terugvoer</string>
     <string name="coming_soon">%1$s — kom in 'n latere weergawe</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">Tuis</string>
-    <string name="tab_music">Gewilde musiek</string>
-    <string name="tab_recommended">Aanbeveel</string>
-    <string name="tab_top_tracks">Topsnitte</string>
-    <string name="tab_account_library">Biblioteek</string>
-    <string name="discover_needs_account">%1$s weerspieël jou YouTube-rekening — kom saam met aanmelding</string>
     <string name="discover_no_anonymous_home">YouTube beveel aan sodra jy 'n paar video's gekyk het — soek iets om te speel</string>
-    <string name="discover_no_trending">Geen trefferlyste vir hierdie streek gepubliseer nie</string>
-    <string name="discover_no_recommendations">Speel 'n paar liedjies en jou aanbevelings sal hier verskyn</string>
-    <string name="discover_no_top_tracks">Speel 'n paar video's en jou mees beluisterde snitte sal hier verskyn</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">Tuis</string>
     <string name="ytmusic_tab_explore">Verken</string>
-    <string name="ytmusic_tab_new_releases">Nuwe vrystellings</string>
-    <string name="ytmusic_tab_charts">Trefferlyste</string>
     <string name="ytmusic_tab_library">Biblioteek</string>
     <string name="ytmusic_search_hint">Soek liedjies, albums, kunstenaars</string>
     <string name="ytmusic_home_empty">Geen musiek om nou te wys nie — trek af om te verfris</string>
     <string name="ytmusic_explore_empty">Niks om nou te verken nie — trek af om te verfris</string>
     <string name="ytmusic_search_empty">Geen resultate nie</string>
-    <string name="ytmusic_library_empty">Jou YouTube Music-biblioteek is leeg — stoor 'n paar snitlyste en albums</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Gewilde musiekvideo's</string>
@@ -74,7 +56,6 @@
     <string name="error_generic">Iets het skeefgeloop (%1$s)</string>
     <string name="retry">Probeer weer</string>
     <string name="reload">Herlaai</string>
-    <string name="search_videos">Soek video's</string>
     <string name="show_more">Wys meer</string>
     <string name="show_more_n">Wys meer (%1$d)</string>
     <string name="show_less">Wys minder</string>
@@ -108,21 +89,9 @@
     <string name="subscribed">Ingeteken</string>
     <string name="channel_sign_in_to_subscribe">Meld aan om op hierdie kanaal in te teken</string>
     <string name="cd_save_playlist">Stoor snitlys</string>
-    <string name="cd_remove_playlist_from_library">Verwyder uit biblioteek</string>
-    <string name="playlist_sign_in_to_save">Meld aan om hierdie snitlys te stoor</string>
     <string name="playlist_saved">In jou biblioteek gestoor</string>
-    <string name="playlist_removed">Uit jou biblioteek verwyder</string>
     <string name="menu_add_to_playlist">Voeg by snitlys</string>
-    <string name="yt_playlist_sign_in">Meld aan om jou YouTube-snitlyste te gebruik</string>
-    <string name="yt_playlist_added">By %1$s gevoeg</string>
-    <string name="yt_playlist_created">Snitlys %1$s geskep</string>
-    <string name="yt_playlist_privacy_public">Publiek</string>
-    <string name="yt_playlist_privacy_unlisted">Ongelys</string>
-    <string name="yt_playlist_privacy_private">Privaat</string>
-    <string name="yt_playlist_from_queue">%1$d video's uit die tou sal bygevoeg word</string>
-    <string name="queue_save_as_yt_playlist">Stoor tou as YouTube-snitlys</string>
     <string name="yt_playlist_queue_empty">Die tou het geen YouTube-video's nie</string>
-    <string name="yt_playlist_removed_video">%1$s uit die snitlys verwyder</string>
     <string name="cd_add_to_playlist">Voeg by snitlys</string>
     <string name="cd_share">Deel</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -245,7 +214,6 @@
     <string name="playback_failed">Misluk (%1$s)</string>
     <string name="playback_botguard_failed">Botguard-omseiling het misluk</string>
 
-
     <!-- Settings -->
     <string name="settings_language">Taal</string>
     <string name="settings_content_language">Inhoudtaal</string>
@@ -263,17 +231,6 @@
     <string name="settings_licenses">Oopbronlisensies</string>
     <string name="settings_terms">Bepalings &amp; privaatheid</string>
     <string name="settings_licenses_intro">YMusic is oopbron onder die GNU GPL v3.0. Dit sluit hierdie komponente in:</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">Anonieme inligting</string>
-    <string name="feedback_copy">Kopieer</string>
-    <string name="feedback_copied">Gekopieer</string>
-    <string name="feedback_device_id">Toestel-ID</string>
-    <string name="feedback_app">Toep</string>
-    <string name="feedback_engine">Enjin</string>
-    <string name="feedback_language">Taal</string>
-    <string name="feedback_github_title">Maak ’n kwessie op GitHub oop</string>
-    <string name="feedback_github_hint">Publiek. Die beste vir foute en idees — ander kan dit volg en byvoeg.</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Kieslys</string>
@@ -327,10 +284,7 @@
     <string name="signin_enables">Aanmelding stel jou in staat tot:</string>
     <string name="signin_feature_home">Gepersonaliseerde YouTube-tuisstroom</string>
     <string name="signin_feature_subscriptions">Intekeningstroom</string>
-    <string name="signin_feature_playlists">Skep snitlyste of teken daarop in</string>
-    <string name="signin_feature_history">Kykgeskiedenis, voeg video's by Kyk later</string>
     <string name="signin_feature_subscribe">Teken in op nuwe kanale</string>
-    <string name="signin_feature_like">Hou van of hou nie van video's nie</string>
     <string name="signin_feature_more">Talle ander funksies</string>
     <string name="signin_button">Meld aan</string>
     <string name="signin_screen_title">Meld aan</string>
@@ -388,12 +342,8 @@
     <string name="account_sign_out">Meld af</string>
     <string name="account_switch">Wissel rekening</string>
     <string name="switch_account_hint">Kies die rekening wat jy wil hê en maak dan hierdie skerm met die terugpyl toe — die app verfris onder die nuwe rekening.</string>
-    <string name="account_my_channel">My kanaal</string>
-    <string name="account_watch_history">Kykgeskiedenis</string>
-    <string name="account_watch_later">Kyk later</string>
     <string name="account_liked_videos">Gelaaikte video's</string>
     <string name="account_subscriptions">Intekenings</string>
-    <string name="account_library_empty">Jou biblioteek is leeg</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">Laai opdaterings outomaties af</string>
@@ -569,7 +519,6 @@
     <string name="video_details_like">Hou van</string>
     <string name="video_details_unlike">Verwyder hou van</string>
     <string name="video_details_dislike">Hou nie van nie</string>
-    <string name="video_details_sign_in_to_rate">Meld aan om hierdie video te gradeer</string>
     <string name="video_details_reply">Antwoord</string>
     <string name="video_details_reply_posted">Antwoord geplaas</string>
     <string name="video_details_edit">Wysig</string>

@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">Arakatu</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">Liburutegia</string>
-    <string name="section_play_again">Erreproduzitu berriro</string>
-    <string name="section_downloads">Deskarga-kudeatzailea</string>
     <string name="downloads_filter_all">Guztiak</string>
     <string name="downloads_filter_running">Abian</string>
     <string name="downloads_filter_waiting">Zain</string>
@@ -28,33 +24,19 @@
     <string name="menu_reveal_explorer">Erakutsi Fitxategi-arakatzailean</string>
     <string name="menu_reveal_file_manager">Erakutsi fitxategi-kudeatzailean</string>
     <string name="section_settings">Ezarpenak</string>
-    <string name="section_donate">Egin dohaintza</string>
-    <string name="section_feedback">Iritzia</string>
     <string name="coming_soon">%1$s — geroko bertsio batean helduko da</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">Hasiera</string>
-    <string name="tab_music">Musika ezaguna</string>
-    <string name="tab_recommended">Gomendatuak</string>
-    <string name="tab_top_tracks">Abesti entzunenak</string>
-    <string name="tab_account_library">Liburutegia</string>
-    <string name="discover_needs_account">%1$s: zure YouTube kontuaren isla — saioa hastearekin batera helduko da</string>
     <string name="discover_no_anonymous_home">YouTubek gomendioak egiten ditu bideo batzuk ikusi ondoren — bilatu zerbait erreproduzitzeko</string>
-    <string name="discover_no_trending">Ez dago eskualde honetarako argitaratutako zerrendarik</string>
-    <string name="discover_no_recommendations">Erreproduzitu abesti batzuk eta zure gomendioak hemen agertuko dira</string>
-    <string name="discover_no_top_tracks">Erreproduzitu bideo batzuk eta gehien entzundako abestiak hemen agertuko dira</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">Hasiera</string>
     <string name="ytmusic_tab_explore">Arakatu</string>
-    <string name="ytmusic_tab_new_releases">Berritasunak</string>
-    <string name="ytmusic_tab_charts">Zerrendak</string>
     <string name="ytmusic_tab_library">Liburutegia</string>
     <string name="ytmusic_search_hint">Bilatu abestiak, albumak, artistak</string>
     <string name="ytmusic_home_empty">Ez dago musikarik erakusteko orain — tira behera freskatzeko</string>
     <string name="ytmusic_explore_empty">Ez dago ezer arakatzeko orain — tira behera freskatzeko</string>
     <string name="ytmusic_search_empty">Ez dago emaitzarik</string>
-    <string name="ytmusic_library_empty">Zure YouTube Music liburutegia hutsik dago — gorde erreprodukzio-zerrenda eta album batzuk</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Musika-bideo ezagunak</string>
@@ -74,7 +56,6 @@
     <string name="error_generic">Arazo bat izan da (%1$s)</string>
     <string name="retry">Saiatu berriro</string>
     <string name="reload">Kargatu berriro</string>
-    <string name="search_videos">Bilatu bideoak</string>
     <string name="show_more">Erakutsi gehiago</string>
     <string name="show_more_n">Erakutsi gehiago (%1$d)</string>
     <string name="show_less">Erakutsi gutxiago</string>
@@ -108,21 +89,9 @@
     <string name="subscribed">Harpidetuta</string>
     <string name="channel_sign_in_to_subscribe">Hasi saioa kanal honetara harpidetzeko</string>
     <string name="cd_save_playlist">Gorde erreprodukzio-zerrenda</string>
-    <string name="cd_remove_playlist_from_library">Kendu liburutegitik</string>
-    <string name="playlist_sign_in_to_save">Hasi saioa erreprodukzio-zerrenda hau gordetzeko</string>
     <string name="playlist_saved">Zure liburutegian gorde da</string>
-    <string name="playlist_removed">Zure liburutegitik kendu da</string>
     <string name="menu_add_to_playlist">Gehitu erreprodukzio-zerrendara</string>
-    <string name="yt_playlist_sign_in">Hasi saioa zure YouTube erreprodukzio-zerrendak erabiltzeko</string>
-    <string name="yt_playlist_added">Hemen gehitu da: %1$s</string>
-    <string name="yt_playlist_created">Erreprodukzio-zerrenda sortu da: %1$s</string>
-    <string name="yt_playlist_privacy_public">Publikoa</string>
-    <string name="yt_playlist_privacy_unlisted">Zerrendatu gabea</string>
-    <string name="yt_playlist_privacy_private">Pribatua</string>
-    <string name="yt_playlist_from_queue">Ilarako %1$d bideo gehituko dira</string>
-    <string name="queue_save_as_yt_playlist">Gorde ilara YouTube erreprodukzio-zerrenda gisa</string>
     <string name="yt_playlist_queue_empty">Ilaran ez dago YouTube bideorik</string>
-    <string name="yt_playlist_removed_video">Erreprodukzio-zerrendatik kendu da: %1$s</string>
     <string name="cd_add_to_playlist">Gehitu erreprodukzio-zerrendara</string>
     <string name="cd_share">Partekatu</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -245,7 +214,6 @@
     <string name="playback_failed">Huts egin du (%1$s)</string>
     <string name="playback_botguard_failed">Botguard saihesteak huts egin du</string>
 
-
     <!-- Settings -->
     <string name="settings_language">Hizkuntza</string>
     <string name="settings_content_language">Edukiaren hizkuntza</string>
@@ -263,17 +231,6 @@
     <string name="settings_licenses">Kode irekiko lizentziak</string>
     <string name="settings_terms">Baldintzak eta pribatutasuna</string>
     <string name="settings_licenses_intro">YMusic kode irekikoa da GNU GPL v3.0 lizentziapean. Osagai hauek ditu:</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">Informazio anonimoa</string>
-    <string name="feedback_copy">Kopiatu</string>
-    <string name="feedback_copied">Kopiatuta</string>
-    <string name="feedback_device_id">Gailuaren IDa</string>
-    <string name="feedback_app">Aplikazioa</string>
-    <string name="feedback_engine">Motorra</string>
-    <string name="feedback_language">Hizkuntza</string>
-    <string name="feedback_github_title">Ireki arazo bat GitHub-en</string>
-    <string name="feedback_github_hint">Publikoa. Akatsetarako eta ideietarako onena — beste batzuek jarraitu eta gehitu dezakete.</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Menua</string>
@@ -327,10 +284,7 @@
     <string name="signin_enables">Saioa hasita, hauek izango dituzu:</string>
     <string name="signin_feature_home">YouTube hasierako jario pertsonalizatua</string>
     <string name="signin_feature_subscriptions">Harpidetzen jarioa</string>
-    <string name="signin_feature_playlists">Sortu erreprodukzio-zerrendak edo harpidetu haietara</string>
-    <string name="signin_feature_history">Ikusitakoen historia, gehitu bideoak Ikusteko geroago zerrendara</string>
     <string name="signin_feature_subscribe">Harpidetu kanal berrietara</string>
-    <string name="signin_feature_like">Eman atsegite edo ez-atsegite bideoei</string>
     <string name="signin_feature_more">Beste hainbat eginbide</string>
     <string name="signin_button">Hasi saioa</string>
     <string name="signin_screen_title">Hasi saioa</string>
@@ -388,12 +342,8 @@
     <string name="account_sign_out">Amaitu saioa</string>
     <string name="account_switch">Aldatu kontua</string>
     <string name="switch_account_hint">Aukeratu nahi duzun kontua eta itxi pantaila hau atzera-geziarekin — aplikazioa kontu berriarekin freskatuko da.</string>
-    <string name="account_my_channel">Nire kanala</string>
-    <string name="account_watch_history">Ikusitakoen historia</string>
-    <string name="account_watch_later">Ikusteko geroago</string>
     <string name="account_liked_videos">Atsegin ditudan bideoak</string>
     <string name="account_subscriptions">Harpidetzak</string>
-    <string name="account_library_empty">Zure liburutegia hutsik dago</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">Deskargatu eguneratzeak automatikoki</string>
@@ -569,7 +519,6 @@
     <string name="video_details_like">Atsegin dut</string>
     <string name="video_details_unlike">Kendu atsegitea</string>
     <string name="video_details_dislike">Ez dut atsegin</string>
-    <string name="video_details_sign_in_to_rate">Hasi saioa bideo hau baloratzeko</string>
     <string name="video_details_reply">Erantzun</string>
     <string name="video_details_reply_posted">Erantzuna argitaratu da</string>
     <string name="video_details_edit">Editatu</string>

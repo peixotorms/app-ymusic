@@ -4,9 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import io.ymusic.dynamicengine.DynamicEngineManager
-import io.ymusic.dynamicengine.yt.extractMusicVideoRating
 import io.ymusic.dynamicengine.yt.handleWebViewPlayNext
-import io.ymusic.dynamicengine.yt.rateMusicVideo
 import io.ymusic.imageloader.ImageLoader
 import io.ymusic.mediastore.BetterMediaStore
 import io.ymusic.player.LoopMode
@@ -38,12 +36,14 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import projectcommon.error.DISK_FULL_CODE
@@ -103,6 +103,10 @@ class AppGraph(
     val player: Player,
     val mediaStore: BetterMediaStore? = null,
     val playHistory: PlayHistoryStore? = null,
+    /** The user's own likes, Kids lists and playlists; null on a shell without one. */
+    val ownLibrary: io.ymusic.ui.ownlibrary.OwnLibraryStore? = null,
+    /** The shell's view of the network; null means always connected. */
+    val network: NetworkStatus? = null,
     /**
      * A throwaway guest launch: no sign-in, no account, no YouTube play history (Top tracks, Play
      * again) — nothing of it outlives the process. The local Library works as for anyone.
@@ -205,8 +209,6 @@ class AppGraph(
      * like [mediaStore].
      */
     val downloads: io.ymusic.download.DownloadService? = null,
-    /** The OS and CPU for the Feedback section's info (e.g. "Android 16 · arm64-v8a"); null omits them. */
-    val platformInfo: String? = null,
     /** The OS "save as" picker: a sink into the chosen file (the caller closes it), null when canceled.
      *  Null hides playlist backup. */
     val createDocument: (suspend (suggestedName: String, mimeType: String) -> okio.Sink?)? = null,
@@ -263,6 +265,9 @@ class AppGraph(
      */
     val pip = PipCoordinator(player, settings)
 
+    /** The mode on screen and the mode each queue was started in. */
+    val modes = ModeTracker(if (settings.flow(AppSettings.lastSection).value == "discover") AppMode.Video else AppMode.Music)
+
     /** Uris readable only through a temporary grant ("Open with" a file), kept out of Play again, which outlives the grant. */
     val temporaryUris = MutableStateFlow<Set<String>>(emptySet())
 
@@ -282,20 +287,20 @@ class AppGraph(
             CoroutineExceptionHandler { _, e -> logger?.fork("app")?.captureError(e, "process-scope job failed") },
     )
 
-    /** Sign-in state, one per process; probes the login on first use. */
-    internal val account by lazy { AccountController(this, processScope) }
-
-    val videoRatings by lazy {
-        VideoRatings(
-            processScope,
-            fetch = { engines.extractMusicVideoRating(it, logger) },
-            write = { id, status -> engines.rateMusicVideo(id, status, logger) },
-            currentVideoId = { (player.queue.value.currentItem as? PlayableItem.YtMedia)?.videoId },
-            logger = logger,
-        ).also { ratings ->
-            processScope.launch { account.loginEpoch.drop(1).collect { ratings.invalidate() } }
+    /** Whether the app is online, offline by the user's choice, or waiting for the network. */
+    val offline: StateFlow<OfflineState> = run {
+        val toggle = settings.flow(AppSettings.offlineLibrary)
+        val status = network
+        if (status == null) {
+            toggle.mapState { if (it) OfflineState.OfflineLibrary else OfflineState.Online }
+        } else {
+            combine(toggle, status.connected, status.airplaneMode, ::offlineStateOf)
+                .stateIn(processScope, SharingStarted.Eagerly, offlineStateOf(toggle.value, status.connected.value, status.airplaneMode.value))
         }
     }
+
+    /** Sign-in state, one per process; probes the login on first use. */
+    internal val account by lazy { AccountController(this, processScope) }
 
     /** Library scans, one per process so a scan outlives the screen and the activity that started it. */
     internal val scans by lazy { ScanController(processScope, logger?.fork("library-scan")) }
@@ -321,6 +326,11 @@ class AppGraph(
     /** Puts [uiLanguage] back as the platform locale after the system reset it (an Android system language change). */
     fun reapplyUiLanguage() = applyUiLocale(appliedUiLanguage.value)
 
+    val modeTabRequests = ModeTabRequests()
+
+    /** Emits when a connection the user did not switch off comes back. */
+    val reconnected = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
     init {
         // Settings reach the player, cache and locale here, not in App: the process also runs without the UI
         // (Android Auto, media buttons, the playback service).
@@ -332,6 +342,28 @@ class AppGraph(
             }
         }
         bindings.launch { AppSettings.retiredKeys.forEach { settings.remove(it) } }
+        ownLibrary?.let { library ->
+            bindings.launch {
+                runSuspendCatching { library.load() }
+                    .onFailure { logger?.fork("own-library")?.captureError(it, "own library failed to load") }
+            }
+        }
+        bindings.launch {
+            player.queue.map { it.queueId }.filterNotNull().distinctUntilChanged().collect { modes.onQueueStarted(it) }
+        }
+        bindings.launch {
+            var lost = false
+            offline.collect { state ->
+                if (state == OfflineState.NoNetwork) {
+                    lost = true
+                } else if (state == OfflineState.Online && lost) {
+                    lost = false
+                    reconnected.tryEmit(Unit)
+                    val stopped = (player.status.value.state as? io.ymusic.player.PlaybackState.Error)?.error
+                    if (stopped != null && stopped.canRetry) player.reload()
+                }
+            }
+        }
         bindPlayerConfig(bindings)
         bindings.launch { pip.pictureHidden.collect { player.setVideoHidden(it) } }
         bindings.launch { settings.flow(AppSettings.stableVolume).collect { player.setStableVolume(it) } }
@@ -432,6 +464,9 @@ class AppGraph(
     val localeEpoch = MutableStateFlow(0)
 
     /** App-wide reload signal (desktop F5/Cmd+R): the visible feed surface refetches. */
+    /** Null without an own library to import into. */
+    val libraryImport: LibraryImporter? by lazy { ownLibrary?.let { LibraryImporter(this, it, processScope) } }
+
     val refreshRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     fun requestRefresh() {

@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">සොයා ගන්න</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">පුස්තකාලය</string>
-    <string name="section_play_again">නැවත වාදනය</string>
-    <string name="section_downloads">බාගැනීම් කළමනාකරු</string>
     <string name="downloads_filter_all">සියල්ල</string>
     <string name="downloads_filter_running">ක්‍රියාත්මක</string>
     <string name="downloads_filter_waiting">රැඳී සිටින</string>
@@ -28,33 +24,19 @@
     <string name="menu_reveal_explorer">ගොනු ගවේෂකය තුළ පෙන්වන්න</string>
     <string name="menu_reveal_file_manager">ගොනු කළමනාකරු තුළ පෙන්වන්න</string>
     <string name="section_settings">සැකසීම්</string>
-    <string name="section_donate">පරිත්‍යාග කරන්න</string>
-    <string name="section_feedback">ප්‍රතිපෝෂණ</string>
     <string name="coming_soon">%1$s — ඉදිරි අනුවාදයකින් ලැබේ</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">මුල් පිටුව</string>
-    <string name="tab_music">ප්‍රවණතා සංගීතය</string>
-    <string name="tab_recommended">නිර්දේශිත</string>
-    <string name="tab_top_tracks">ජනප්‍රිය ගීත</string>
-    <string name="tab_account_library">පුස්තකාලය</string>
-    <string name="discover_needs_account">%1$s ඔබගේ YouTube ගිණුම පිළිබිඹු කරයි — පුරනය වීමේ විශේෂාංගය සමඟ ලැබේ</string>
     <string name="discover_no_anonymous_home">ඔබ වීඩියෝ කිහිපයක් නැරඹූ පසු YouTube නිර්දේශ කරයි — වාදනය කිරීමට යමක් සොයන්න</string>
-    <string name="discover_no_trending">මෙම කලාපය සඳහා ප්‍රකාශිත ප්‍රස්ථාර නැත</string>
-    <string name="discover_no_recommendations">ගීත කිහිපයක් වාදනය කරන්න, ඔබගේ නිර්දේශ මෙහි පෙන්වනු ඇත</string>
-    <string name="discover_no_top_tracks">වීඩියෝ කිහිපයක් වාදනය කරන්න, ඔබ වැඩිපුරම අසන ගීත මෙහි පෙන්වනු ඇත</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">මුල් පිටුව</string>
     <string name="ytmusic_tab_explore">ගවේෂණය</string>
-    <string name="ytmusic_tab_new_releases">නව නිකුතු</string>
-    <string name="ytmusic_tab_charts">ප්‍රස්ථාර</string>
     <string name="ytmusic_tab_library">පුස්තකාලය</string>
     <string name="ytmusic_search_hint">ගීත, ඇල්බම, කලාකරුවන් සොයන්න</string>
     <string name="ytmusic_home_empty">දැනට පෙන්වීමට සංගීතය නැත — නැවුම් කිරීමට පහළට අදින්න</string>
     <string name="ytmusic_explore_empty">දැනට ගවේෂණය කිරීමට කිසිවක් නැත — නැවුම් කිරීමට පහළට අදින්න</string>
     <string name="ytmusic_search_empty">ප්‍රතිඵල නැත</string>
-    <string name="ytmusic_library_empty">ඔබගේ YouTube Music පුස්තකාලය හිස්ය — ධාවන ලැයිස්තු සහ ඇල්බම කිහිපයක් සුරකින්න</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">ප්‍රවණතා සංගීත වීඩියෝ</string>
@@ -74,7 +56,6 @@
     <string name="error_generic">යමක් වැරදී ඇත (%1$s)</string>
     <string name="retry">නැවත උත්සාහ කරන්න</string>
     <string name="reload">නැවත පූරණය</string>
-    <string name="search_videos">වීඩියෝ සොයන්න</string>
     <string name="show_more">තව පෙන්වන්න</string>
     <string name="show_more_n">තව පෙන්වන්න (%1$d)</string>
     <string name="show_less">අඩුවෙන් පෙන්වන්න</string>
@@ -108,21 +89,9 @@
     <string name="subscribed">දායක වී ඇත</string>
     <string name="channel_sign_in_to_subscribe">මෙම නාලිකාවට දායක වීමට පුරන්න</string>
     <string name="cd_save_playlist">ධාවන ලැයිස්තුව සුරකින්න</string>
-    <string name="cd_remove_playlist_from_library">පුස්තකාලයෙන් ඉවත් කරන්න</string>
-    <string name="playlist_sign_in_to_save">මෙම ධාවන ලැයිස්තුව සුරැකීමට පුරන්න</string>
     <string name="playlist_saved">ඔබගේ පුස්තකාලයට සුරකින ලදී</string>
-    <string name="playlist_removed">ඔබගේ පුස්තකාලයෙන් ඉවත් කරන ලදී</string>
     <string name="menu_add_to_playlist">ධාවන ලැයිස්තුවට එක් කරන්න</string>
-    <string name="yt_playlist_sign_in">ඔබගේ YouTube ධාවන ලැයිස්තු භාවිත කිරීමට පුරන්න</string>
-    <string name="yt_playlist_added">%1$s වෙත එක් කරන ලදී</string>
-    <string name="yt_playlist_created">%1$s ධාවන ලැයිස්තුව සාදන ලදී</string>
-    <string name="yt_playlist_privacy_public">පොදු</string>
-    <string name="yt_playlist_privacy_unlisted">ලැයිස්තුගත නොකළ</string>
-    <string name="yt_playlist_privacy_private">පෞද්ගලික</string>
-    <string name="yt_playlist_from_queue">පෝලිමේ ඇති වීඩියෝ %1$d ක් එක් කෙරේ</string>
-    <string name="queue_save_as_yt_playlist">පෝලිම YouTube ධාවන ලැයිස්තුවක් ලෙස සුරකින්න</string>
     <string name="yt_playlist_queue_empty">පෝලිමේ YouTube වීඩියෝ නැත</string>
-    <string name="yt_playlist_removed_video">%1$s ධාවන ලැයිස්තුවෙන් ඉවත් කරන ලදී</string>
     <string name="cd_add_to_playlist">ධාවන ලැයිස්තුවට එක් කරන්න</string>
     <string name="cd_share">බෙදා ගන්න</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -245,7 +214,6 @@
     <string name="playback_failed">අසාර්ථකයි (%1$s)</string>
     <string name="playback_botguard_failed">Botguard මඟහැරීම අසාර්ථකයි</string>
 
-
     <!-- Settings -->
     <string name="settings_language">භාෂාව</string>
     <string name="settings_content_language">අන්තර්ගත භාෂාව</string>
@@ -263,17 +231,6 @@
     <string name="settings_licenses">විවෘත මූලාශ්‍ර බලපත්‍ර</string>
     <string name="settings_terms">නියම සහ පෞද්ගලිකත්වය</string>
     <string name="settings_licenses_intro">YMusic යනු GNU GPL v3.0 යටතේ ඇති විවෘත මූලාශ්‍ර යෙදුමකි. එයට මෙම සංරචක ඇතුළත් වේ:</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">නිර්නාමික තොරතුරු</string>
-    <string name="feedback_copy">පිටපත් කරන්න</string>
-    <string name="feedback_copied">පිටපත් කළා</string>
-    <string name="feedback_device_id">උපාංග ID</string>
-    <string name="feedback_app">යෙදුම</string>
-    <string name="feedback_engine">එන්ජිම</string>
-    <string name="feedback_language">භාෂාව</string>
-    <string name="feedback_github_title">GitHub හි ගැටලුවක් විවෘත කරන්න</string>
-    <string name="feedback_github_hint">පොදු. දෝෂ සහ අදහස් සඳහා හොඳම — අනෙක් අයට අනුගමනය කර එකතු කළ හැක.</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">මෙනුව</string>
@@ -327,10 +284,7 @@
     <string name="signin_enables">පුරනය වීමෙන් සක්‍රිය වේ:</string>
     <string name="signin_feature_home">පුද්ගලීකරණය කළ YouTube මුල් පිටු සංග්‍රහය</string>
     <string name="signin_feature_subscriptions">දායකත්ව සංග්‍රහය</string>
-    <string name="signin_feature_playlists">ධාවන ලැයිස්තු සාදන්න හෝ ඒවාට දායක වන්න</string>
-    <string name="signin_feature_history">නැරඹුම් ඉතිහාසය, පසුව නැරඹීමට වීඩියෝ එක් කරන්න</string>
     <string name="signin_feature_subscribe">නව නාලිකාවලට දායක වන්න</string>
-    <string name="signin_feature_like">වීඩියෝවලට කැමති හෝ අකමැති වන්න</string>
     <string name="signin_feature_more">තවත් බොහෝ විශේෂාංග</string>
     <string name="signin_button">පුරන්න</string>
     <string name="signin_screen_title">පුරන්න</string>
@@ -388,12 +342,8 @@
     <string name="account_sign_out">වරන්න</string>
     <string name="account_switch">ගිණුම මාරු කරන්න</string>
     <string name="switch_account_hint">ඔබට අවශ්‍ය ගිණුම තෝරා, ආපසු ඊතලයෙන් මෙම තිරය වසන්න — යෙදුම නව ගිණුම යටතේ නැවුම් වේ.</string>
-    <string name="account_my_channel">මගේ නාලිකාව</string>
-    <string name="account_watch_history">නැරඹුම් ඉතිහාසය</string>
-    <string name="account_watch_later">පසුව නරඹන්න</string>
     <string name="account_liked_videos">කැමති වූ වීඩියෝ</string>
     <string name="account_subscriptions">දායකත්ව</string>
-    <string name="account_library_empty">ඔබගේ පුස්තකාලය හිස්ය</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">යාවත්කාලීන ස්වයංක්‍රීයව බාගන්න</string>
@@ -569,7 +519,6 @@
     <string name="video_details_like">කැමතියි</string>
     <string name="video_details_unlike">කැමැත්ත ඉවත් කරන්න</string>
     <string name="video_details_dislike">අකමැතියි</string>
-    <string name="video_details_sign_in_to_rate">මෙම වීඩියෝව ශ්‍රේණිගත කිරීමට පුරන්න</string>
     <string name="video_details_reply">පිළිතුරු දෙන්න</string>
     <string name="video_details_reply_posted">පිළිතුර පළ කරන ලදී</string>
     <string name="video_details_edit">සංස්කරණය</string>

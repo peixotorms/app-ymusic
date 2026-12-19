@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">Objavovať</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">Knižnica</string>
-    <string name="section_play_again">Prehrať znova</string>
-    <string name="section_downloads">Správca sťahovania</string>
     <string name="downloads_filter_all">Všetko</string>
     <string name="downloads_filter_running">Prebieha</string>
     <string name="downloads_filter_waiting">Čaká</string>
@@ -28,33 +24,19 @@
     <string name="menu_reveal_explorer">Zobraziť v Prieskumníkovi</string>
     <string name="menu_reveal_file_manager">Zobraziť v správcovi súborov</string>
     <string name="section_settings">Nastavenia</string>
-    <string name="section_donate">Podporiť</string>
-    <string name="section_feedback">Spätná väzba</string>
     <string name="coming_soon">%1$s — príde v niektorej z ďalších verzií</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">Domov</string>
-    <string name="tab_music">Populárna hudba</string>
-    <string name="tab_recommended">Odporúčané</string>
-    <string name="tab_top_tracks">Najpočúvanejšie</string>
-    <string name="tab_account_library">Knižnica</string>
-    <string name="discover_needs_account">%1$s zrkadlí váš účet YouTube — bude dostupné s prihlásením</string>
     <string name="discover_no_anonymous_home">YouTube začne odporúčať, keď si pozriete pár videí — skúste niečo vyhľadať</string>
-    <string name="discover_no_trending">Pre tento región nie sú zverejnené žiadne rebríčky</string>
-    <string name="discover_no_recommendations">Prehrajte pár skladieb a vaše odporúčania sa zobrazia tu</string>
-    <string name="discover_no_top_tracks">Prehrajte nejaké videá a vaše najpočúvanejšie skladby sa zobrazia tu</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">Domov</string>
     <string name="ytmusic_tab_explore">Preskúmať</string>
-    <string name="ytmusic_tab_new_releases">Novinky</string>
-    <string name="ytmusic_tab_charts">Rebríčky</string>
     <string name="ytmusic_tab_library">Knižnica</string>
     <string name="ytmusic_search_hint">Hľadať skladby, albumy, interpretov</string>
     <string name="ytmusic_home_empty">Momentálne tu nie je žiadna hudba — potiahnutím obnovíte</string>
     <string name="ytmusic_explore_empty">Momentálne tu nie je čo preskúmať — potiahnutím obnovíte</string>
     <string name="ytmusic_search_empty">Žiadne výsledky</string>
-    <string name="ytmusic_library_empty">Vaša knižnica YouTube Music je prázdna — uložte si nejaké playlisty a albumy</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Populárne hudobné videá</string>
@@ -74,7 +56,6 @@
     <string name="error_generic">Niečo sa pokazilo (%1$s)</string>
     <string name="retry">Skúsiť znova</string>
     <string name="reload">Načítať znova</string>
-    <string name="search_videos">Hľadať videá</string>
     <string name="show_more">Zobraziť viac</string>
     <string name="show_more_n">Zobraziť viac (%1$d)</string>
     <string name="show_less">Zobraziť menej</string>
@@ -108,21 +89,9 @@
     <string name="subscribed">Odoberané</string>
     <string name="channel_sign_in_to_subscribe">Prihláste sa a odoberajte tento kanál</string>
     <string name="cd_save_playlist">Uložiť playlist</string>
-    <string name="cd_remove_playlist_from_library">Odstrániť z knižnice</string>
-    <string name="playlist_sign_in_to_save">Prihláste sa a uložte si tento playlist</string>
     <string name="playlist_saved">Uložené do knižnice</string>
-    <string name="playlist_removed">Odstránené z knižnice</string>
     <string name="menu_add_to_playlist">Pridať do playlistu</string>
-    <string name="yt_playlist_sign_in">Prihláste sa a používajte svoje playlisty YouTube</string>
-    <string name="yt_playlist_added">Pridané do %1$s</string>
-    <string name="yt_playlist_created">Vytvorený playlist %1$s</string>
-    <string name="yt_playlist_privacy_public">Verejný</string>
-    <string name="yt_playlist_privacy_unlisted">Nezverejnený</string>
-    <string name="yt_playlist_privacy_private">Súkromný</string>
-    <string name="yt_playlist_from_queue">Počet videí z radu, ktoré sa pridajú: %1$d</string>
-    <string name="queue_save_as_yt_playlist">Uložiť rad ako playlist YouTube</string>
     <string name="yt_playlist_queue_empty">V rade nie sú žiadne videá z YouTube</string>
-    <string name="yt_playlist_removed_video">%1$s odstránené z playlistu</string>
     <string name="cd_add_to_playlist">Pridať do playlistu</string>
     <string name="cd_share">Zdieľať</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -255,7 +224,6 @@
     <string name="playback_failed">Chyba (%1$s)</string>
     <string name="playback_botguard_failed">Obídenie Botguardu zlyhalo</string>
 
-
     <!-- Settings -->
     <string name="settings_language">Jazyk</string>
     <string name="settings_content_language">Jazyk obsahu</string>
@@ -273,17 +241,6 @@
     <string name="settings_licenses">Licencie open source</string>
     <string name="settings_terms">Podmienky a súkromie</string>
     <string name="settings_licenses_intro">YMusic je open source pod licenciou GNU GPL v3.0. Obsahuje tieto komponenty:</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">Anonymné údaje</string>
-    <string name="feedback_copy">Kopírovať</string>
-    <string name="feedback_copied">Skopírované</string>
-    <string name="feedback_device_id">ID zariadenia</string>
-    <string name="feedback_app">Aplikácia</string>
-    <string name="feedback_engine">Engine</string>
-    <string name="feedback_language">Jazyk</string>
-    <string name="feedback_github_title">Založiť issue na GitHube</string>
-    <string name="feedback_github_hint">Verejné. Najlepšie pre chyby a nápady — ostatní ich môžu sledovať a dopĺňať.</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Ponuka</string>
@@ -337,10 +294,7 @@
     <string name="signin_enables">Prihlásenie vám umožní:</string>
     <string name="signin_feature_home">Prispôsobený domovský feed YouTube</string>
     <string name="signin_feature_subscriptions">Feed odberov</string>
-    <string name="signin_feature_playlists">Vytváranie a odoberanie playlistov</string>
-    <string name="signin_feature_history">História pozerania, pridávanie videí do Pozrieť neskôr</string>
     <string name="signin_feature_subscribe">Odoberanie nových kanálov</string>
-    <string name="signin_feature_like">Hodnotenie videí palcom hore či dole</string>
     <string name="signin_feature_more">Mnoho ďalších funkcií</string>
     <string name="signin_button">Prihlásiť sa</string>
     <string name="signin_screen_title">Prihlásenie</string>
@@ -398,12 +352,8 @@
     <string name="account_sign_out">Odhlásiť sa</string>
     <string name="account_switch">Prepnúť účet</string>
     <string name="switch_account_hint">Vyberte požadovaný účet a potom túto obrazovku zatvorte šípkou späť — aplikácia sa obnoví pod novým účtom.</string>
-    <string name="account_my_channel">Môj kanál</string>
-    <string name="account_watch_history">História pozerania</string>
-    <string name="account_watch_later">Pozrieť neskôr</string>
     <string name="account_liked_videos">Obľúbené videá</string>
     <string name="account_subscriptions">Odbery</string>
-    <string name="account_library_empty">Vaša knižnica je prázdna</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">Sťahovať aktualizácie automaticky</string>
@@ -587,7 +537,6 @@
     <string name="video_details_like">Páči sa mi to</string>
     <string name="video_details_unlike">Zrušiť označenie Páči sa mi</string>
     <string name="video_details_dislike">Nepáči sa mi to</string>
-    <string name="video_details_sign_in_to_rate">Prihláste sa a ohodnoťte toto video</string>
     <string name="video_details_reply">Odpovedať</string>
     <string name="video_details_reply_posted">Odpoveď uverejnená</string>
     <string name="video_details_edit">Upraviť</string>

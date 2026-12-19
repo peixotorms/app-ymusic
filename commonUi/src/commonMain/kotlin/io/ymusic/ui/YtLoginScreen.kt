@@ -62,11 +62,9 @@ import io.ymusic.ui.resources.cd_close
 import io.ymusic.ui.resources.dialog_ok_done
 import io.ymusic.ui.resources.signin_button
 import io.ymusic.ui.resources.signin_enables
-import io.ymusic.ui.resources.signin_feature_history
 import io.ymusic.ui.resources.signin_feature_home
-import io.ymusic.ui.resources.signin_feature_like
+import io.ymusic.ui.resources.signin_feature_import
 import io.ymusic.ui.resources.signin_feature_more
-import io.ymusic.ui.resources.signin_feature_playlists
 import io.ymusic.ui.resources.signin_feature_subscribe
 import io.ymusic.ui.resources.signin_feature_subscriptions
 import io.ymusic.ui.resources.signin_preface_subtitle
@@ -533,12 +531,7 @@ internal fun LoginPreface(onSignIn: () -> Unit) {
 private val LOGIN_FEATURES = listOf(
     Res.string.signin_feature_home,
     Res.string.signin_feature_subscriptions,
-    Res.string.signin_feature_playlists,
-    Res.string.signin_feature_history,
+    Res.string.signin_feature_import,
     Res.string.signin_feature_subscribe,
-    Res.string.signin_feature_like,
     Res.string.signin_feature_more,
 )
-
-// The signed-in Account tab is AccountLibraryScreen (AccountLibrary.kt) — the account card plus
-// the engine's library feed.

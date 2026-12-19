@@ -4,11 +4,7 @@
     <string name="badge_premium">PREMIUM</string>
 
     <!-- Drawer sections -->
-    <string name="section_discover">Discover</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">Library</string>
-    <string name="section_play_again">Play again</string>
-    <string name="section_downloads">Download manager</string>
     <string name="downloads_filter_all">All</string>
     <string name="downloads_filter_running">Running</string>
     <string name="downloads_filter_waiting">Waiting</string>
@@ -68,34 +64,19 @@
     <string name="download_location_prompt_message">Save downloads to “%1$s”? You can change this in Settings.</string>
     <string name="section_settings">Settings</string>
     <string name="section_catalogue">UI catalogue</string>
-    <string name="section_donate">Donate</string>
-    <string name="section_telegram">Telegram announcements</string>
-    <string name="section_feedback">Feedback</string>
     <string name="coming_soon">%1$s — coming in a later milestone</string>
 
-    <!-- Discover tabs -->
+    <!-- Mode tabs -->
     <string name="tab_home">Home</string>
-    <string name="tab_music">Trending music</string>
-    <string name="tab_recommended">Recommended</string>
-    <string name="tab_top_tracks">Top tracks</string>
-    <string name="tab_account_library">Library</string>
-    <string name="discover_needs_account">%1$s mirrors your YouTube account — coming with sign-in</string>
     <string name="discover_no_anonymous_home">YouTube recommends once you've watched a few videos — search for something to play</string>
-    <string name="discover_no_trending">No charts published for this region</string>
-    <string name="discover_no_recommendations">Play a few songs and your recommendations will show up here</string>
-    <string name="discover_no_top_tracks">Play some videos and your most-listened tracks will show up here</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">Home</string>
     <string name="ytmusic_tab_explore">Explore</string>
-    <string name="ytmusic_tab_new_releases">New releases</string>
-    <string name="ytmusic_tab_charts">Charts</string>
     <string name="ytmusic_tab_library">Library</string>
     <string name="ytmusic_search_hint">Search songs, albums, artists</string>
     <string name="ytmusic_home_empty">No music to show right now — pull to refresh</string>
     <string name="ytmusic_explore_empty">Nothing to explore right now — pull to refresh</string>
     <string name="ytmusic_search_empty">No results</string>
-    <string name="ytmusic_library_empty">Your YouTube Music library is empty — save some playlists and albums</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Trending Music Videos</string>
@@ -116,7 +97,6 @@
     <string name="startup_failed">Startup failed: %1$s</string>
     <string name="retry">Retry</string>
     <string name="reload">Reload</string>
-    <string name="search_videos">Search videos</string>
     <string name="show_more">Show more</string>
     <string name="show_more_n">Show more (%1$d)</string>
     <string name="show_less">Show less</string>
@@ -150,21 +130,9 @@
     <string name="subscribed">Subscribed</string>
     <string name="channel_sign_in_to_subscribe">Sign in to subscribe to this channel</string>
     <string name="cd_save_playlist">Save playlist</string>
-    <string name="cd_remove_playlist_from_library">Remove from library</string>
-    <string name="playlist_sign_in_to_save">Sign in to save this playlist</string>
     <string name="playlist_saved">Saved to your library</string>
-    <string name="playlist_removed">Removed from your library</string>
     <string name="menu_add_to_playlist">Add to playlist</string>
-    <string name="yt_playlist_sign_in">Sign in to use your YouTube playlists</string>
-    <string name="yt_playlist_added">Added to %1$s</string>
-    <string name="yt_playlist_created">Created playlist %1$s</string>
-    <string name="yt_playlist_privacy_public">Public</string>
-    <string name="yt_playlist_privacy_unlisted">Unlisted</string>
-    <string name="yt_playlist_privacy_private">Private</string>
-    <string name="yt_playlist_from_queue">%1$d videos from the queue will be added</string>
-    <string name="queue_save_as_yt_playlist">Save queue as YouTube playlist</string>
     <string name="yt_playlist_queue_empty">The queue has no YouTube videos</string>
-    <string name="yt_playlist_removed_video">Removed %1$s from the playlist</string>
     <string name="cd_add_to_playlist">Add to playlist</string>
     <string name="cd_share">Share</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -304,7 +272,6 @@
     <string name="playback_botguard_failed">Botguard bypass failure</string>
     <string name="menu_reload_player">Reload player</string>
 
-
     <!-- Settings -->
     <string name="settings_language">Language</string>
     <string name="settings_content_language">Content language</string>
@@ -328,17 +295,6 @@
     <string name="settings_versions_engine">EngineJs %1$s</string>
     <string name="settings_versions_player">PlayerJs %1$s</string>
     <string name="settings_licenses_intro">YMusic is open source under the GNU GPL v3.0. It includes these components:</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">Anonymous info</string>
-    <string name="feedback_copy">Copy</string>
-    <string name="feedback_copied">Copied</string>
-    <string name="feedback_device_id">Device ID</string>
-    <string name="feedback_app">App</string>
-    <string name="feedback_engine">Engine</string>
-    <string name="feedback_language">Language</string>
-    <string name="feedback_github_title">Open an issue on GitHub</string>
-    <string name="feedback_github_hint">Public. Best for bugs and ideas — others can follow and add to it.</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Menu</string>
@@ -399,10 +355,8 @@
     <string name="signin_enables">Signing in enables:</string>
     <string name="signin_feature_home">Personalized YouTube home feed</string>
     <string name="signin_feature_subscriptions">Subscriptions feed</string>
-    <string name="signin_feature_playlists">Create or subscribe to playlists</string>
-    <string name="signin_feature_history">Watch history, add videos to watch later</string>
+    <string name="signin_feature_import">Import your likes and playlists</string>
     <string name="signin_feature_subscribe">Subscribe to new channels</string>
-    <string name="signin_feature_like">Like or dislike videos</string>
     <string name="signin_feature_more">Numerous other features</string>
     <string name="signin_button">Sign in</string>
     <string name="signin_screen_title">Sign in</string>
@@ -461,12 +415,8 @@
     <string name="account_sign_out">Sign out</string>
     <string name="account_switch">Switch account</string>
     <string name="switch_account_hint">Pick the account you want, then close this screen with the back arrow — the app refreshes under the new account.</string>
-    <string name="account_my_channel">My channel</string>
-    <string name="account_watch_history">Watch history</string>
-    <string name="account_watch_later">Watch later</string>
     <string name="account_liked_videos">Liked videos</string>
     <string name="account_subscriptions">Subscriptions</string>
-    <string name="account_library_empty">Your library is empty</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">Download updates automatically</string>
@@ -677,7 +627,6 @@
     <string name="video_details_like">Like</string>
     <string name="video_details_unlike">Unlike</string>
     <string name="video_details_dislike">Dislike</string>
-    <string name="video_details_sign_in_to_rate">Sign in to rate this video</string>
     <string name="video_details_reply">Reply</string>
     <string name="video_details_reply_posted">Reply posted</string>
     <string name="video_details_edit">Edit</string>
@@ -865,4 +814,61 @@
     <string name="downloads_cancel_selected_message">What was downloaded so far is deleted.</string>
     <string name="downloads_cancel_selected_keep">Keep</string>
     <string name="data_dir_unusable">YMusic can't open its data folder, %1$s. Make sure it's a folder you can write to, then open YMusic again. (%2$s)</string>
+
+    <!-- Modes, the own library, offline, Account -->
+    <string name="section_youtube">YouTube</string>
+    <string name="section_jellyfin">Jellyfin</string>
+    <string name="section_radio">Radio</string>
+    <string name="section_account">Account</string>
+    <string name="drawer_group_modes">Modes</string>
+    <string name="drawer_group_app">App</string>
+    <string name="drawer_offline_library">Offline library</string>
+    <string name="drawer_later">Later</string>
+    <string name="mode_tab_new">New</string>
+    <string name="mode_tab_shorts">Shorts</string>
+    <string name="mode_tab_downloads">Downloads</string>
+    <string name="mode_tab_history">History</string>
+    <string name="own_liked_music">Liked music</string>
+    <string name="own_kids">Kids</string>
+    <string name="own_add_to_kids">Add to Kids</string>
+    <string name="own_remove_from_kids">Remove from Kids</string>
+    <string name="own_added_to">Added to %1$s</string>
+    <string name="own_removed_from">Removed from %1$s</string>
+    <string name="own_hidden_playlists">Hidden</string>
+    <string name="own_show_playlist">Show this playlist</string>
+    <string name="own_files_on_device">Files on this device</string>
+    <string name="own_list_empty">Nothing here yet</string>
+    <string name="own_list_empty_offline">Nothing from this list is downloaded</string>
+    <string name="own_shuffle_empty">Nothing to shuffle yet</string>
+    <string name="own_move_to_playlist">Move to playlist</string>
+    <string name="own_source_app">App</string>
+    <string name="own_source_mixed">Mixed</string>
+    <string name="own_library_error">Your library could not be updated (%1$s)</string>
+    <plurals name="n_videos">
+        <item quantity="one">%1$d video</item>
+        <item quantity="other">%1$d videos</item>
+    </plurals>
+    <string name="offline_title">You are offline</string>
+    <string name="offline_message">%1$s needs a connection.</string>
+    <string name="offline_open_downloads">Open Downloads</string>
+    <string name="network_unavailable">Network not available</string>
+    <string name="history_recent">Recent</string>
+    <string name="history_most_played">Most played</string>
+    <string name="history_queues">Queues</string>
+    <string name="history_empty">Nothing played yet</string>
+    <string name="queue_save_as_playlist">Save queue as playlist</string>
+    <string name="shorts_empty">No Shorts yet. They come from the channels you follow or have liked videos from.</string>
+    <string name="account_connection">YouTube and YT Music</string>
+    <string name="account_not_connected">Sign in to see your recommendations and to import your likes and playlists.</string>
+    <string name="account_import_title">Import likes and playlists</string>
+    <string name="account_import_hint">Copies them from YouTube and YT Music into this app. Nothing is changed there.</string>
+    <string name="account_import_now">Import now</string>
+    <string name="account_import_running">Importing…</string>
+    <string name="account_import_never">Never imported</string>
+    <string name="account_import_last">Last import: %1$s</string>
+    <string name="account_import_failed">The last import did not finish (%1$s)</string>
+    <string name="account_sync_title">Sync server</string>
+    <string name="account_sync_url">Server address</string>
+    <string name="account_sync_key">API key</string>
+    <string name="account_sync_pending">The server is not available yet. Changes waiting to be sent: %1$d</string>
 </resources>

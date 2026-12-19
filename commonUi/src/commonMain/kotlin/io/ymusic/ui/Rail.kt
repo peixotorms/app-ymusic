@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -35,6 +36,7 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -55,6 +57,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusDirection
@@ -66,6 +69,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -87,6 +91,7 @@ import io.ymusic.ui.resources.cd_next
 import io.ymusic.ui.resources.cd_pause
 import io.ymusic.ui.resources.cd_play
 import io.ymusic.ui.resources.cd_stop_dismiss
+import io.ymusic.ui.resources.drawer_offline_library
 import org.jetbrains.compose.resources.stringResource
 
 private val RailMinWindowWidth = 750.dp
@@ -172,6 +177,7 @@ internal class RailContent(
     val onCheckUpdate: (() -> Unit)?,
     val websiteUrl: String,
     val onSelect: (AppSection) -> Unit,
+    val offlineLibrary: OfflineLibraryToggle? = null,
 )
 
 /**
@@ -537,12 +543,16 @@ private fun ColumnScope.RailSections(
                 Modifier.fillMaxWidth().padding(horizontal = DesignSpacing.Space8),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) { header() }
-            rail.sections.groupBy { it.group }.entries.forEachIndexed { index, (_, sections) ->
+            rail.sections.groupBy { it.group }.entries.forEachIndexed { index, (group, sections) ->
                 if (index > 0) {
                     HorizontalDivider(
                         color = DesignColors.Divider,
                         modifier = Modifier.padding(horizontal = if (expanded) 0.dp else DesignSpacing.Space8, vertical = DesignSpacing.Space4),
                     )
+                }
+                if (expanded) DrawerGroupTitles.getOrNull(group)?.let { DrawerGroupTitle(stringResource(it), RailExpandedIconStart) }
+                if (group == 1 && rail.offlineLibrary != null) {
+                    if (expanded) DrawerOfflineToggle(rail.offlineLibrary, RailExpandedIconStart) else RailOfflineItem(rail.offlineLibrary)
                 }
                 sections.forEach { section ->
                     val active = section == rail.section
@@ -565,6 +575,21 @@ private fun ColumnScope.RailSections(
 }
 
 @Composable
+private fun RailOfflineItem(toggle: OfflineLibraryToggle) {
+    val label = stringResource(Res.string.drawer_offline_library)
+    Box(
+        Modifier.size(RailItemTarget)
+            .clip(RailItemShape)
+            .toggleable(toggle.on, role = Role.Switch, onValueChange = toggle.set)
+            .semantics { contentDescription = label }
+            .background(if (toggle.on) MaterialTheme.colorScheme.primaryContainer else Color.Transparent),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Icons.Outlined.CloudOff, null, Modifier.size(DesignSpacing.Space24), tint = if (toggle.on) DesignColors.Accent else DesignColors.Ink)
+    }
+}
+
+@Composable
 private fun RailIconItem(section: AppSection, active: Boolean, focusRequester: FocusRequester?, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val label = stringResource(section.label)
@@ -572,7 +597,8 @@ private fun RailIconItem(section: AppSection, active: Boolean, focusRequester: F
         Modifier.size(RailItemTarget)
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .clip(RailItemShape)
-            .clickable(onClick = onClick)
+            .clickable(enabled = section.available, onClick = onClick)
+            .alpha(if (section.available) 1f else DisabledSectionAlpha)
             .semantics {
                 selected = active
                 contentDescription = label

@@ -1,10 +1,6 @@
 <resources>
     <!-- Drawer sections -->
-    <string name="section_discover">ディスカバー</string>
     <string name="section_yt_music">YT Music</string>
-    <string name="section_library">ライブラリ</string>
-    <string name="section_play_again">もう一度再生</string>
-    <string name="section_downloads">ダウンロードマネージャー</string>
     <string name="downloads_filter_all">すべて</string>
     <string name="downloads_filter_running">実行中</string>
     <string name="downloads_filter_waiting">待機中</string>
@@ -28,33 +24,19 @@
     <string name="menu_reveal_explorer">エクスプローラーで表示</string>
     <string name="menu_reveal_file_manager">ファイルマネージャーで表示</string>
     <string name="section_settings">設定</string>
-    <string name="section_donate">寄付</string>
-    <string name="section_feedback">フィードバック</string>
     <string name="coming_soon">%1$s — 今後のアップデートで対応予定</string>
 
     <!-- Discover tabs -->
     <string name="tab_home">ホーム</string>
-    <string name="tab_music">急上昇の音楽</string>
-    <string name="tab_recommended">おすすめ</string>
-    <string name="tab_top_tracks">トップトラック</string>
-    <string name="tab_account_library">ライブラリ</string>
-    <string name="discover_needs_account">%1$s は YouTube アカウントと連動します — サインイン機能と共に提供予定</string>
     <string name="discover_no_anonymous_home">動画をいくつか視聴すると YouTube がおすすめを表示します — まずは何か検索して再生してください</string>
-    <string name="discover_no_trending">この地域のチャートは公開されていません</string>
-    <string name="discover_no_recommendations">曲をいくつか再生すると、ここにおすすめが表示されます</string>
-    <string name="discover_no_top_tracks">動画を再生すると、よく聴くトラックがここに表示されます</string>
 
     <!-- YT Music -->
-    <string name="ytmusic_tab_home">ホーム</string>
     <string name="ytmusic_tab_explore">探索</string>
-    <string name="ytmusic_tab_new_releases">新着リリース</string>
-    <string name="ytmusic_tab_charts">チャート</string>
     <string name="ytmusic_tab_library">ライブラリ</string>
     <string name="ytmusic_search_hint">曲、アルバム、アーティストを検索</string>
     <string name="ytmusic_home_empty">表示できる音楽がありません — 引っ張って更新</string>
     <string name="ytmusic_explore_empty">探索できるものがありません — 引っ張って更新</string>
     <string name="ytmusic_search_empty">結果なし</string>
-    <string name="ytmusic_library_empty">YouTube Music ライブラリは空です — プレイリストやアルバムを保存しましょう</string>
 
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">急上昇のミュージックビデオ</string>
@@ -74,7 +56,6 @@
     <string name="error_generic">問題が発生しました（%1$s）</string>
     <string name="retry">再試行</string>
     <string name="reload">再読み込み</string>
-    <string name="search_videos">動画を検索</string>
     <string name="show_more">もっと見る</string>
     <string name="show_more_n">もっと見る（%1$d）</string>
     <string name="show_less">一部を表示</string>
@@ -108,21 +89,9 @@
     <string name="subscribed">登録済み</string>
     <string name="channel_sign_in_to_subscribe">このチャンネルを登録するにはサインインしてください</string>
     <string name="cd_save_playlist">プレイリストを保存</string>
-    <string name="cd_remove_playlist_from_library">ライブラリから削除</string>
-    <string name="playlist_sign_in_to_save">このプレイリストを保存するにはサインインしてください</string>
     <string name="playlist_saved">ライブラリに保存しました</string>
-    <string name="playlist_removed">ライブラリから削除しました</string>
     <string name="menu_add_to_playlist">プレイリストに追加</string>
-    <string name="yt_playlist_sign_in">YouTube のプレイリストを使うにはサインインしてください</string>
-    <string name="yt_playlist_added">%1$s に追加しました</string>
-    <string name="yt_playlist_created">プレイリスト %1$s を作成しました</string>
-    <string name="yt_playlist_privacy_public">公開</string>
-    <string name="yt_playlist_privacy_unlisted">限定公開</string>
-    <string name="yt_playlist_privacy_private">非公開</string>
-    <string name="yt_playlist_from_queue">キューの動画 %1$d 本が追加されます</string>
-    <string name="queue_save_as_yt_playlist">キューを YouTube プレイリストとして保存</string>
     <string name="yt_playlist_queue_empty">キューに YouTube 動画がありません</string>
-    <string name="yt_playlist_removed_video">%1$s をプレイリストから削除しました</string>
     <string name="cd_add_to_playlist">プレイリストに追加</string>
     <string name="cd_share">共有</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -240,7 +209,6 @@
     <string name="playback_failed">失敗しました（%1$s）</string>
     <string name="playback_botguard_failed">Botguard の回避に失敗しました</string>
 
-
     <!-- Settings -->
     <string name="settings_language">言語</string>
     <string name="settings_content_language">コンテンツの言語</string>
@@ -258,17 +226,6 @@
     <string name="settings_licenses">オープンソースライセンス</string>
     <string name="settings_terms">利用規約とプライバシー</string>
     <string name="settings_licenses_intro">YMusic は GNU GPL v3.0 のもとで公開されているオープンソースです。以下のコンポーネントを含みます：</string>
-
-    <!-- Feedback -->
-    <string name="feedback_info_title">匿名情報</string>
-    <string name="feedback_copy">コピー</string>
-    <string name="feedback_copied">コピーしました</string>
-    <string name="feedback_device_id">デバイス ID</string>
-    <string name="feedback_app">アプリ</string>
-    <string name="feedback_engine">エンジン</string>
-    <string name="feedback_language">言語</string>
-    <string name="feedback_github_title">GitHub で Issue を作成</string>
-    <string name="feedback_github_hint">公開。バグやアイデアに最適 — 他のユーザーもフォローや追記ができます。</string>
 
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">メニュー</string>
@@ -322,10 +279,7 @@
     <string name="signin_enables">サインインすると次のことが可能になります：</string>
     <string name="signin_feature_home">あなたに合わせた YouTube ホームフィード</string>
     <string name="signin_feature_subscriptions">登録チャンネルのフィード</string>
-    <string name="signin_feature_playlists">プレイリストの作成・保存</string>
-    <string name="signin_feature_history">再生履歴の確認・動画を「後で見る」に追加</string>
     <string name="signin_feature_subscribe">新しいチャンネルを登録</string>
-    <string name="signin_feature_like">動画を高評価または低評価</string>
     <string name="signin_feature_more">その他多数の機能</string>
     <string name="signin_button">サインイン</string>
     <string name="signin_screen_title">サインイン</string>
@@ -383,12 +337,8 @@
     <string name="account_sign_out">サインアウト</string>
     <string name="account_switch">アカウントを切り替え</string>
     <string name="switch_account_hint">使用するアカウントを選び、戻る矢印でこの画面を閉じてください — アプリが新しいアカウントで更新されます。</string>
-    <string name="account_my_channel">マイチャンネル</string>
-    <string name="account_watch_history">再生履歴</string>
-    <string name="account_watch_later">後で見る</string>
     <string name="account_liked_videos">高く評価した動画</string>
     <string name="account_subscriptions">登録チャンネル</string>
-    <string name="account_library_empty">ライブラリは空です</string>
 
     <!-- Updates -->
     <string name="settings_auto_update">アップデートを自動でダウンロード</string>
@@ -560,7 +510,6 @@
     <string name="video_details_like">高評価</string>
     <string name="video_details_unlike">高評価を取り消す</string>
     <string name="video_details_dislike">低評価</string>
-    <string name="video_details_sign_in_to_rate">この動画を評価するにはサインインしてください</string>
     <string name="video_details_reply">返信</string>
     <string name="video_details_reply_posted">返信を投稿しました</string>
     <string name="video_details_edit">編集</string>

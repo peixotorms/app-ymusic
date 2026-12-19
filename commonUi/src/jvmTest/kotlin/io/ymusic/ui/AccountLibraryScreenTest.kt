@@ -5,13 +5,9 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import io.ymusic.dynamicengine.DynamicEngineManager
@@ -22,10 +18,6 @@ import io.ymusic.settings.InMemorySettingsStore
 import kmphttp.CookieBuilder
 import kmphttp.saveFromResponse
 import kmphttp.toHttpUrl
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import java.util.Locale
 import java.util.concurrent.CopyOnWriteArrayList
@@ -163,56 +155,12 @@ class AccountLibraryScreenTest {
         runBlocking { engines.start() }
         try {
             runComposeUiTest {
-                setContent { App(AppGraph(settings = InMemorySettingsStore(), engines = engines, player = StubPlayer(), playerSurface = {}), androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(AppSection.Discover) }) }
-                onNode(hasActionLabel("Library") and hasTabRole).performClick()
+                setContent { App(AppGraph(settings = InMemorySettingsStore(), engines = engines, player = StubPlayer(), playerSurface = {}), androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(AppSection.YouTube) }) }
+                onNode(hasActionLabel("Subscriptions") and hasTabRole).performClick()
                 waitUntilAtLeastOneExists(hasText("Sign in with YouTube"), 20_000)
                 onAllNodesWithText("Watch history").assertCountEquals(0)
             }
         } finally {
-            runBlocking { engines.close() }
-        }
-    }
-
-    @Test
-    fun account_tab_renders_header_nav_rows_and_library_feed() {
-        Locale.setDefault(Locale.ENGLISH)
-        val bodies = CopyOnWriteArrayList<String>()
-        val client = libraryClient(bodies)
-        signIn(client)
-        val engines = DynamicEngineManager(client, appVersion = 1, jsSource = embeddedEngineJsSource())
-        runBlocking { engines.start() }
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        try {
-            runComposeUiTest {
-                setContent { App(AppGraph(settings = InMemorySettingsStore(), engines = engines, player = StubPlayer(), playerSurface = {}), androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(AppSection.Discover) }) }
-                onNode(hasActionLabel("Library") and hasTabRole).performClick()
-
-                // The account card (from account_menu) over the cookie gate.
-                waitUntilAtLeastOneExists(hasText("Mock Account"), 20_000)
-                onNodeWithText("mock@test.dev").assertExists()
-
-                // The fixed nav rows ("Watch later"/"Liked videos" recur as feed section headers).
-                onNodeWithText("My channel").assertExists()
-                onNodeWithText("Watch history").assertExists()
-                assertTrue(onAllNodesWithText("Watch later").fetchSemanticsNodes().isNotEmpty())
-                assertTrue(onAllNodesWithText("Liked videos").fetchSemanticsNodes().isNotEmpty())
-
-                // The feed below leads with the playlists (privacy line) and their View-all CTA.
-                waitUntilAtLeastOneExists(hasText("Playlists"), 20_000)
-                assertTrue(onAllNodesWithText("View all").fetchSemanticsNodes().isNotEmpty())
-                onAllNodes(hasScrollAction()).onFirst()
-                    .performScrollToNode(hasText("Private · Playlist", substring = true))
-                waitUntilAtLeastOneExists(hasText("Private · Playlist", substring = true), 20_000)
-
-                // The Watch history nav row opens the GENERIC feed page — the FEhistory browse
-                // fires and no channel chrome (Subscribe) appears.
-                onNodeWithText("Watch history").performClick()
-                waitUntilAtLeastOneExists(hasText("Watch history"), 20_000)
-                waitUntil(timeoutMillis = 20_000) { bodies.any { it.contains("FEhistory") } }
-                onAllNodesWithText("Subscribe").assertCountEquals(0)
-            }
-        } finally {
-            scope.cancel()
             runBlocking { engines.close() }
         }
     }

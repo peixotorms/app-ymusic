@@ -14,7 +14,7 @@ class DrawerCatalogueTest {
         runComposeUiTest {
             setContent {
                 YMusicTheme {
-                    AppDrawer(AppSection.Discover, appVersion = null, onSelect = {}, showCatalogue = true)
+                    AppDrawer(AppSection.YouTube, appVersion = null, onSelect = {}, showCatalogue = true)
                 }
             }
             onNodeWithText("UI catalogue").assertExists()
@@ -22,7 +22,7 @@ class DrawerCatalogueTest {
         runComposeUiTest {
             setContent {
                 YMusicTheme {
-                    AppDrawer(AppSection.Discover, appVersion = null, onSelect = {}, showCatalogue = false)
+                    AppDrawer(AppSection.YouTube, appVersion = null, onSelect = {}, showCatalogue = false)
                 }
             }
             onNodeWithText("UI catalogue").assertDoesNotExist()

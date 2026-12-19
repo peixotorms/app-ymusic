@@ -20,7 +20,7 @@ import kotlin.test.Test
 
 /**
  * A scan is app-level, not Library-level: starting one in the Folders tab and then navigating to
- * Discover must NOT cancel it, and its completion summary must still reach the user (as the app
+ * another section must NOT cancel it, and its completion summary must still reach the user (as the app
  * snackbar) on whatever screen is open — a notification, not a Library-only banner.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -60,11 +60,11 @@ class ScanNotificationTest {
                 onNodeWithActionLabel("Rescan folders").performClick()
                 waitUntilAtLeastOneExists(hasText("Scanning 5…"), 10_000)
 
-                // Leave Library for Discover WHILE the scan runs.
-                section.value = AppSection.Discover
+                // Leave Library for YouTube WHILE the scan runs.
+                section.value = AppSection.YouTube
                 waitForIdle()
 
-                // Let the scan finish now that we're on Discover; its summary must still notify here.
+                // Let the scan finish now that we are on YouTube; its summary must still notify here.
                 gate.complete(Unit)
                 waitUntilAtLeastOneExists(hasText("Scanned 5: 2 added, 1 updated, 0 removed"), 10_000)
             }

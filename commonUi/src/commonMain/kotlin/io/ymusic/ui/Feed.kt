@@ -83,6 +83,8 @@ import io.ymusic.ui.resources.menu_play_single
 import io.ymusic.ui.resources.menu_remove
 import io.ymusic.ui.resources.menu_remove_from_playlist
 import io.ymusic.ui.resources.menu_start_radio
+import io.ymusic.ui.resources.own_add_to_kids
+import io.ymusic.ui.resources.own_move_to_playlist
 import io.ymusic.ui.resources.queue_last
 import io.ymusic.ui.resources.queue_next
 import io.ymusic.ui.resources.quick_download_menu
@@ -95,6 +97,8 @@ import io.ymusic.ui.resources.subscribe
 import io.ymusic.ui.resources.subscribed
 import io.ymusic.ui.resources.unsubscribe
 import io.ymusic.ui.resources.unsubscribed
+import io.ymusic.ui.resources.video_details_like
+import io.ymusic.ui.resources.video_details_unlike
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -395,7 +399,15 @@ fun FeedList(
     }
     // Pull-to-refresh / F5 reloads the surface from the top: drop any chip filter and take the
     // server's default first response, keeping the current list on screen until the new page lands.
-    val reload = { pager.reload() }
+    val recheckNetwork = LocalNetworkRecheck.current
+    val reload = {
+        recheckNetwork()
+        pager.reload()
+    }
+    val reconnected = LocalReconnected.current
+    if (reconnected != null) {
+        LaunchedEffect(reconnected, pager) { reconnected.collect { if (pager.state.value is Pager.State.Failed) pager.refresh() } }
+    }
     // Desktop F5/Cmd+R: only composed surfaces collect, so the request reaches the visible feed.
     val refreshRequests = LocalRefreshRequests.current
     if (refreshRequests != null) {
@@ -878,9 +890,6 @@ private fun rememberItemClick(
     }
 }
 
-/** Overflow "Remove from playlist" on the viewer's own playlist (items carrying a removeToken). */
-internal val LocalRemoveFromYtPlaylist = compositionLocalOf<((YtFeedItem) -> Unit)?> { null }
-
 /** Overflow "Remove" on Discover Top tracks. Null everywhere else hides the item. */
 internal val LocalRemoveFromTopTracks = compositionLocalOf<((YtFeedItem) -> Unit)?> { null }
 
@@ -889,8 +898,12 @@ private fun itemActions(item: YtFeedItem, coordinator: PlaybackCoordinator): Ite
     val downloadLauncher = LocalDownloadLauncher.current
     val quickPreset = downloadLauncher?.quickPreset?.collectAsStateWithLifecycle()?.value
     val removeFromTopTracks = LocalRemoveFromTopTracks.current
-    val ytPlaylists = LocalYtPlaylistActions.current
-    val removeFromYtPlaylist = LocalRemoveFromYtPlaylist.current
+    val own = LocalOwnLibrary.current
+    val mode = LocalAppMode.current
+    val ownRow = LocalOwnListRow.current
+    val isVideo = item.kind == YtFeedItem.KIND_VIDEO
+    val liked = isVideo && own?.store?.likedIds(mode)?.collectAsStateWithLifecycle()?.value?.contains(item.id) == true
+    val inKids = isVideo && own?.store?.kidsIds(mode)?.collectAsStateWithLifecycle()?.value?.contains(item.id) == true
     val share = LocalShareYoutube.current
     val subscribe = if (item.kind == YtFeedItem.KIND_CHANNEL) rememberChannelSubscriber(coordinator) else null
     val entries = if (item.kind == YtFeedItem.KIND_VIDEO) {
@@ -899,16 +912,19 @@ private fun itemActions(item: YtFeedItem, coordinator: PlaybackCoordinator): Ite
             add(stringResource(Res.string.menu_start_radio) to { coordinator.playNow(item) })
             add(stringResource(Res.string.queue_next) to { coordinator.playNext(item) })
             add(stringResource(Res.string.queue_last) to { coordinator.playLater(item) })
-            if (ytPlaylists != null) {
-                add(stringResource(Res.string.menu_add_to_playlist) to { ytPlaylists.addToPlaylist(item.id) })
+            if (own != null && !item.live) {
+                add(stringResource(if (liked) Res.string.video_details_unlike else Res.string.video_details_like) to { own.toggleLiked(mode, item) })
+                add(stringResource(if (inKids) Res.string.menu_remove else Res.string.own_add_to_kids) to { own.toggleKids(mode, item) })
+                add(stringResource(Res.string.menu_add_to_playlist) to { own.addToPlaylist(mode, listOf(item)) })
+                if (ownRow != null) {
+                    ownRow.move?.let { move -> add(stringResource(Res.string.own_move_to_playlist) to { move(item) }) }
+                    add(stringResource(Res.string.menu_remove_from_playlist) to { ownRow.remove(item) })
+                }
             }
             if (downloadLauncher != null && !item.live) {
                 add(stringResource(Res.string.cd_download) to { downloadLauncher.launch(item) })
             }
             if (share != null) add(stringResource(Res.string.cd_share) to { share(item.kind, item.id) })
-            if (removeFromYtPlaylist != null && item.removeToken != null) {
-                add(stringResource(Res.string.menu_remove_from_playlist) to { removeFromYtPlaylist(item) })
-            }
             if (removeFromTopTracks != null) {
                 add(stringResource(Res.string.menu_remove) to { removeFromTopTracks(item) })
             }
@@ -932,7 +948,7 @@ private fun itemActions(item: YtFeedItem, coordinator: PlaybackCoordinator): Ite
     // Keyed by everything the entries capture (a new capture joins the keys): equal inputs hand back the same instance,
     // so the row can skip.
     val labels = entries.map { it.first }
-    return remember(item, coordinator, downloadLauncher, quickPreset, removeFromTopTracks, ytPlaylists, removeFromYtPlaylist, share, subscribe, labels) {
+    return remember(item, coordinator, downloadLauncher, quickPreset, removeFromTopTracks, own, mode, ownRow, share, subscribe, labels) {
         ItemActions(entries)
     }
 }
@@ -1081,27 +1097,6 @@ fun FeedChip(title: String, selected: Boolean, choice: Boolean = true, loading: 
             }
         }
     }
-}
-
-/**
- * Music-first ordering for the Home feed (a music app's home): YouTube Mixes (the endless RD…
- * radios) first, then music videos, then videos from an Official Artist Channel, then verified
- * channels, then the rest. Every other item type (regular playlists, channels) is PINNED — it
- * keeps its exact slot while the ranked items reorder through the remaining slots (stable within
- * each band).
- */
-internal fun rankMusicFirst(items: List<YtFeedItem>): List<YtFeedItem> {
-    fun band(item: YtFeedItem): Int? = when {
-        item.kind == YtFeedItem.KIND_PLAYLIST && item.id.startsWith("RD") -> 0
-        item.kind != YtFeedItem.KIND_VIDEO -> null // pinned
-        item.musicVideo -> 1
-        item.ownerBadge == YtFeedItem.OWNER_BADGE_ARTIST -> 2
-        item.ownerBadge == YtFeedItem.OWNER_BADGE_VERIFIED -> 3
-        else -> 4
-    }
-    val movable = items.filter { band(it) != null }.sortedBy { band(it) }
-    var next = 0
-    return items.map { item -> if (band(item) == null) item else movable[next++] }
 }
 
 /** The three feed layout bands a surface width falls into. */

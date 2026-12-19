@@ -60,21 +60,21 @@ E20098 D yt/comment/reply answered without the posted reply (engine-js logic/yt/
 E20094 D video details load failed with an uncoded error (commonUi VideoDetailsDialog.kt)
 E20095 D comments page load failed with an uncoded error (commonUi VideoDetailsDialog.kt)
 E20096 D posting a comment failed with an uncoded error (commonUi VideoDetailsDialog.kt)
-E20097 D rating a video failed with an uncoded error (commonUi VideoDetailsDialog.kt)
+E20097 D rating a video failed with an uncoded error (commonUi VideoDetailsDialog.kt); site removed, the app no longer writes to YouTube
 E20099 D rating a comment failed with an uncoded error (commonUi VideoDetailsDialog.kt)
 E20100 D replying to a comment failed with an uncoded error (commonUi VideoDetailsDialog.kt)
 E20101 D deleting a comment failed with an uncoded error (commonUi VideoDetailsDialog.kt)
 E20102 D editing a comment failed with an uncoded error (commonUi VideoDetailsDialog.kt)
 E20103 D subscribing to a channel failed with an uncoded error (commonUi DetailScreens.kt)
-E20104 D saving a playlist to the library failed with an uncoded error (commonUi DetailScreens.kt)
+E20104 D saving a playlist to the library failed with an uncoded error (commonUi DetailScreens.kt); site removed, the app no longer writes to YouTube
 E20105 D edit_playlist (add a video to a playlist) answered a failure status (engine-js logic/yt/playlistEdit.ts)
 E20106 D playlist/create answered a failure status (engine-js logic/yt/playlistEdit.ts)
 E20107 D playlist/create answered without a playlistId (engine-js logic/yt/playlistEdit.ts)
-E20108 D loading the add-to-playlist picker failed with an uncoded error (commonUi YtPlaylistDialogs.kt)
-E20109 D adding a video to a playlist failed with an uncoded error (commonUi YtPlaylistDialogs.kt)
-E20110 D creating a playlist failed with an uncoded error (commonUi YtPlaylistDialogs.kt)
+E20108 D loading the add-to-playlist picker failed with an uncoded error (commonUi YtPlaylistDialogs.kt); site removed, the app no longer writes to YouTube
+E20109 D adding a video to a playlist failed with an uncoded error (commonUi YtPlaylistDialogs.kt); site removed, the app no longer writes to YouTube
+E20110 D creating a playlist failed with an uncoded error (commonUi YtPlaylistDialogs.kt); site removed, the app no longer writes to YouTube
 E20111 D edit_playlist (remove a video from a playlist) answered a failure status (engine-js logic/yt/playlistEdit.ts)
-E20112 D removing a video from a playlist failed with an uncoded error (commonUi DetailScreens.kt)
+E20112 D removing a video from a playlist failed with an uncoded error (commonUi DetailScreens.kt); site removed, the app no longer writes to YouTube
 E20113 D resolving an outside link (yt/resolve-link) failed with an uncoded error (commonUi IncomingLinks.kt)
 E20140 D InnerTube youtubei/v1 call answered a non-transient non-2xx (4xx except 408/429; 403 after session refresh) (engine-js logic/yt/innertube.ts innertubeJson)
 E20141 D InnerTube youtubei/v1 call answered a non-transient non-2xx other than 404 (engine-js logic/yt/innertube.ts innertubeJsonOrNotFound)
@@ -209,6 +209,12 @@ E60077 D Playlist browse continuation repeated without advancing
 E28001 D YouTube Music next omitted the requested song's rating (was E20165 before the 4.0.29 merge)
 E28002 D YouTube Music rating write attempted without a signed-in session (was E20166 before the 4.0.29 merge)
 E28003 D YouTube Music rejected a rating write in its response body (was E20167 before the 4.0.29 merge)
+E28010 - a change to the own library (like, Kids, playlist) failed with an uncoded error (commonUi OwnLibraryUi.kt)
+E28011 - the Shorts tab could not read the subscriptions with an uncoded error (commonUi Shorts.kt)
+E28012 - the Shorts tab could not read a channel's Shorts with an uncoded error (commonUi Shorts.kt)
+E28013 - starting a mode's shuffle failed with an uncoded error (commonUi App.kt)
+E28014 - importing a YouTube or YT Music list failed with an uncoded error (commonUi LibraryImporter.kt)
+E28015 - a Like or Kids change from the notification or the car failed with an uncoded error (androidApp PlaybackService.kt)
 E91016 D android update install failed after the hand-off: PackageInstaller reported a failure, or no screen could confirm it (AndroidAppUpdates.onInstallEnded)
 E91017 D android update APK download refused: the server answered a non-2xx HTTP status (AndroidAppUpdates.download)
 E92001 D data dir: the data dir is a symlink to a folder that was gone; the folder was made again where the link points, empty (desktopApp prepareDataDir, logged; Rust R90405)
