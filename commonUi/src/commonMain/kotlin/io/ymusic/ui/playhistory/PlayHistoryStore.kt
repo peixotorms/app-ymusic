@@ -46,14 +46,69 @@ class PlayHistoryStore(
         _changes.tryEmit(Unit)
     }
 
-    suspend fun trackYoutube(videoId: String, watchTimeMs: Long) {
+    /** [mode] is the mode the queue was started in (an AppMode key); null keeps the play out of the History tab. */
+    suspend fun trackYoutube(videoId: String, watchTimeMs: Long, mode: String? = null) {
         require(watchTimeMs >= 0)
         if (watchTimeMs == 0L || videoId.isEmpty()) return
         withContext(io) {
             cleanupHistoryIfNeeded()
             upsertWatchTime("yt_play_history", "video_id", videoId, watchTimeMs)
+            if (mode != null) {
+                val ts = now()
+                driver.execute(null, "INSERT OR IGNORE INTO yt_mode_history(video_id, mode, watch_time, played_at) VALUES (?, ?, 0, ?)", 3) {
+                    bindString(0, videoId)
+                    bindString(1, mode)
+                    bindLong(2, ts)
+                }
+                driver.execute(null, "UPDATE yt_mode_history SET watch_time = watch_time + ?, played_at = ? WHERE video_id = ? AND mode = ?", 4) {
+                    bindLong(0, watchTimeMs)
+                    bindLong(1, ts)
+                    bindString(2, videoId)
+                    bindString(3, mode)
+                }
+            }
         }
         _changes.tryEmit(Unit)
+    }
+
+    /** The last things played in [mode], newest first. */
+    suspend fun youtubeRecent(mode: String, limit: Int = HISTORY_LIMIT): List<YtFeedItem> =
+        modeHistory("played_at DESC", mode, limit)
+
+    /** What was played longest in [mode]. */
+    suspend fun youtubeMostPlayed(mode: String, limit: Int = HISTORY_LIMIT): List<YtFeedItem> =
+        modeHistory("watch_time DESC, played_at DESC", mode, limit)
+
+    private suspend fun modeHistory(order: String, mode: String, limit: Int): List<YtFeedItem> = withContext(io) {
+        driver.executeQuery(
+            null,
+            """
+            SELECT h.video_id, m.title, m.artist, m.thumbnail_url, m.duration, m.duration_ms
+            FROM yt_mode_history h JOIN yt_video_metadata m ON m.video_id = h.video_id
+            WHERE h.mode = ? ORDER BY $order LIMIT ?
+            """.trimIndent(),
+            { cursor ->
+                val out = mutableListOf<YtFeedItem>()
+                while (cursor.next().value) {
+                    val videoId = cursor.getString(0)!!
+                    out += YtFeedItem(
+                        kind = YtFeedItem.KIND_VIDEO,
+                        id = videoId,
+                        title = cursor.getString(1)!!,
+                        subtitleLine1 = cursor.getString(2),
+                        channelTitle = cursor.getString(2),
+                        thumbs = listOf(YtThumb(cursor.getString(3) ?: youtubeThumbUrl(videoId))),
+                        duration = cursor.getString(4),
+                        durationMs = cursor.getLong(5),
+                    )
+                }
+                QueryResult.Value(out)
+            },
+            2,
+        ) {
+            bindString(0, mode)
+            bindLong(1, limit.toLong())
+        }.value
     }
 
     /** Snapshot for the Discover chart. Live streams are skipped; a thin card only inserts if missing. */
@@ -173,6 +228,9 @@ class PlayHistoryStore(
             driver.execute(null, "DELETE FROM yt_play_history WHERE video_id = ?", 1) {
                 bindString(0, videoId)
             }
+            driver.execute(null, "DELETE FROM yt_mode_history WHERE video_id = ?", 1) {
+                bindString(0, videoId)
+            }
         }
         _changes.tryEmit(Unit)
     }
@@ -256,6 +314,16 @@ class PlayHistoryStore(
         historyCleaned = true
         cleanupTable("local_play_history", "code", "tracked_at", retain)
         cleanupTable("yt_play_history", "video_id", "tracked_at", retain)
+        driver.execute(
+            null,
+            """
+            DELETE FROM yt_mode_history WHERE rowid IN (
+                SELECT h.rowid FROM yt_mode_history h WHERE (
+                    SELECT COUNT(*) FROM yt_mode_history n WHERE n.mode = h.mode AND n.played_at > h.played_at) >= ?
+            )
+            """.trimIndent(),
+            1,
+        ) { bindLong(0, retain.toLong()) }
     }
 
     private fun cleanupTable(table: String, idColumn: String, orderColumn: String, keep: Int) {
@@ -273,7 +341,8 @@ class PlayHistoryStore(
 
     companion object {
         const val DEFAULT_RETAIN = 200
-        const val METADATA_QUOTA = 100
+        const val METADATA_QUOTA = 600
+        const val HISTORY_LIMIT = 100
         private const val METADATA_CLEANUP_EVERY = 10
     }
 }

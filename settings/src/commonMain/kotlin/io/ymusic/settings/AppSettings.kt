@@ -107,14 +107,24 @@ object AppSettings {
     /** UI language override (BCP-47); empty = follow the system locale. */
     val uiLanguage = StringSetting("app.uiLanguage", "")
 
-    /** The main section (Discover / Library / YtMusic) the app reopens on: an AppSection key, blank = none yet. */
+    /** The mode (YT Music / YouTube) the app reopens on: an AppSection key, blank = none yet. */
     val lastSection = StringSetting("nav.lastSection", "")
 
     /** The rail's state as the user last toggled it, `true` = expanded; blank = never toggled, the window width decides. */
     val railExpanded = StringSetting("nav.railExpanded", "")
 
-    /** The Discover tab the app reopens on: a DiscoverTab key, blank = none yet. */
+    /** The YouTube tab the app reopens on: a ModeTab key, blank = none yet. */
     val lastDiscoverTab = StringSetting("discover.lastTab", "")
+
+    /** The drawer's Offline library switch: the app then shows and plays downloaded content only. */
+    val offlineLibrary = BoolSetting("nav.offlineLibrary", false)
+
+    /** The sync server's address and API key, as typed on the Account screen; blank = no server. */
+    val syncServerUrl = StringSetting("sync.serverUrl", "")
+    val syncApiKey = StringSetting("sync.apiKey", "")
+
+    /** When the YouTube and YT Music lists were last imported, epoch ms as text; blank = never. */
+    val lastImportAt = StringSetting("library.lastImportAt", "")
 
     /** Keys no build reads any more; the app deletes them at start. */
     val retiredKeys = listOf("app.lastSection", "app.lastDiscoverTab", "app.lastLibraryTab", "app.lastYtMusicTab")
@@ -122,7 +132,7 @@ object AppSettings {
     /** The codes of the caption tracks last picked anywhere (Now Playing, download pickers), most recent first. */
     val recentTranslateLanguages = StringSetSetting("captions.recentTranslateLanguages")
 
-    /** The YT Music tab the app reopens on: a YtMusicTab key, blank = none yet. */
+    /** The YT Music tab the app reopens on: a ModeTab key, blank = none yet. */
     val lastYtMusicTab = StringSetting("ytmusic.lastTab", "")
 
     /** The Library tab the app reopens on: a LibraryTab key, blank = none yet. */

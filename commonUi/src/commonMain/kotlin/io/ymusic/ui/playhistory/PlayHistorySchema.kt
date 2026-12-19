@@ -11,7 +11,7 @@ import app.cash.sqldelight.db.SqlSchema
  * ([PlayAgainStore]).
  */
 object PlayHistorySchema : SqlSchema<QueryResult.Value<Unit>> {
-    override val version: Long get() = 5
+    override val version: Long get() = 6
 
     override fun create(driver: SqlDriver): QueryResult.Value<Unit> {
         driver.exec(
@@ -30,6 +30,7 @@ object PlayHistorySchema : SqlSchema<QueryResult.Value<Unit>> {
         createPlayAgain(driver)
         addPlayAgainStrip(driver)
         addPlayAgainSource(driver)
+        createModeHistory(driver)
         return QueryResult.Unit
     }
 
@@ -80,7 +81,32 @@ object PlayHistorySchema : SqlSchema<QueryResult.Value<Unit>> {
         if (oldVersion < 5) {
             addPlayAgainSource(driver)
         }
+        if (oldVersion < 6) {
+            createModeHistory(driver)
+            driver.exec(
+                """
+                INSERT INTO yt_mode_history(video_id, mode, watch_time, played_at)
+                SELECT video_id, 'music', watch_time, tracked_at FROM yt_play_history
+                """.trimIndent(),
+            )
+        }
         return QueryResult.Unit
+    }
+
+    /** What was played in each mode: the History tab's Recent and Most played lists. */
+    private fun createModeHistory(driver: SqlDriver) {
+        driver.exec(
+            """
+            CREATE TABLE yt_mode_history (
+                video_id TEXT NOT NULL,
+                mode TEXT NOT NULL,
+                watch_time INTEGER NOT NULL,
+                played_at INTEGER NOT NULL,
+                PRIMARY KEY (video_id, mode)
+            )
+            """.trimIndent(),
+        )
+        driver.exec("CREATE INDEX yt_mode_history_played_at ON yt_mode_history(mode, played_at)")
     }
 
     private fun createYtHistory(driver: SqlDriver) {
