@@ -4,7 +4,7 @@
 
 ### 2026-12-19
 
-New navigation and the app's own library. Nothing in this entry is released yet.
+New navigation and the app's own library.
 
 - **Modes.** The menu now picks a mode: YT Music or YouTube. Jellyfin and Radio are listed greyed out for later. Below them: an Offline library switch, Account and Settings. Feedback, Play again, Downloads and Library are no longer menu entries.
 - **Tabs per mode.** YT Music: Home, Explore, New, Downloads, History, Library. YouTube: Home, Explore, Shorts, Subscriptions, Downloads, History, Library. Home lists your Liked list, Kids and playlists. Explore is one flat page of recommendations. Library lists every playlist with a switch to hide it, and in YT Music it also opens the files on the device.
