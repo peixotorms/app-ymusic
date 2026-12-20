@@ -129,6 +129,12 @@ interface Player {
 
     fun setLoopMode(mode: LoopMode)
 
+    /**
+     * With [ahead] the item after the current one in the list is prepared as soon as the current one plays,
+     * whatever repeats, instead of shortly before the current one ends. For lists that are leafed through.
+     */
+    fun setPreloadAhead(ahead: Boolean) {}
+
     fun setShuffle(enabled: Boolean)
 
     /** Last applied volume. Write pushes [PlaybackConfig]; not a flow. */

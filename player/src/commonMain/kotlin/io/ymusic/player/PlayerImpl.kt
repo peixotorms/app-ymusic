@@ -47,6 +47,7 @@ internal class PlayerImpl(
     private var prepareNextIndex: Int? = null
     private var prepareNextArmed = false
     private var preloadedItem: PlayableItem? = null
+    private var preloadAhead = false
     private var queueOrigin = QueueOrigin.Unknown
     private var lastChange = QueueChange.Load
 
@@ -539,7 +540,7 @@ internal class PlayerImpl(
 
     private fun refreshPrepareNext() {
         prepareNextIndex = controller.peekNext(userInitiated = false)
-        val candidate = controller.state.items.getOrNull(prepareNextIndex ?: -1)
+        val candidate = controller.state.items.getOrNull(preloadIndex() ?: -1)
         if (preloadedItem != null && preloadedItem != candidate) {
             if (preloadedItem != controller.state.currentItem) {
                 engineFor(checkNotNull(preloadedItem), create = false)?.let { preloadOn(it, null) }
@@ -626,15 +627,28 @@ internal class PlayerImpl(
         }
     }
 
+    override fun setPreloadAhead(ahead: Boolean) {
+        if (released || preloadAhead == ahead) return
+        preloadAhead = ahead
+        refreshPrepareNext()
+    }
+
+    /** The item to prepare: the one that plays next by itself, or with [preloadAhead] the one after the current in the list. */
+    private fun preloadIndex(): Int? = if (preloadAhead) {
+        (controller.state.currentIndex + 1).takeIf { it in controller.state.items.indices }
+    } else {
+        prepareNextIndex
+    }
+
     private fun maybePreloadNext() {
         if (released || prepareNextArmed) return
-        val nextIndex = prepareNextIndex ?: return
+        val nextIndex = preloadIndex() ?: return
         val current = controller.state.currentItem
         if ((current as? PlayableItem.YtMedia)?.live == true) {
             prepareNextArmed = true
             return
         }
-        if (controller.state.loopMode == LoopMode.One) {
+        if (!preloadAhead && controller.state.loopMode == LoopMode.One) {
             prepareNextArmed = true
             return
         }
@@ -647,7 +661,7 @@ internal class PlayerImpl(
         val end = contentEndMs(dur)
         val music = current is PlayableItem.YtMedia && currentConfig.audioOnly
         val lead = if (music) 60_000L else PRELOAD_LEAD_MS
-        if (p.positionMs > dur || end - p.positionMs > lead) return
+        if (p.positionMs > dur || (!preloadAhead && end - p.positionMs > lead)) return
         if (music && p.bufferedPositionMs < end - 1_000L) return
         val nextItem = controller.state.items.getOrNull(nextIndex) ?: return
         val nextEngine = engineFor(nextItem, create = true) ?: run {
