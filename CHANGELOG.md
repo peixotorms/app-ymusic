@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Now Playing:** the Kids button sits as close to the heart as the heart does to the menu.
+
 ## 4.0.36
 
 ### 2026-12-20

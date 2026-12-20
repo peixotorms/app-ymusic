@@ -639,14 +639,17 @@ private fun NowPlayingRating(coordinator: PlaybackCoordinator) {
     val item = coordinator.downloadable(queue.currentItem) ?: return
     val liked = own.store.likedIds(mode).collectAsStateWithLifecycle().value.contains(item.id)
     val inKids = own.store.kidsIds(mode).collectAsStateWithLifecycle().value.contains(item.id)
-    ToggleActionIcon(
-        Icons.Outlined.ChildCare,
-        stringResource(Res.string.own_add_to_kids),
-        checked = inKids,
-        tint = if (inKids) DesignColors.Accent else DesignColors.InkSoft,
-        hitSize = 48.dp,
-        onCheckedChange = { own.toggleKids(mode, item, confirmRemoval = true) },
-    )
+    // Shifted so the gap to the heart matches the heart's gap to the menu dots.
+    CompositionLocalProvider(LocalActionGlyphOffset provides LocalActionGlyphOffset.current + 6.dp) {
+        ToggleActionIcon(
+            Icons.Outlined.ChildCare,
+            stringResource(Res.string.own_add_to_kids),
+            checked = inKids,
+            tint = if (inKids) DesignColors.Accent else DesignColors.InkSoft,
+            hitSize = 48.dp,
+            onCheckedChange = { own.toggleKids(mode, item, confirmRemoval = true) },
+        )
+    }
     ToggleActionIcon(
         if (liked) Icons.Default.Favorite else Icons.Outlined.FavoriteBorder,
         stringResource(Res.string.video_details_like),
