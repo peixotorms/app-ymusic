@@ -79,7 +79,7 @@ class LibraryImporter(private val graph: AppGraph, private val store: OwnLibrary
             }
             if (done == null) complete = false
         }
-        if (complete) store.dropMissingSourceLists(mode, source, kept)
+        if (complete) store.dropMissingSourceLists(source, kept)
     }
 
     private suspend fun importVideo(failures: MutableList<String>) {
@@ -102,7 +102,7 @@ class LibraryImporter(private val graph: AppGraph, private val store: OwnLibrary
             }
             if (done == null) complete = false
         }
-        if (complete) store.dropMissingSourceLists(mode, source, kept)
+        if (complete) store.dropMissingSourceLists(source, kept)
     }
 
     private val engines get() = graph.engines

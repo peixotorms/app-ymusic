@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Playlists hold everything.** A playlist no longer belongs to YT Music or YouTube. Every playlist shows in both modes, "Add to playlist" offers all of them, and one playlist can hold songs and videos together; its line counts both, such as "3 songs · 2 videos".
+- **One playlist per YouTube playlist.** A playlist of your account that both YouTube and YT Music list is imported once, not once per mode. Playlists already imported twice are merged.
+- Liked and Kids stay separate per mode. Shuffle plays what was added in the current mode.
+- Needs the sync server version that knows playlists without a mode.
+
 ## 4.0.30
 
 ### 2026-12-20

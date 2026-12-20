@@ -121,7 +121,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.errorCode
 
-/** Items waiting for the user to pick one of their playlists; [moveFrom] takes them out of that list once added. */
+/** Items of [mode] waiting for the user to pick one of their playlists; [moveFrom] takes them out of that list once added. */
 internal class AddToOwnPlaylist(val mode: AppMode, val items: List<OwnItem>, val moveFrom: String? = null)
 
 /** The own library's entry points for menus, Now Playing and the mode screens. Main-thread only. */
@@ -180,8 +180,8 @@ internal class OwnLibraryUi(
             all += page.sections.flatMap { it.items }.filter { it.kind == YtFeedItem.KIND_VIDEO }
             token = page.continuation
         }
-        val listId = store.createPlaylist(mode, name.ifBlank { getString(Res.string.playlist_create_title) })
-        store.addToList(listId, all.map { it.toOwnItem() })
+        val listId = store.createPlaylist(name.ifBlank { getString(Res.string.playlist_create_title) })
+        store.addToList(listId, all.map { it.toOwnItem() }, mode)
         notify(getString(Res.string.playlist_saved))
     }
 
@@ -221,12 +221,27 @@ internal fun ownListName(list: OwnList): String = when (list.kind) {
 }
 
 @Composable
-private fun ownListCount(list: OwnList): String =
-    pluralStringResource(if (list.mode == AppMode.Music) Res.plurals.n_songs else Res.plurals.n_videos, list.itemCount, list.itemCount)
+private fun modeCount(mode: AppMode, count: Int): String =
+    pluralStringResource(if (mode == AppMode.Music) Res.plurals.n_songs else Res.plurals.n_videos, count, count)
+
+/** "12 songs", or for a playlist holding both kinds "12 songs · 3 videos", the mode on screen first. */
+@Composable
+private fun ownListCount(list: OwnList): String {
+    val other = AppMode.entries.first { it != list.mode }
+    val own = list.itemCount - list.otherCount
+    return when {
+        list.otherCount == 0 -> modeCount(list.mode, own)
+        own == 0 -> modeCount(other, list.otherCount)
+        else -> modeCount(list.mode, own) + " · " + modeCount(other, list.otherCount)
+    }
+}
+
+private val YouTubeSources = setOf(LibrarySource.YT_MUSIC, LibrarySource.YOUTUBE)
 
 @Composable
-private fun sourceLabel(sources: Set<String>): String? = when {
+private fun sourceLabel(mode: AppMode, sources: Set<String>): String? = when {
     sources.isEmpty() -> null
+    sources == YouTubeSources -> stringResource(if (mode == AppMode.Music) Res.string.section_yt_music else Res.string.section_youtube)
     sources.size > 1 -> stringResource(Res.string.own_source_mixed)
     sources.first() == LibrarySource.YT_MUSIC -> stringResource(Res.string.section_yt_music)
     sources.first() == LibrarySource.YOUTUBE -> stringResource(Res.string.section_youtube)
@@ -234,7 +249,7 @@ private fun sourceLabel(sources: Set<String>): String? = when {
     else -> sources.first()
 }
 
-/** The mode's lists, re-read on every library change; null while the first read runs. */
+/** The mode's Liked and Kids lists and every playlist, re-read on every library change; null while the first read runs. */
 @Composable
 internal fun rememberOwnLists(store: OwnLibraryStore, mode: AppMode): List<OwnList>? {
     val revision by store.revision.collectAsStateWithLifecycle()
@@ -250,7 +265,7 @@ internal fun OwnLibraryDialogs(ui: OwnLibraryUi) {
     val lists = rememberOwnLists(ui.store, request.mode)?.filter { it.kind == OwnListKind.Playlist && it.id != request.moveFrom && it.canEdit }
     var creating by remember(request) { mutableStateOf(false) }
     suspend fun addTo(listId: String, name: String) {
-        ui.store.addToList(listId, request.items)
+        ui.store.addToList(listId, request.items, request.mode)
         request.moveFrom?.let { from -> ui.store.removeFromList(from, request.items.map { it.videoId }) }
         ui.notify(getString(Res.string.own_added_to, name))
     }
@@ -261,7 +276,7 @@ internal fun OwnLibraryDialogs(ui: OwnLibraryUi) {
             initial = "",
             existingNames = lists.orEmpty().map { it.name },
             onDismiss = ui::dismissAdd,
-            onConfirm = { name -> addTo(ui.store.createPlaylist(request.mode, name), name) },
+            onConfirm = { name -> addTo(ui.store.createPlaylist(name), name) },
         )
         return
     }
@@ -306,7 +321,7 @@ internal fun OwnHomeTab(ui: OwnLibraryUi, mode: AppMode, onOpen: (OwnList) -> Un
     TrackScroll { listState.canScrollBackward }
     var creating by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<OwnList?>(null) }
-    OwnListNameDialogs(ui, mode, lists, creating, renaming, onDone = { creating = false; renaming = null })
+    OwnListNameDialogs(ui, lists, creating, renaming, onDone = { creating = false; renaming = null })
     OwnLibraryRefresh(ui) {
         LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalMiniPlayerInset.current + 16.dp)) {
             items(visible.filter { it.kind != OwnListKind.Playlist }, key = { it.id }) { list ->
@@ -367,7 +382,7 @@ internal fun OwnLibraryTab(ui: OwnLibraryUi, mode: AppMode, onOpen: (OwnList) ->
     TrackScroll { listState.canScrollBackward }
     var creating by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<OwnList?>(null) }
-    OwnListNameDialogs(ui, mode, lists, creating, renaming, onDone = { creating = false; renaming = null })
+    OwnListNameDialogs(ui, lists, creating, renaming, onDone = { creating = false; renaming = null })
     OwnLibraryRefresh(ui) {
         LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalMiniPlayerInset.current + 16.dp)) {
             items(playlists.filter { !it.hidden }, key = { it.id }) { list ->
@@ -407,7 +422,7 @@ internal fun OwnLibraryTab(ui: OwnLibraryUi, mode: AppMode, onOpen: (OwnList) ->
 }
 
 @Composable
-private fun OwnListNameDialogs(ui: OwnLibraryUi, mode: AppMode, lists: List<OwnList>, creating: Boolean, renaming: OwnList?, onDone: () -> Unit) {
+private fun OwnListNameDialogs(ui: OwnLibraryUi, lists: List<OwnList>, creating: Boolean, renaming: OwnList?, onDone: () -> Unit) {
     val names = lists.filter { it.kind == OwnListKind.Playlist }.map { it.name }
     if (creating) {
         PlaylistNameDialog(
@@ -416,7 +431,7 @@ private fun OwnListNameDialogs(ui: OwnLibraryUi, mode: AppMode, lists: List<OwnL
             initial = "",
             existingNames = names,
             onDismiss = onDone,
-            onConfirm = { name -> ui.store.createPlaylist(mode, name) },
+            onConfirm = { name -> ui.store.createPlaylist(name) },
         )
     }
     renaming?.let { list ->
@@ -591,7 +606,7 @@ private fun OwnListRow(
         }
         Column(Modifier.weight(1f)) {
             Text(name, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.InkStrong), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val source = if (list.kind == OwnListKind.Playlist) sourceLabel(list.sources.ifEmpty { setOf(list.source) }) else null
+            val source = if (list.kind == OwnListKind.Playlist) sourceLabel(list.mode, list.sources.ifEmpty { setOf(list.source) }) else null
             Text(
                 listOfNotNull(ownListCount(list), source, list.owner?.let { "@$it" }).joinToString(" · "),
                 style = TextStyle(fontSize = 12.5.sp, color = DesignColors.InkSecondary),
@@ -612,11 +627,12 @@ private fun OwnListRow(
     }
 }
 
-/** One of the user's lists, opened as a page. */
+/** One of the user's lists, opened as a page from [mode]. */
 internal class OwnListSession(
     val graph: AppGraph,
     scope: CoroutineScope,
     val listId: String,
+    val mode: AppMode,
     parentLog: Logger?,
 ) {
     internal val log = parentLog?.fork("OwnList", mapOf("list" to listId))
@@ -625,7 +641,7 @@ internal class OwnListSession(
         private set
 
     val feed = FeedSession(scope, log, invalidations = store.revision) { _ ->
-        list = store.list(listId)
+        list = store.list(listId, mode)
         val items = store.items(listId)
         val offline = graph.offline.value.chosen
         val downloaded = if (offline) graph.mediaStore?.youtubeVideoIds().orEmpty() else emptySet()
@@ -681,7 +697,7 @@ internal fun OwnListScreen(coordinator: PlaybackCoordinator, session: OwnListSes
                         castButton = coordinator.graph.castButton,
                         onPlay = if (videos.isEmpty()) null else { { play(0, false) } },
                         title = list?.let { ownListName(it) }.orEmpty(),
-                        meta = list?.let { ownListCount(it.copy(itemCount = videos.size)) },
+                        meta = list?.let { ownListCount(if (videos.size == it.itemCount) it else it.copy(itemCount = videos.size, otherCount = 0)) },
                         onShuffle = if (videos.isEmpty()) null else { { play(videos.indices.random(), true) } },
                     )
                 },

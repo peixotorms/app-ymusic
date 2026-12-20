@@ -203,7 +203,8 @@ class LibrarySync(
         repeat(MAX_ROUNDS) {
             push(server)
             val since = settings.flow(AppSettings.syncRevision).value.toLongOrNull() ?: 0L
-            val url = server.url("v1", "library").newBuilder().addQueryParameter("since", since.toString()).build()
+            val url = server.url("v1", "library").newBuilder().addQueryParameter("since", since.toString())
+                .addQueryParameter("v", LIBRARY_FORMAT).build()
             val library = read(server.request(url).get().build())
             val revision = library.long("rev") ?: 0L
             if (revision < since) {
@@ -305,7 +306,7 @@ class LibrarySync(
             )
         },
         entries = list.array("entries").map { it.jsonObject }.map { entry ->
-            RemoteEntry(entry.text("item").orEmpty(), entry.text("source").orEmpty(), entry.long("pos") ?: 0L, entry.long("at") ?: 0L)
+            RemoteEntry(entry.text("item").orEmpty(), entry.text("source").orEmpty(), entry.long("pos") ?: 0L, entry.long("at") ?: 0L, entry.text("mode"))
         },
         removed = list.array("removed").map { it.jsonObject }.map { it.text("item").orEmpty() to (it.long("at") ?: 0L) },
     )
@@ -324,5 +325,8 @@ class LibrarySync(
         val UPLOAD_TIMEOUT = 60.seconds
         const val MAX_BATCH_BYTES = 1_000_000
         const val MAX_ROUNDS = 4
+
+        /** Tells the server this app knows playlists without a mode. */
+        const val LIBRARY_FORMAT = "2"
     }
 }

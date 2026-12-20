@@ -232,7 +232,7 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
         } else {
             val store = graph.ownLibrary ?: return emptyList()
             val listId = containerId.removePrefix(OWN_LIST_PREFIX)
-            store.list(listId)?.let { mode = it.mode }
+            store.list(listId, mode)?.let { mode = it.mode }
             store.items(listId).map { it.toFeedItem() }
         }
         if (!graph.offline.value.chosen) return videos

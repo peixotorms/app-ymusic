@@ -42,7 +42,8 @@ enum class OwnListKind(val key: String) {
 data class OwnShare(val handle: String, val canEdit: Boolean)
 
 /**
- * [sources] are the sources with at least one entry in the list. [owner] is the handle of the account
+ * A playlist belongs to no mode: its [mode] is the one it was read for, and [otherCount] of its
+ * [itemCount] items were added in the other mode. [sources] are the sources with at least one entry in the list. [owner] is the handle of the account
  * that shares this list with the user, null for the user's own; [shares] is who the user shares it with.
  */
 data class OwnList(
@@ -59,6 +60,7 @@ data class OwnList(
     val owner: String? = null,
     val canEdit: Boolean = true,
     val shares: List<OwnShare> = emptyList(),
+    val otherCount: Int = 0,
 )
 
 /** One list as the sync server holds it, whole. */
@@ -80,7 +82,7 @@ data class RemoteList(
     val removed: List<Pair<String, Long>>,
 )
 
-data class RemoteEntry(val itemId: String, val source: String, val position: Long, val addedAt: Long)
+data class RemoteEntry(val itemId: String, val source: String, val position: Long, val addedAt: Long, val mode: String? = null)
 
 /** A queued change: [seq] numbers this device's changes, [payload] is its JSON object without the number. */
 data class PendingChange(val seq: Long, val payload: String)
@@ -126,7 +128,8 @@ fun YtFeedItem.toOwnItem() = OwnItem(
 )
 
 /**
- * The user's own likes, Kids lists and playlists, per [AppMode]. Every change is made here first; while
+ * The user's own likes and Kids lists, per [AppMode], and their playlists, which belong to no mode and
+ * hold items of every mode. Every change is made here first; while
  * [linked] to a sync server it is also queued in `lib_change`, and what the server holds replaces the
  * local copy list by list.
  */
@@ -158,6 +161,7 @@ class OwnLibraryStore(private val driver: SqlDriver) {
         refreshMembership()
     }
 
+    /** The [mode]'s Liked and Kids lists, then every playlist. */
     suspend fun lists(mode: AppMode): List<OwnList> = withContext(io) {
         ensureFixedLists()
         driver.executeQuery(
@@ -172,17 +176,23 @@ class OwnLibraryStore(private val driver: SqlDriver) {
                     WHERE e.list_id = l.id AND NOT EXISTS (
                         SELECT 1 FROM lib_removed r WHERE r.list_id = e.list_id AND r.item_id = e.item_id)
                     ORDER BY e.sort_key, e.added_at LIMIT 1),
-                l.owner, l.access, l.shares
-            FROM lib_list l WHERE l.mode = ?
+                l.owner, l.access, l.shares,
+                (SELECT COUNT(DISTINCT e.item_id) FROM lib_entry e
+                    WHERE e.list_id = l.id AND NOT EXISTS (
+                        SELECT 1 FROM lib_removed r WHERE r.list_id = e.list_id AND r.item_id = e.item_id)
+                    AND NOT EXISTS (
+                        SELECT 1 FROM lib_entry m WHERE m.list_id = e.list_id AND m.item_id = e.item_id AND m.mode = ?))
+            FROM lib_list l WHERE l.mode = ? OR l.kind = 'playlist'
             ORDER BY l.hidden, CASE l.kind WHEN 'liked' THEN 0 WHEN 'kids' THEN 1 ELSE 2 END, l.sort_key, l.created_at
             """.trimIndent(),
             { cursor ->
                 val out = mutableListOf<OwnList>()
                 while (cursor.next().value) {
+                    val kind = OwnListKind.entries.firstOrNull { it.key == cursor.getString(2) } ?: OwnListKind.Playlist
                     out += OwnList(
                         id = cursor.getString(0)!!,
-                        mode = AppMode.of(cursor.getString(1)) ?: mode,
-                        kind = OwnListKind.entries.firstOrNull { it.key == cursor.getString(2) } ?: OwnListKind.Playlist,
+                        mode = mode,
+                        kind = kind,
                         name = cursor.getString(3)!!,
                         source = cursor.getString(4)!!,
                         remoteId = cursor.getString(5),
@@ -193,19 +203,21 @@ class OwnLibraryStore(private val driver: SqlDriver) {
                         owner = cursor.getString(10),
                         canEdit = cursor.getString(11) != ACCESS_READ_ONLY,
                         shares = decodeShares(cursor.getString(12).orEmpty()),
+                        otherCount = if (kind == OwnListKind.Playlist) cursor.getLong(13)?.toInt() ?: 0 else 0,
                     )
                 }
                 QueryResult.Value(out)
             },
-            1,
-        ) { bindString(0, mode.key) }.value
+            2,
+        ) {
+            bindString(0, mode.key)
+            bindString(1, mode.key)
+        }.value
     }
 
-    suspend fun list(listId: String): OwnList? = withContext(io) {
-        val mode = driver.executeQuery(null, "SELECT mode FROM lib_list WHERE id = ?", { c ->
-            QueryResult.Value(if (c.next().value) c.getString(0) else null)
-        }, 1) { bindString(0, listId) }.value
-        AppMode.of(mode)?.let { m -> lists(m).firstOrNull { it.id == listId } }
+    /** One list; a playlist as read for [mode], Liked and Kids in their own. */
+    suspend fun list(listId: String, mode: AppMode = AppMode.Music): OwnList? = withContext(io) {
+        lists(fixedMode(listId) ?: mode).firstOrNull { it.id == listId }
     }
 
     /** The list's items, without the ones removed here: newest first for Liked and Kids, list order for a playlist. */
@@ -226,8 +238,8 @@ class OwnLibraryStore(private val driver: SqlDriver) {
     }
 
     /**
-     * What Shuffle plays: the mode's liked items, or with none liked, items of its visible playlists and
-     * Kids list. Never an item twice, never an unavailable one, at most [limit], in random order.
+     * What Shuffle plays: the mode's liked items, or with none liked, what was added in that mode to
+     * the visible playlists and the Kids list. Never an item twice, never an unavailable one, at most [limit], in random order.
      */
     suspend fun shufflePool(mode: AppMode, limit: Int = SHUFFLE_LIMIT): List<OwnItem> = withContext(io) {
         ensureFixedLists()
@@ -237,7 +249,7 @@ class OwnLibraryStore(private val driver: SqlDriver) {
             SELECT $ITEM_COLUMNS
             FROM lib_item i WHERE i.unavailable = 0 AND i.id IN (
                 SELECT e.item_id FROM lib_entry e JOIN lib_list l ON l.id = e.list_id
-                WHERE l.mode = ? AND l.hidden = 0 AND $listFilter AND NOT EXISTS (
+                WHERE e.mode = ? AND l.hidden = 0 AND $listFilter AND NOT EXISTS (
                     SELECT 1 FROM lib_removed r WHERE r.list_id = e.list_id AND r.item_id = e.item_id))
             ORDER BY RANDOM() LIMIT ?
             """.trimIndent(),
@@ -255,9 +267,8 @@ class OwnLibraryStore(private val driver: SqlDriver) {
         driver.executeQuery(
             null,
             """
-            SELECT DISTINCT i.channel_url FROM lib_item i
-            JOIN lib_entry e ON e.item_id = i.id JOIN lib_list l ON l.id = e.list_id
-            WHERE l.mode = ? AND i.channel_url IS NOT NULL AND i.channel_url != '' ORDER BY RANDOM() LIMIT ?
+            SELECT DISTINCT i.channel_url FROM lib_item i JOIN lib_entry e ON e.item_id = i.id
+            WHERE e.mode = ? AND i.channel_url IS NOT NULL AND i.channel_url != '' ORDER BY RANDOM() LIMIT ?
             """.trimIndent(),
             { cursor ->
                 val urls = ArrayList<String>()
@@ -272,17 +283,16 @@ class OwnLibraryStore(private val driver: SqlDriver) {
     }
 
     /** Like or unlike [item] in [mode]. */
-    suspend fun setLiked(mode: AppMode, item: OwnItem, liked: Boolean) = setMember(fixedListId(mode, OwnListKind.Liked), item, liked)
+    suspend fun setLiked(mode: AppMode, item: OwnItem, liked: Boolean) = setMember(fixedListId(mode, OwnListKind.Liked), mode, item, liked)
 
     /** Add [item] to, or take it out of, the [mode]'s Kids list. */
-    suspend fun setKids(mode: AppMode, item: OwnItem, member: Boolean) = setMember(fixedListId(mode, OwnListKind.Kids), item, member)
+    suspend fun setKids(mode: AppMode, item: OwnItem, member: Boolean) = setMember(fixedListId(mode, OwnListKind.Kids), mode, item, member)
 
-    suspend fun createPlaylist(mode: AppMode, name: String): String = withContext(io) {
+    suspend fun createPlaylist(name: String): String = withContext(io) {
         val id = Uuid.random().toString()
-        insertList(id, mode, OwnListKind.Playlist, name, LibrarySource.APP, null)
+        insertList(id, NO_MODE, OwnListKind.Playlist, name, LibrarySource.APP, null)
         queue("list_create") {
             put("list", JsonPrimitive(id))
-            put("mode", JsonPrimitive(mode.key))
             put("name", JsonPrimitive(name))
         }
         changed()
@@ -327,9 +337,10 @@ class OwnLibraryStore(private val driver: SqlDriver) {
         changed()
     }
 
-    suspend fun addToList(listId: String, items: List<OwnItem>) = withContext(io) {
+    /** Adds [items] to a list as items of [mode]. */
+    suspend fun addToList(listId: String, items: List<OwnItem>, mode: AppMode) = withContext(io) {
         if (items.isEmpty()) return@withContext
-        tx.transaction { items.forEach { addEntry(listId, it) } }
+        tx.transaction { items.forEach { addEntry(listId, it, mode) } }
         refreshMembership()
         changed()
     }
@@ -337,20 +348,6 @@ class OwnLibraryStore(private val driver: SqlDriver) {
     suspend fun removeFromList(listId: String, videoIds: List<String>) = withContext(io) {
         if (videoIds.isEmpty()) return@withContext
         tx.transaction { videoIds.forEach { removeEntry(listId, OwnItem.YT_PREFIX + it) } }
-        refreshMembership()
-        changed()
-    }
-
-    /** Moves [videoIds] from one list to another. */
-    suspend fun moveToList(fromListId: String, toListId: String, videoIds: List<String>) = withContext(io) {
-        if (videoIds.isEmpty() || fromListId == toListId) return@withContext
-        val moving = items(fromListId).filter { it.videoId in videoIds }
-        tx.transaction {
-            moving.forEach {
-                addEntry(toListId, it)
-                removeEntry(fromListId, it.id)
-            }
-        }
         refreshMembership()
         changed()
     }
@@ -378,7 +375,8 @@ class OwnLibraryStore(private val driver: SqlDriver) {
      * other sources stay. An item removed here stays removed while the source still lists it; once the
      * source drops it, that removal is forgotten. Returns the list's id.
      *
-     * [remoteId] null targets the mode's Liked list; otherwise the playlist the source knows by that id.
+     * [remoteId] null targets the mode's Liked list; otherwise the playlist the source knows by that id,
+     * which YouTube and YT Music share. The entries are items of [mode].
      */
     suspend fun replaceSourceSnapshot(
         mode: AppMode,
@@ -388,23 +386,31 @@ class OwnLibraryStore(private val driver: SqlDriver) {
         items: List<OwnItem>,
     ): String = withContext(io) {
         ensureFixedLists()
+        var announce = false
         val listId = if (remoteId == null) {
             fixedListId(mode, OwnListKind.Liked)
         } else {
-            findRemoteList(mode, source, remoteId)?.also { id ->
-                driver.execute(null, "UPDATE lib_list SET name = ?, updated_at = ? WHERE id = ?", 3) {
-                    bindString(0, name)
-                    bindLong(1, now())
-                    bindString(2, id)
-                }
-            } ?: sourceListId(mode, source, remoteId).also { id ->
-                insertList(id, mode, OwnListKind.Playlist, name, source, remoteId)
-                // The user kept this list after the source dropped it; the source has it again.
-                driver.execute(null, "UPDATE lib_list SET source = ?, remote_id = ?, name = ? WHERE id = ?", 4) {
-                    bindString(0, source)
-                    bindString(1, remoteId)
-                    bindString(2, name)
-                    bindString(3, id)
+            sourceListId(source, remoteId).also { id ->
+                val known = driver.executeQuery(null, "SELECT name, remote_id FROM lib_list WHERE id = ?", { c ->
+                    QueryResult.Value(if (c.next().value) c.getString(0) to c.getString(1) else null)
+                }, 1) { bindString(0, id) }.value
+                if (known == null) {
+                    insertList(id, NO_MODE, OwnListKind.Playlist, name, source, remoteId)
+                    announce = true
+                } else if (known != name to remoteId) {
+                    // Renamed at the source, or the user kept this list after every source dropped it and one has it again.
+                    driver.execute(
+                        null,
+                        "UPDATE lib_list SET name = ?, remote_id = ?, source = CASE source WHEN 'app' THEN ? ELSE source END, updated_at = ? WHERE id = ?",
+                        5,
+                    ) {
+                        bindString(0, name)
+                        bindString(1, remoteId)
+                        bindString(2, source)
+                        bindLong(3, now())
+                        bindString(4, id)
+                    }
+                    announce = true
                 }
             }
         }
@@ -420,7 +426,7 @@ class OwnLibraryStore(private val driver: SqlDriver) {
                 bindString(0, listId)
                 bindString(1, source)
             }
-            if (known != incoming.keys.toList()) {
+            if (announce || known != incoming.keys.toList()) {
                 queue("source_snapshot") {
                     put("mode", JsonPrimitive(mode.key))
                     put("source", JsonPrimitive(source))
@@ -434,21 +440,23 @@ class OwnLibraryStore(private val driver: SqlDriver) {
             incoming.values.forEach { item ->
                 upsertItem(item, ts)
                 if (item.id in known) {
-                    driver.execute(null, "UPDATE lib_entry SET sort_key = ? WHERE list_id = ? AND item_id = ? AND source = ?", 4) {
+                    driver.execute(null, "UPDATE lib_entry SET sort_key = ?, mode = ? WHERE list_id = ? AND item_id = ? AND source = ?", 5) {
                         bindLong(0, index)
-                        bindString(1, listId)
-                        bindString(2, item.id)
-                        bindString(3, source)
+                        bindString(1, mode.key)
+                        bindString(2, listId)
+                        bindString(3, item.id)
+                        bindString(4, source)
                     }
                 } else {
                     val position = index
-                    driver.execute(null, "INSERT INTO lib_entry(list_id, item_id, source, sort_key, added_at) VALUES (?, ?, ?, ?, ?)", 5) {
+                    driver.execute(null, "INSERT INTO lib_entry(list_id, item_id, source, sort_key, added_at, mode) VALUES (?, ?, ?, ?, ?, ?)", 6) {
                         bindString(0, listId)
                         bindString(1, item.id)
                         bindString(2, source)
                         bindLong(3, position)
                         // The source lists its newest first: earlier positions get later times.
                         bindLong(4, ts - position)
+                        bindString(5, mode.key)
                     }
                 }
                 index++
@@ -480,26 +488,30 @@ class OwnLibraryStore(private val driver: SqlDriver) {
     }
 
     /**
-     * Drops [source]'s playlists of [mode] that it no longer has ([keepRemoteIds] are the ones it still
-     * has). One the user added items to becomes an app playlist instead of disappearing.
+     * Drops what [source] said about the playlists it no longer has ([keepRemoteIds] are the ones it still
+     * has). A playlist another source still lists stays that source's; one the user added items to
+     * becomes an app playlist instead of disappearing.
      */
-    suspend fun dropMissingSourceLists(mode: AppMode, source: String, keepRemoteIds: Set<String>) = withContext(io) {
+    suspend fun dropMissingSourceLists(source: String, keepRemoteIds: Set<String>) = withContext(io) {
         val stale = mutableListOf<String>()
         driver.executeQuery(
             null,
-            "SELECT id, remote_id FROM lib_list WHERE mode = ? AND source = ? AND kind = 'playlist'",
+            """
+            SELECT l.id, l.remote_id FROM lib_list l
+            WHERE l.kind = 'playlist' AND l.owner IS NULL AND l.remote_id IS NOT NULL
+                AND (l.source = ? OR EXISTS (SELECT 1 FROM lib_entry e WHERE e.list_id = l.id AND e.source = ?))
+            """.trimIndent(),
             { c ->
                 while (c.next().value) if (c.getString(1) !in keepRemoteIds) stale += c.getString(0)!!
                 QueryResult.Unit
             },
             2,
         ) {
-            bindString(0, mode.key)
+            bindString(0, source)
             bindString(1, source)
         }
         if (stale.isEmpty()) return@withContext
         queue("source_lists") {
-            put("mode", JsonPrimitive(mode.key))
             put("source", JsonPrimitive(source))
             put("keep", buildJsonArray { keepRemoteIds.forEach { add(JsonPrimitive(it)) } })
         }
@@ -509,14 +521,25 @@ class OwnLibraryStore(private val driver: SqlDriver) {
                     bindString(0, listId)
                     bindString(1, source)
                 }
+                val other = driver.executeQuery(null, "SELECT source FROM lib_entry WHERE list_id = ? AND source != ? LIMIT 1", { c ->
+                    QueryResult.Value(if (c.next().value) c.getString(0) else null)
+                }, 2) {
+                    bindString(0, listId)
+                    bindString(1, LibrarySource.APP)
+                }.value
                 val kept = driver.executeQuery(null, "SELECT COUNT(*) FROM lib_entry WHERE list_id = ?", { c ->
                     QueryResult.Value(if (c.next().value) c.getLong(0) ?: 0L else 0L)
                 }, 1) { bindString(0, listId) }.value
-                if (kept == 0L) {
-                    driver.execute(null, "DELETE FROM lib_removed WHERE list_id = ?", 1) { bindString(0, listId) }
-                    driver.execute(null, "DELETE FROM lib_list WHERE id = ?", 1) { bindString(0, listId) }
-                } else {
-                    driver.execute(null, "UPDATE lib_list SET source = ?, remote_id = NULL WHERE id = ?", 2) {
+                when {
+                    other != null -> driver.execute(null, "UPDATE lib_list SET source = ? WHERE id = ?", 2) {
+                        bindString(0, other)
+                        bindString(1, listId)
+                    }
+                    kept == 0L -> {
+                        driver.execute(null, "DELETE FROM lib_removed WHERE list_id = ?", 1) { bindString(0, listId) }
+                        driver.execute(null, "DELETE FROM lib_list WHERE id = ?", 1) { bindString(0, listId) }
+                    }
+                    else -> driver.execute(null, "UPDATE lib_list SET source = ?, remote_id = NULL WHERE id = ?", 2) {
                         bindString(0, LibrarySource.APP)
                         bindString(1, listId)
                     }
@@ -595,13 +618,14 @@ class OwnLibraryStore(private val driver: SqlDriver) {
                         put("hidden", JsonPrimitive(row.hidden))
                     }
                 }
-                val bySource = LinkedHashMap<String, MutableList<Pair<OwnItem, Long>>>()
+                data class Entry(val item: OwnItem, val at: Long, val mode: String)
+                val bySource = LinkedHashMap<String, MutableList<Entry>>()
                 driver.executeQuery(
                     null,
-                    "SELECT $ITEM_COLUMNS, e.source, e.added_at FROM lib_entry e JOIN lib_item i ON i.id = e.item_id WHERE e.list_id = ? ORDER BY e.sort_key",
+                    "SELECT $ITEM_COLUMNS, e.source, e.added_at, e.mode FROM lib_entry e JOIN lib_item i ON i.id = e.item_id WHERE e.list_id = ? ORDER BY e.sort_key",
                     { c ->
                         while (c.next().value) {
-                            bySource.getOrPut(c.getString(8)!!) { ArrayList() } += readItem(c) to (c.getLong(9) ?: 0L)
+                            bySource.getOrPut(c.getString(8)!!) { ArrayList() } += Entry(readItem(c), c.getLong(9) ?: 0L, c.getString(10)!!)
                         }
                         QueryResult.Unit
                     },
@@ -609,15 +633,15 @@ class OwnLibraryStore(private val driver: SqlDriver) {
                 ) { bindString(0, row.id) }
                 bySource.forEach { (source, entries) ->
                     if (source == LibrarySource.APP) {
-                        entries.forEach { (item, at) -> queueEntryAdd(row.id, item, at) }
+                        entries.forEach { queueEntryAdd(row.id, it.item, it.at, it.mode) }
                     } else if (row.kind == OwnListKind.Liked.key || row.remoteId != null) {
                         queue("source_snapshot") {
-                            put("mode", JsonPrimitive(row.mode))
+                            put("mode", JsonPrimitive(entries.first().mode))
                             put("source", JsonPrimitive(source))
                             put("remote_id", if (row.kind == OwnListKind.Liked.key) JsonNull else JsonPrimitive(row.remoteId))
                             put("name", JsonPrimitive(row.name))
-                            put("items", buildJsonArray { entries.forEach { add(itemJson(it.first)) } })
-                            put("at", JsonPrimitive(entries.maxOf { it.second }))
+                            put("items", buildJsonArray { entries.forEach { add(itemJson(it.item)) } })
+                            put("at", JsonPrimitive(entries.maxOf { it.at }))
                         }
                     }
                 }
@@ -692,17 +716,19 @@ class OwnLibraryStore(private val driver: SqlDriver) {
                         driver.execute(null, "UPDATE lib_item SET unavailable = 1 WHERE id = ?", 1) { bindString(0, item.id) }
                     }
                 }
+                val listMode = list.mode.ifEmpty { AppMode.Music.key }
                 list.entries.forEach { entry ->
                     driver.execute(
                         null,
-                        "INSERT OR REPLACE INTO lib_entry(list_id, item_id, source, sort_key, added_at) VALUES (?, ?, ?, ?, ?)",
-                        5,
+                        "INSERT OR REPLACE INTO lib_entry(list_id, item_id, source, sort_key, added_at, mode) VALUES (?, ?, ?, ?, ?, ?)",
+                        6,
                     ) {
                         bindString(0, list.id)
                         bindString(1, entry.itemId)
                         bindString(2, entry.source)
                         bindLong(3, entry.position)
                         bindLong(4, entry.addedAt)
+                        bindString(5, entry.mode?.takeIf { list.kind == OwnListKind.Playlist.key && AppMode.of(it) != null } ?: listMode)
                     }
                 }
                 list.removed.forEach { (itemId, at) ->
@@ -725,15 +751,16 @@ class OwnLibraryStore(private val driver: SqlDriver) {
             QueryResult.Value(if (c.next().value) c.getLong(0) ?: 0L else 0L)
         }, 0).value
 
-    private suspend fun setMember(listId: String, item: OwnItem, member: Boolean) = withContext(io) {
+    private suspend fun setMember(listId: String, mode: AppMode, item: OwnItem, member: Boolean) = withContext(io) {
         ensureFixedLists()
-        tx.transaction { if (member) addEntry(listId, item) else removeEntry(listId, item.id) }
+        tx.transaction { if (member) addEntry(listId, item, mode) else removeEntry(listId, item.id) }
         refreshMembership()
         changed()
     }
 
-    private fun addEntry(listId: String, item: OwnItem) {
+    private fun addEntry(listId: String, item: OwnItem, addedIn: AppMode) {
         val ts = now()
+        val mode = (fixedMode(listId) ?: addedIn).key
         upsertItem(item, ts)
         driver.execute(null, "DELETE FROM lib_removed WHERE list_id = ? AND item_id = ?", 2) {
             bindString(0, listId)
@@ -742,18 +769,19 @@ class OwnLibraryStore(private val driver: SqlDriver) {
         driver.execute(
             null,
             """
-            INSERT OR IGNORE INTO lib_entry(list_id, item_id, source, sort_key, added_at)
-            VALUES (?, ?, ?, (SELECT COALESCE(MAX(sort_key), -1) + 1 FROM lib_entry WHERE list_id = ?), ?)
+            INSERT OR IGNORE INTO lib_entry(list_id, item_id, source, sort_key, added_at, mode)
+            VALUES (?, ?, ?, (SELECT COALESCE(MAX(sort_key), -1) + 1 FROM lib_entry WHERE list_id = ?), ?, ?)
             """.trimIndent(),
-            5,
+            6,
         ) {
             bindString(0, listId)
             bindString(1, item.id)
             bindString(2, LibrarySource.APP)
             bindString(3, listId)
             bindLong(4, ts)
+            bindString(5, mode)
         }
-        queueEntryAdd(listId, item, ts)
+        queueEntryAdd(listId, item, ts, mode)
     }
 
     /** Drops the app's own entry; where a read-only source still lists the item, records that it was removed here. */
@@ -824,47 +852,34 @@ class OwnLibraryStore(private val driver: SqlDriver) {
         }
     }
 
-    private fun insertList(id: String, mode: AppMode, kind: OwnListKind, name: String, source: String, remoteId: String?) {
+    private fun insertList(id: String, mode: String, kind: OwnListKind, name: String, source: String, remoteId: String?) {
         val ts = now()
         driver.execute(
             null,
             """
             INSERT OR IGNORE INTO lib_list(id, mode, kind, name, source, remote_id, hidden, sort_key, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, 0, (SELECT COALESCE(MAX(sort_key), -1) + 1 FROM lib_list WHERE mode = ?), ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, 0, (SELECT COALESCE(MAX(sort_key), -1) + 1 FROM lib_list), ?, ?)
             """.trimIndent(),
-            9,
+            8,
         ) {
             bindString(0, id)
-            bindString(1, mode.key)
+            bindString(1, mode)
             bindString(2, kind.key)
             bindString(3, name)
             bindString(4, source)
             bindString(5, remoteId)
-            bindString(6, mode.key)
+            bindLong(6, ts)
             bindLong(7, ts)
-            bindLong(8, ts)
         }
     }
-
-    private fun findRemoteList(mode: AppMode, source: String, remoteId: String): String? =
-        driver.executeQuery(
-            null,
-            "SELECT id FROM lib_list WHERE mode = ? AND source = ? AND remote_id = ? LIMIT 1",
-            { c -> QueryResult.Value(if (c.next().value) c.getString(0) else null) },
-            3,
-        ) {
-            bindString(0, mode.key)
-            bindString(1, source)
-            bindString(2, remoteId)
-        }.value
 
     private var fixedListsReady = false
 
     private fun ensureFixedLists() {
         if (fixedListsReady) return
         AppMode.entries.forEach { mode ->
-            insertList(fixedListId(mode, OwnListKind.Liked), mode, OwnListKind.Liked, "", LibrarySource.APP, null)
-            insertList(fixedListId(mode, OwnListKind.Kids), mode, OwnListKind.Kids, "", LibrarySource.APP, null)
+            insertList(fixedListId(mode, OwnListKind.Liked), mode.key, OwnListKind.Liked, "", LibrarySource.APP, null)
+            insertList(fixedListId(mode, OwnListKind.Kids), mode.key, OwnListKind.Kids, "", LibrarySource.APP, null)
         }
         fixedListsReady = true
     }
@@ -908,8 +923,9 @@ class OwnLibraryStore(private val driver: SqlDriver) {
         unavailable = cursor.getLong(7) == 1L,
     )
 
-    private fun queueEntryAdd(listId: String, item: OwnItem, at: Long) = queue("entry_add") {
+    private fun queueEntryAdd(listId: String, item: OwnItem, at: Long, mode: String) = queue("entry_add") {
         put("list", JsonPrimitive(listId))
+        put("mode", JsonPrimitive(mode))
         put("item", JsonPrimitive(item.id))
         put("title", JsonPrimitive(item.title))
         put("artist", JsonPrimitive(item.artist))
@@ -954,8 +970,21 @@ class OwnLibraryStore(private val driver: SqlDriver) {
         const val ACCESS_READ_WRITE = "rw"
         const val ACCESS_READ_ONLY = "ro"
 
-        /** The id an imported playlist has on every device and on the server. */
-        fun sourceListId(mode: AppMode, source: String, remoteId: String): String = "src:${mode.key}:$source:$remoteId"
+        private const val NO_MODE = ""
+
+        /**
+         * The id an imported playlist has on every device and on the server. YouTube and YT Music list the
+         * same playlists of one account under the same ids, so both name one list.
+         */
+        fun sourceListId(source: String, remoteId: String): String {
+            val family = if (source == LibrarySource.YT_MUSIC || source == LibrarySource.YOUTUBE) "yt" else source
+            return "src:$family:$remoteId"
+        }
+
+        /** The mode of a Liked or Kids list, null for a playlist's id. */
+        private fun fixedMode(listId: String): AppMode? = AppMode.entries.firstOrNull { mode ->
+            listId == fixedListId(mode, OwnListKind.Liked) || listId == fixedListId(mode, OwnListKind.Kids)
+        }
 
         private fun encodeShares(shares: List<OwnShare>): String =
             shares.joinToString(",") { it.handle + ":" + if (it.canEdit) ACCESS_READ_WRITE else ACCESS_READ_ONLY }

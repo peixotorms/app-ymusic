@@ -7,12 +7,13 @@ import app.cash.sqldelight.db.SqlSchema
 
 /**
  * The user's own library. An entry is one source's claim that an item belongs to a list, so a list can
- * mix sources and a re-import replaces only its own source's entries. [lib_removed] holds items the
+ * mix sources and a re-import replaces only its own source's entries. An entry's `mode` is what the item
+ * was added as; a playlist has no mode of its own and holds both kinds. [lib_removed] holds items the
  * user took out here while a read-only source still lists them. [lib_change] queues what the sync
  * server has not been told yet. A list another account shares has that account's handle in `owner`.
  */
 object OwnLibrarySchema : SqlSchema<QueryResult.Value<Unit>> {
-    override val version: Long get() = 2
+    override val version: Long get() = 3
 
     override fun create(driver: SqlDriver): QueryResult.Value<Unit> {
         driver.exec(
@@ -58,6 +59,7 @@ object OwnLibrarySchema : SqlSchema<QueryResult.Value<Unit>> {
                 source TEXT NOT NULL,
                 sort_key INTEGER NOT NULL,
                 added_at INTEGER NOT NULL,
+                mode TEXT NOT NULL DEFAULT 'music',
                 PRIMARY KEY (list_id, item_id, source)
             )
             """.trimIndent(),
@@ -105,6 +107,27 @@ object OwnLibrarySchema : SqlSchema<QueryResult.Value<Unit>> {
             )
             // Queued before there was a server to send to, under the old ids; linking sends the whole library.
             driver.exec("DELETE FROM lib_change")
+        }
+        if (oldVersion < 3) {
+            driver.exec("ALTER TABLE lib_entry ADD COLUMN mode TEXT NOT NULL DEFAULT 'music'")
+            driver.exec("UPDATE lib_entry SET mode = 'video' WHERE list_id IN (SELECT id FROM lib_list WHERE mode = 'video')")
+            // YouTube and YT Music list the same playlists: one imported per mode becomes one list.
+            val perMode = "source IN ('youtube', 'ytmusic') AND remote_id IS NOT NULL AND owner IS NULL AND id != 'src:yt:' || remote_id"
+            val moved = "list_id IN (SELECT id FROM lib_list WHERE $perMode)"
+            val merged = "(SELECT 'src:yt:' || l.remote_id FROM lib_list l WHERE l.id = list_id)"
+            driver.exec("UPDATE OR IGNORE lib_entry SET list_id = $merged WHERE $moved")
+            driver.exec("DELETE FROM lib_entry WHERE $moved")
+            driver.exec("UPDATE OR IGNORE lib_removed SET list_id = $merged WHERE $moved")
+            driver.exec("DELETE FROM lib_removed WHERE $moved")
+            driver.exec(
+                """
+                INSERT OR IGNORE INTO lib_list(id, mode, kind, name, source, remote_id, hidden, sort_key, created_at, updated_at)
+                SELECT 'src:yt:' || remote_id, '', 'playlist', name, MIN(source), remote_id, MIN(hidden), MIN(sort_key), MIN(created_at), MAX(updated_at)
+                FROM lib_list WHERE $perMode GROUP BY remote_id
+                """.trimIndent(),
+            )
+            driver.exec("DELETE FROM lib_list WHERE $perMode")
+            driver.exec("UPDATE lib_list SET mode = '' WHERE kind = 'playlist' AND owner IS NULL")
         }
         return QueryResult.Unit
     }
