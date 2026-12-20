@@ -432,6 +432,7 @@ private fun ShortsMore(coordinator: PlaybackCoordinator, feedItem: YtFeedItem?, 
     var speedOpen by remember { mutableStateOf(false) }
     val choices = qualityChoices(player)
     val captions by player.captions.collectAsStateWithLifecycle()
+    val config by player.config.collectAsStateWithLifecycle()
     Box {
         RailButton(Icons.Default.MoreVert, stringResource(Res.string.cd_more), stringResource(Res.string.cd_more)) { open = true }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.width(MoreMenuWidth)) {
@@ -441,7 +442,7 @@ private fun ShortsMore(coordinator: PlaybackCoordinator, feedItem: YtFeedItem?, 
             if (choices != null) {
                 MoreMenuItem(Icons.Outlined.HighQuality, stringResource(Res.string.download_quality), value = choices.label, submenu = true) { open = false; qualityOpen = true }
             }
-            if (captions.tracks.isNotEmpty()) {
+            if (captions.offersCaptions(config.captionVisible)) {
                 MoreMenuItem(Icons.Default.ClosedCaption, stringResource(Res.string.cd_captions)) { open = false; captionsOpen = true }
             }
             MoreMenuItem(Icons.Outlined.Speed, stringResource(Res.string.menu_speed_pitch)) { open = false; speedOpen = true }

@@ -242,6 +242,7 @@
     <string name="audio_only">Audio-only</string>
     <string name="video_quality_auto">Auto</string>
     <string name="captions_off">CC off</string>
+    <string name="captions_turn_off">Turn off</string>
     <string name="captions_auto_translate">Auto-translate</string>
     <string name="up_next">Up next</string>
     <string name="queue_load_more">Load more</string>

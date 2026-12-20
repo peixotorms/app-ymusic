@@ -189,6 +189,7 @@ import io.ymusic.ui.resources.audio_only
 import io.ymusic.ui.resources.badge_live
 import io.ymusic.ui.resources.captions_auto_translate
 import io.ymusic.ui.resources.captions_off
+import io.ymusic.ui.resources.captions_turn_off
 import io.ymusic.ui.resources.cd_captions
 import io.ymusic.ui.resources.cd_close
 import io.ymusic.ui.resources.cd_collapse
@@ -1554,13 +1555,14 @@ internal fun CaptionToggle(
 ) {
     val captions by player.captions.collectAsStateWithLifecycle()
     val config by player.config.collectAsStateWithLifecycle()
-    val recentLanguages = rememberRecentCaptionLanguages(settings)
     val scope = rememberCoroutineScope()
-    if (captions.tracks.isEmpty()) return
+    if (!captions.offersCaptions(config.captionVisible)) return
     var open by remember { mutableStateOf(menuOnly) }
     var translateOpen by remember { mutableStateOf(false) }
     HoldVideoOverlay(open || translateOpen)
-    val (translations, tracks) = captions.tracks.partition { it.kind == AUTO_TRANSLATE_KIND }
+    val (translations, tracks) = captions.tracks.partition { it.kind == AUTO_TRANSLATE_KIND }.let { (translated, own) ->
+        translated.offeredCaptions() to own.offeredCaptions()
+    }
     fun isOn(track: io.ymusic.player.CaptionTrack) = config.captionVisible &&
         (track.id == captions.selectedLanguage || track.languageCode == captions.selectedLanguage)
     fun pick(track: io.ymusic.player.CaptionTrack) {
@@ -1586,7 +1588,7 @@ internal fun CaptionToggle(
             DropdownMenu(expanded = true, onDismissRequest = { open = false; onDismiss() }) {
                 val off = !config.captionVisible
                 DropdownMenuItem(
-                    text = { Text(stringResource(Res.string.captions_off)) },
+                    text = { Text(stringResource(Res.string.captions_turn_off)) },
                     onClick = { player.setCaptionVisible(false); open = false; onDismiss() },
                     modifier = Modifier.menuChoice(off),
                     trailingIcon = selectedCheck(off),
@@ -1614,30 +1616,15 @@ internal fun CaptionToggle(
                 }
             }
         }
-        // ~150 languages: a lazy list, so opening it does not compose every row.
         if (translateOpen) {
             DropdownMenu(expanded = true, onDismissRequest = { translateOpen = false; onDismiss() }) {
-                val recent = translations.inRecentCaptionLanguages(recentLanguages) { it.languageCode }
-                LazyColumn(Modifier.size(width = 240.dp, height = 360.dp)) {
-                    if (recent.isNotEmpty()) {
-                        items(recent, key = { "recent-${it.id}" }) { track ->
-                            DropdownMenuItem(
-                                text = { Text(track.displayName) },
-                                onClick = { pick(track) },
-                                modifier = Modifier.menuChoice(isOn(track)),
-                                trailingIcon = selectedCheck(isOn(track)),
-                            )
-                        }
-                        item(key = "recent-divider") { MoreMenuDivider() }
-                    }
-                    items(translations, key = { it.id }) { track ->
-                        DropdownMenuItem(
-                            text = { Text(track.displayName) },
-                            onClick = { pick(track) },
-                            modifier = Modifier.menuChoice(isOn(track)),
-                            trailingIcon = selectedCheck(isOn(track)),
-                        )
-                    }
+                translations.forEach { track ->
+                    DropdownMenuItem(
+                        text = { Text(track.displayName) },
+                        onClick = { pick(track) },
+                        modifier = Modifier.menuChoice(isOn(track)),
+                        trailingIcon = selectedCheck(isOn(track)),
+                    )
                 }
             }
         }
@@ -1646,6 +1633,24 @@ internal fun CaptionToggle(
 
 /** Engine track kind for YouTube auto-translate languages (clones of a source track, one per language). */
 private const val AUTO_TRANSLATE_KIND = "asrt"
+
+/** The caption languages the menus offer, of the many a video can have: by the language part of a track's code. */
+private val MenuCaptionLanguages = setOf("en", "pt", "tr", "es", "fr", "ja", "zh")
+
+/**
+ * The tracks in the offered languages. Portuguese is the one of Portugal: Brazil's is left out, and plain
+ * Portuguese stands in only when a video has no track for Portugal.
+ */
+internal fun List<io.ymusic.player.CaptionTrack>.offeredCaptions(): List<io.ymusic.player.CaptionTrack> {
+    val portugal = any { it.languageCode.equals("pt-PT", ignoreCase = true) }
+    return filter { track ->
+        val code = track.languageCode.lowercase()
+        code.substringBefore('-') in MenuCaptionLanguages && code != "pt-br" && !(code == "pt" && portugal)
+    }
+}
+
+/** Whether the captions menu has anything to show: a language it offers, or captions that are on and can be turned off. */
+internal fun io.ymusic.player.CaptionState.offersCaptions(visible: Boolean): Boolean = visible && tracks.isNotEmpty() || tracks.offeredCaptions().isNotEmpty()
 
 /** A playback failure for the user: a known category, the text the source gave for it (YouTube's own words
  *  for a playability verdict), else our message for the verdict, else "Playback failed (code)". */
@@ -2202,7 +2207,7 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator, iconOffset: Dp = 0.
                 eqOpen = true
                 open = false
             }
-            if (captions.tracks.isNotEmpty()) MoreMenuItem(Icons.Default.ClosedCaption, stringResource(Res.string.cd_captions)) { captionsOpen = true; open = false }
+            if (captions.offersCaptions(config.captionVisible)) MoreMenuItem(Icons.Default.ClosedCaption, stringResource(Res.string.cd_captions)) { captionsOpen = true; open = false }
             if (audioTracks.tracks.size > 1) {
                 MoreMenuItem(
                     Icons.Outlined.GraphicEq,
