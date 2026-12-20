@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +38,8 @@ internal fun VideoHole(
     surface: @Composable (Modifier) -> Unit,
     modifier: Modifier = Modifier,
     fill: Boolean = false,
+    /** An upright picture fills the box and loses its sides, instead of standing between bars. */
+    cover: Boolean = false,
 ) {
     val status by player.status.collectAsStateWithLifecycle()
     val ratio = status.videoSize?.aspectRatio?.takeIf { it > 0f } ?: (16f / 9f)
@@ -58,6 +62,8 @@ internal fun VideoHole(
         val unbounded = maxHeight == Dp.Infinity || maxHeight == Dp.Unspecified
         val hole = if (fill) {
             Modifier.fillMaxSize()
+        } else if (cover && !unbounded && ratio < 1f && maxWidth / maxHeight < ratio) {
+            Modifier.requiredHeight(maxHeight).requiredWidth(maxHeight * ratio)
         } else {
             val parentRatio =
                 if (!unbounded && maxHeight > 0.dp) maxWidth / maxHeight else ratio

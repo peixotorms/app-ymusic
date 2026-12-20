@@ -192,8 +192,8 @@ internal fun ModeScreen(
 private fun playShorts(graph: AppGraph, coordinator: PlaybackCoordinator, pager: Pager, tapped: YtFeedItem) {
     val shorts = (pager.state.value as? Pager.State.Ready)?.sections.orEmpty().flatMap { it.items }.filter { it.kind == YtFeedItem.KIND_VIDEO }
     graph.modes.pendingUntracked = true
-    graph.pip.fullscreenRequested.value = true
     coordinator.playAll(shorts, startIndex = shorts.indexOfFirst { it.id == tapped.id }.coerceAtLeast(0))
+    graph.pip.nowPlayingOpen.value = true
 }
 
 private fun modeFeed(graph: AppGraph, scope: CoroutineScope, mode: AppMode, tab: ModeTab): FeedSession {
@@ -351,10 +351,14 @@ internal enum class BarPlayState { Nothing, Waiting, Playing }
  * accent colour while it plays.
  */
 @Composable
-internal fun BarPlayButton(state: BarPlayState, onClick: () -> Unit) {
+internal fun BarPlayButton(
+    state: BarPlayState,
+    label: String = stringResource(if (state == BarPlayState.Playing) Res.string.a11y_now_playing else Res.string.bar_continue),
+    onClick: () -> Unit,
+) {
     ActionIcon(
         if (state == BarPlayState.Playing) Icons.Default.Pause else Icons.Default.PlayArrow,
-        stringResource(if (state == BarPlayState.Playing) Res.string.a11y_now_playing else Res.string.bar_continue),
+        label,
         iconSize = 28.dp,
         hitSize = 48.dp,
         enabled = state != BarPlayState.Nothing,
@@ -384,7 +388,7 @@ internal fun ModeBottomBar(
         Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically) {
             BottomBarItem(Icons.Outlined.Home, stringResource(Res.string.tab_home), homeSelected, onHome)
             BottomBarItem(Icons.Outlined.Search, stringResource(Res.string.cd_search), false, onSearch)
-            BarPlayButton(play, onPlay)
+            BarPlayButton(play, onClick = onPlay)
             BottomBarItem(Icons.Outlined.Shuffle, stringResource(Res.string.cd_shuffle), false, onShuffle)
             BottomBarItem(Icons.Outlined.History, stringResource(Res.string.mode_tab_history), historySelected, onHistory)
         }

@@ -345,8 +345,8 @@ class PlaybackCoordinator(
      * item, a different item or a queue replaced since all start again.
      *
      * A queue started on the app's own screen stays on that screen with the mini player shown, and starts in
-     * the mode's format: sound only in YT Music, the picture at automatic quality in YouTube. The user changes
-     * either from Now Playing.
+     * the mode's format: sound only in YT Music, the picture at automatic quality in YouTube, Shorts at
+     * [ShortsQuality]. The user changes either from Now Playing.
      */
     private inline fun startOnce(request: QueueRequest, start: () -> Unit) {
         // A TV goes straight to the full-screen video, as TV apps do.
@@ -373,8 +373,9 @@ class PlaybackCoordinator(
             val config = player.config.value
             if (graph.modes.current.value == AppMode.Music) {
                 if (!config.audioOnly) player.setAudioOnly(true)
-            } else if (config.audioOnly || config.preferVideoQuality.first != VideoQualityState.AUTO) {
-                player.selectVideoQuality(VideoQualityState.AUTO)
+            } else {
+                val quality = if (graph.modes.pendingUntracked) ShortsQuality else VideoQualityState.AUTO
+                if (config.audioOnly || config.preferVideoQuality.first != quality) player.selectVideoQuality(quality)
             }
         }
         start()

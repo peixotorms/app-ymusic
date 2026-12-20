@@ -856,6 +856,9 @@
     <string name="menu_show">Show</string>
     <string name="bar_continue">Continue</string>
     <string name="history_empty">Nothing played yet</string>
+    <string name="shorts_details">Details</string>
+    <string name="shorts_save">Save</string>
+    <string name="shorts_open_channel">Open channel</string>
     <string name="shorts_empty">No Shorts yet. They come from the channels you follow or have liked videos from.</string>
     <string name="account_connection">YouTube and YT Music</string>
     <string name="account_not_connected">Sign in to see your recommendations and to import your likes and playlists.</string>

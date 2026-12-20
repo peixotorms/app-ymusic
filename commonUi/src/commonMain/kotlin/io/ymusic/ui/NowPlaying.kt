@@ -10,7 +10,6 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -456,7 +455,7 @@ internal fun MiniProgress(progress: () -> Progress, modifier: Modifier = Modifie
     )
 }
 
-private val LocalOpenChannel = staticCompositionLocalOf<(url: String, title: String) -> Unit> { { _, _ -> } }
+internal val LocalOpenChannel = staticCompositionLocalOf<(url: String, title: String) -> Unit> { { _, _ -> } }
 
 private val LocalOpenLogin = staticCompositionLocalOf<() -> Unit> { {} }
 
@@ -488,21 +487,13 @@ fun NowPlayingScreen(
         graph.pip.fullscreenRequested.value = false
     }
     var queueOpen by rememberSaveable { mutableStateOf(false) }
-    // Leaving a Short ends it, as leaving the viewer does in the apps Shorts come from.
-    val leaveFullscreen = {
-        if (shorts) {
-            coordinator.player.pause()
-            onClose()
-        } else {
-            fullscreen = false
-        }
-    }
-    PlatformBackHandler(queueOpen || fullscreen) {
+    val leaveFullscreen = { fullscreen = false }
+    PlatformBackHandler(!shorts && (queueOpen || fullscreen)) {
         if (queueOpen) queueOpen = false else leaveFullscreen()
     }
-    if (fullscreen) SyncImmersiveSystemBars(immersive = true)
-    DisposableEffect(fullscreen) {
-        graph.pip.videoFullscreen.value = fullscreen
+    if (fullscreen && !shorts) SyncImmersiveSystemBars(immersive = true)
+    DisposableEffect(fullscreen, shorts) {
+        graph.pip.videoFullscreen.value = fullscreen || shorts
         onDispose {
             graph.pip.videoFullscreen.value = false
         }
@@ -534,7 +525,9 @@ fun NowPlayingScreen(
         LocalPlayerNavigation provides PlayerNavigation(onHome, onSearch),
     ) {
         Box(Modifier.fillMaxSize().onPreviewKeyEvent { event ->
-            if (event.type == KeyEventType.KeyDown && event.key == Key.Escape && (queueOpen || fullscreen)) {
+            if (shorts) {
+                false
+            } else if (event.type == KeyEventType.KeyDown && event.key == Key.Escape && (queueOpen || fullscreen)) {
                 if (queueOpen) queueOpen = false else leaveFullscreen()
                 true
             } else {
@@ -544,7 +537,9 @@ fun NowPlayingScreen(
         }) {
             // Without touch (TV remote, keyboard) focus must not fall out of Now Playing.
             val shell = @Composable {
-                if (queueOpen) {
+                if (shorts) {
+                    YMusicTheme(PlayerControlColors) { ShortsViewer(graph, coordinator, onClose) }
+                } else if (queueOpen) {
                     YMusicTheme(PlayerControlColors) {
                         CompositionLocalProvider(LocalActionIndication provides false) {
                             SwipeDownDismissBox(onDismiss = { queueOpen = false }, modifier = Modifier.fillMaxSize(), enabled = platformUsesTouch) {
@@ -571,7 +566,6 @@ fun NowPlayingScreen(
                                             onToggleFullscreen = { fullscreen = false },
                                             onShowQueue = null,
                                             onClose = null,
-                                            shorts = shorts,
                                         )
                                         maxWidth >= 600.dp && maxWidth > maxHeight -> LandscapeNowPlaying(graph, coordinator, onQueue = { queueOpen = true }, onFullscreen = { fullscreen = true })
                                         else -> PortraitNowPlaying(graph, coordinator, onQueue = { queueOpen = true }, onFullscreen = { fullscreen = true })
@@ -587,7 +581,7 @@ fun NowPlayingScreen(
     }
 }
 
-private val PlayerControlColors = DarkDesignColors.copy(
+internal val PlayerControlColors = DarkDesignColors.copy(
     Accent = DefaultAccent,
     InkStrong = Color(0xFFF5F5F5),
     Ink = Color(0xFFEDEDED),
@@ -597,19 +591,19 @@ private val PlayerControlColors = DarkDesignColors.copy(
     OutlineSoft = Color.White.copy(alpha = 0.24f),
 )
 
-private val LocalNowPlayingDetails = staticCompositionLocalOf<VideoDetailsState?> { null }
+internal val LocalNowPlayingDetails = staticCompositionLocalOf<VideoDetailsState?> { null }
 
 /** Where Now Playing's bottom bar leads out of the player. */
-private class PlayerNavigation(val home: () -> Unit, val search: () -> Unit)
+internal class PlayerNavigation(val home: () -> Unit, val search: () -> Unit)
 
-private val LocalPlayerNavigation = staticCompositionLocalOf { PlayerNavigation({}, {}) }
+internal val LocalPlayerNavigation = staticCompositionLocalOf { PlayerNavigation({}, {}) }
 
 /**
  * True once the picture on the shared surface belongs to [current]: it was seen playing here. Until then
  * the surface holds nothing, or the last frame of the item before, in the new item's shape.
  */
 @Composable
-private fun rememberPictureReady(player: Player, current: PlayableItem?, audioOnly: Boolean): Boolean {
+internal fun rememberPictureReady(player: Player, current: PlayableItem?, audioOnly: Boolean): Boolean {
     val status by player.status.collectAsState()
     val progress by player.progress.collectAsState()
     val openedOn = remember { current }
@@ -633,22 +627,6 @@ private const val STALE_PICTURE_MS = 4_000L
 @Composable
 private fun PictureCover(url: String?, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize().background(Color.Black)) { ArtImage(url, RectangleShape, fit = true) }
-}
-
-/** Shorts move as their own apps do: swipe up for the next one, down for the one before. */
-private fun Modifier.shortsSwipe(player: Player): Modifier = pointerInput(player) {
-    val threshold = 72.dp.toPx()
-    var dragged = 0f
-    detectVerticalDragGestures(
-        onDragStart = { dragged = 0f },
-        onDragEnd = {
-            if (dragged <= -threshold) player.skipNext() else if (dragged >= threshold) player.skipPrev()
-        },
-        onVerticalDrag = { change, amount ->
-            change.consume()
-            dragged += amount
-        },
-    )
 }
 
 /** The current item's heart and Kids buttons: the Liked and Kids lists of the mode it plays in. Taking it out asks first. */
@@ -791,7 +769,6 @@ private fun VideoOnlyNowPlaying(
     onToggleFullscreen: () -> Unit,
     onShowQueue: (() -> Unit)?,
     onClose: (() -> Unit)?,
-    shorts: Boolean = false,
 ) {
     val player = coordinator.player
     val status by player.status.collectAsStateWithLifecycle()
@@ -800,13 +777,6 @@ private fun VideoOnlyNowPlaying(
     val current = queue.currentItem
     val audioOnly = showsAudioOnly(player)
     val pictureReady = rememberPictureReady(player, current, audioOnly)
-    if (shorts) {
-        DisposableEffect(Unit) {
-            val before = graph.videoRotation.value
-            graph.videoRotation.value = VideoRotation.Portrait
-            onDispose { graph.videoRotation.value = before }
-        }
-    }
 
     SideEffect { VideoOverlayNative.armed = true }
     LaunchedEffect(Unit) { VideoOverlayNative.show() }
@@ -814,7 +784,7 @@ private fun VideoOnlyNowPlaying(
     var controlsStrip by remember { mutableStateOf<Dp?>(null) }
     // Out here: the overlay leaves composition while hidden, and a reload on every show pops the button in late.
     val sponsorBlock = rememberSponsorBlockState(coordinator)
-    Box(Modifier.fillMaxSize().then(if (shorts) Modifier.shortsSwipe(player) else Modifier)) {
+    Box(Modifier.fillMaxSize()) {
         PlayerSurfaceHole(
             player,
             graph.playerSurface,
@@ -832,9 +802,8 @@ private fun VideoOnlyNowPlaying(
                     coordinator, status, { progress }, current,
                     sponsorBlock = sponsorBlock,
                     fullscreen = fullscreen,
-                    shorts = shorts,
                     rotation = rotation,
-                    onSelectRotation = if (fullscreen && rotationLockSupported && !shorts) {
+                    onSelectRotation = if (fullscreen && rotationLockSupported) {
                         { graph.videoRotation.value = it }
                     } else {
                         null
@@ -1180,7 +1149,7 @@ private fun BoxScope.AutoHidingOverlay(
 
 private const val OVERLAY_HIDE_DELAY_MS = 3_000L
 
-private fun PlaybackStatus.isBufferingOrLoading(): Boolean = when (val s = state) {
+internal fun PlaybackStatus.isBufferingOrLoading(): Boolean = when (val s = state) {
     is PlaybackState.Prepared -> s.buffering
     is PlaybackState.Uninitialized -> s.isInitializing
     PlaybackState.Idle -> playWhenReady
@@ -1189,7 +1158,7 @@ private fun PlaybackStatus.isBufferingOrLoading(): Boolean = when (val s = state
 
 /** Stays on the video while overlay chrome auto-hides; transport play/pause stays tappable. */
 @Composable
-private fun BoxScope.BufferingIndicator(
+internal fun BoxScope.BufferingIndicator(
     status: PlaybackStatus,
     size: Dp = 72.dp,
     strokeWidth: Dp = 3.dp,
@@ -1254,7 +1223,6 @@ private fun BoxScope.VideoOnlyControls(
     current: PlayableItem?,
     sponsorBlock: SponsorBlockState,
     fullscreen: Boolean,
-    shorts: Boolean,
     rotation: VideoRotation,
     onSelectRotation: ((VideoRotation) -> Unit)?,
     onToggleFullscreen: () -> Unit,
@@ -1267,7 +1235,7 @@ private fun BoxScope.VideoOnlyControls(
     val iconSize = 24.dp * scale
     val hitSize = 40.dp * scale
     val density = LocalDensity.current
-    VideoOverlayChrome(coordinator, status, current, isFullscreen = fullscreen, onClose = onClose, transport = !shorts)
+    VideoOverlayChrome(coordinator, status, current, isFullscreen = fullscreen, onClose = onClose)
 
     var scrubMs by remember { mutableStateOf<Long?>(null) }
     Column(
@@ -1301,24 +1269,8 @@ private fun BoxScope.VideoOnlyControls(
             onScrubMs = { scrubMs = it },
             modifier = Modifier.padding(horizontal = DesignSpacing.Space8 * scale),
         )
-        if (shorts) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) {
-                    TransportRow(
-                        coordinator,
-                        status.showsPause(),
-                        iconTint = Color.White,
-                        playBackground = Color.Black.copy(alpha = 0.42f),
-                        playForeground = Color.White,
-                        playSize = 48.dp * scale,
-                        scale = scale,
-                    )
-                }
-                ShareAction(current, OverlayInk, iconSize, hitSize)
-            }
-        }
         // With touch these all sit in Now Playing's menu; a remote has no other way to them.
-        if (!shorts && !platformUsesTouch) Row(
+        if (!platformUsesTouch) Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -1333,7 +1285,7 @@ private fun BoxScope.VideoOnlyControls(
     }
 }
 
-/** Scrim, title and artist, and the [transport] in the middle: what every video overlay layout shares. [onClose]
+/** Scrim, title and artist, and the transport in the middle: what every video overlay layout shares. [onClose]
  *  puts a close button before the title, for a layout without the top bar. */
 @Composable
 private fun BoxScope.VideoOverlayChrome(
@@ -1342,7 +1294,6 @@ private fun BoxScope.VideoOverlayChrome(
     current: PlayableItem?,
     isFullscreen: Boolean,
     onClose: (() -> Unit)? = null,
-    transport: Boolean = true,
 ) {
     val scale = LocalVideoOverlayScale.current
     Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.24f)))
@@ -1379,18 +1330,16 @@ private fun BoxScope.VideoOverlayChrome(
         }
     }
 
-    if (transport) {
-        Box(Modifier.align(Alignment.Center)) {
-            TransportRow(
-                coordinator,
-                status.showsPause(),
-                iconTint = Color.White,
-                playBackground = Color.Black.copy(alpha = 0.42f),
-                playForeground = Color.White,
-                playSize = 58.dp * scale,
-                scale = scale,
-            )
-        }
+    Box(Modifier.align(Alignment.Center)) {
+        TransportRow(
+            coordinator,
+            status.showsPause(),
+            iconTint = Color.White,
+            playBackground = Color.Black.copy(alpha = 0.42f),
+            playForeground = Color.White,
+            playSize = 58.dp * scale,
+            scale = scale,
+        )
     }
 }
 
@@ -1537,7 +1486,7 @@ private fun VideoOverlayHost(modifier: Modifier, content: @Composable BoxScope.(
  * below it when that bar fits two rows clear of the controls strip, otherwise over the picture's bottom.
  */
 @Composable
-private fun BoxScope.PlayerCaptionOverlay(
+internal fun BoxScope.PlayerCaptionOverlay(
     graph: AppGraph,
     player: io.ymusic.player.Player,
     overlayVisible: Boolean,
@@ -1594,7 +1543,7 @@ private fun BoxScope.PlayerCaptionOverlay(
  * captions are on. Picking a language turns captions on and selects it; Off hides them.
  */
 @Composable
-private fun CaptionToggle(
+internal fun CaptionToggle(
     player: io.ymusic.player.Player,
     settings: SettingsStore,
     offTint: Color,
@@ -1726,7 +1675,7 @@ suspend fun playerErrorMessage(error: io.ymusic.player.PlayerError): String = pl
  * "Failed (code)"), then its actions as text.
  */
 @Composable
-private fun BoxScope.PlaybackErrorText(
+internal fun BoxScope.PlaybackErrorText(
     graph: AppGraph,
     error: io.ymusic.player.PlayerError,
     overlayVisible: Boolean,
@@ -1952,10 +1901,10 @@ internal fun QualityChip(
 }
 
 /** The current quality's label, the choices, and the preferred one; null while the item offers no choice. */
-private class QualityChoices(val label: String, val options: List<Pair<String, String>>, val selectedId: String?)
+internal class QualityChoices(val label: String, val options: List<Pair<String, String>>, val selectedId: String?)
 
 @Composable
-private fun qualityChoices(player: io.ymusic.player.Player): QualityChoices? {
+internal fun qualityChoices(player: io.ymusic.player.Player): QualityChoices? {
     val quality by player.videoQuality.collectAsStateWithLifecycle()
     val audioOnlyLabel = stringResource(Res.string.audio_only)
     val autoQualityLabel = stringResource(Res.string.video_quality_auto)
@@ -1975,7 +1924,7 @@ private fun qualityChoices(player: io.ymusic.player.Player): QualityChoices? {
 }
 
 @Composable
-private fun QualityMenu(
+internal fun QualityMenu(
     expanded: Boolean,
     options: List<Pair<String, String>>,
     selectedId: String?,
@@ -2099,10 +2048,10 @@ private fun selectedCheck(selected: Boolean): (@Composable () -> Unit)? = if (se
 }
 
 /** Material's menu-item width cap; fixed so labels wrap instead of setting the menu's width. */
-private val MoreMenuWidth = 280.dp
+internal val MoreMenuWidth = 280.dp
 
 @Composable
-private fun MoreMenuItem(
+internal fun MoreMenuItem(
     icon: ImageVector,
     text: String,
     value: String? = null,
