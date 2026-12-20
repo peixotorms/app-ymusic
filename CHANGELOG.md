@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Playlists per service.** YT Music and YouTube each show their own playlists again. "Add to playlist" lists both, the current mode's first. Playlists imported before are dropped and imported again, one per service; YouTube and YT Music list the same playlists of an account, so hide or delete the copy you do not want.
+- **Your library decides.** A playlist you delete stays deleted and one you rename keeps its name, whatever YouTube still lists. Songs liked in YT Music no longer show among YouTube's liked videos.
+- **History: Removed and Playlists.** What you take out of Liked or Kids, and every playlist you delete, is kept for 30 days with an Undo or Restore. The saved queues view is gone.
+- **Continue.** A new button between Search and Shuffle reopens what is playing, resumes what was paused, or starts the last queue where it stopped. Leaving Now Playing paused hides the player strip; the strip now spans the screen above the buttons.
+- **Now Playing.** Playing a playlist opens it, sound only in YT Music and with the picture in YouTube. It ends in a bar with Home, Search, Queue and Cast, and the queue in one with Play, Repeat, Shuffle and Cast. The menu adds to Liked Music, Liked Videos, Kids Music or Kids Videos; unliking and removing from Kids ask first. Search lyrics, Save queue as playlist and the 10-second jumps left the menu, and full screen no longer shows the row of actions under the seek bar. A paused item shows its cover instead of a black picture.
+- **Shorts** open in full screen: swipe up or down for the next or previous one, with the controls under the seek bar next to Share.
+- **Library tab.** Hide and Show are in each playlist's menu instead of a switch, and "Delete playlist" reads "Delete". The Kids lists are named Kids Music and Kids Videos.
+- **YT Music playlists** are imported in full; before, only a few recent ones were read.
+- **English only.** The other 50 languages and the language setting are removed.
 - **Account and Settings** are plain pages: the player strip and the Home, Search, Shuffle and History buttons are hidden there and come back when you return to a mode.
 
 ## 4.0.31
