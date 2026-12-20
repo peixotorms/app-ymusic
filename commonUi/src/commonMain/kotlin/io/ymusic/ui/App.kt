@@ -922,7 +922,7 @@ private fun AppRoot(
             }
         }
         val openOwnList: (io.ymusic.ui.ownlibrary.OwnList) -> Unit = { list ->
-            layers.add(AppLayer.OwnList(OwnListSession(graph, scope, list.id, list.mode, parentLog())))
+            layers.add(AppLayer.OwnList(OwnListSession(graph, scope, list.id, parentLog())))
         }
         var updateRecheck by remember { mutableStateOf(0) }
         // The system back gesture/button walks the same path as the in-app back arrows: overlays

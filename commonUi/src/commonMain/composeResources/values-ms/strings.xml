@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Simpan senarai main</string>
     <string name="playlist_saved">Disimpan ke pustaka anda</string>
     <string name="menu_add_to_playlist">Tambah ke senarai main</string>
-    <string name="yt_playlist_queue_empty">Baris gilir tidak mempunyai video YouTube</string>
     <string name="cd_add_to_playlist">Tambah ke senarai main</string>
     <string name="cd_share">Kongsi</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -490,10 +489,7 @@
     <string name="sound_eq_hint">Seret peluncur untuk membentuk bunyi</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Baris gilir yang anda mainkan dipaparkan di sini supaya anda boleh menyambung dari tempat anda berhenti.</string>
     <string name="menu_play_from_beginning">Main dari awal</string>
-    <string name="play_again_resume">Sambung semula</string>
-    <string name="play_again_resume_at">Sambung semula pada %1$s</string>
     <string name="play_again_track_of">%1$d daripada %2$d</string>
     <string name="video_details">Butiran video dan ulasan</string>
     <string name="video_details_description">Penerangan</string>
@@ -537,7 +533,6 @@
     <string name="cookie_unlock_sign_out_title">Log keluar?</string>
     <string name="cookie_unlock_sign_out_body">Tindakan ini mengalih keluar log masuk yang disimpan daripada komputer ini. Untuk log masuk semula, imbas kod QR dengan apl YMusic.</string>
     <string name="menu_details_comments">Butiran dan ulasan</string>
-    <string name="menu_search_lyrics">Cari lirik</string>
     <string name="menu_speed_pitch">Kelajuan dan pic</string>
     <string name="link_open_failed">Tidak dapat membuka: %1$s</string>
     <string name="sort_manual">Manual</string>
@@ -660,13 +655,15 @@
     <string name="mode_tab_downloads">Muat turun</string>
     <string name="mode_tab_history">Sejarah</string>
     <string name="own_liked_music">Muzik yang disukai</string>
-    <string name="own_kids">Kanak-kanak</string>
+    <string name="own_kids_music">Muzik kanak-kanak</string>
+    <string name="own_kids_videos">Video kanak-kanak</string>
+    <string name="own_add_to">Tambah ke %1$s</string>
+    <string name="own_remove_confirm">Alih keluar daripada %1$s?</string>
     <string name="own_add_to_kids">Tambah ke Kanak-kanak</string>
     <string name="own_remove_from_kids">Alih keluar daripada Kanak-kanak</string>
     <string name="own_added_to">Ditambah ke %1$s</string>
     <string name="own_removed_from">Dialih keluar daripada %1$s</string>
     <string name="own_hidden_playlists">Disembunyikan</string>
-    <string name="own_show_playlist">Tunjukkan senarai main ini</string>
     <string name="own_files_on_device">Fail pada peranti ini</string>
     <string name="own_list_empty">Tiada apa-apa lagi</string>
     <string name="own_list_empty_offline">Tiada item daripada senarai ini dimuat turun</string>
@@ -681,9 +678,13 @@
     <string name="network_unavailable">Rangkaian tidak tersedia</string>
     <string name="history_recent">Terkini</string>
     <string name="history_most_played">Paling kerap dimainkan</string>
-    <string name="history_queues">Giliran</string>
+    <string name="history_removed">Dialih keluar</string>
+    <string name="history_removed_empty">Tiada apa-apa dialih keluar dalam 30 hari lepas</string>
+    <string name="history_playlists_empty">Tiada senarai main dipadamkan dalam 30 hari lepas</string>
+    <string name="menu_hide">Sembunyikan</string>
+    <string name="menu_show">Tunjukkan</string>
+    <string name="bar_continue">Teruskan</string>
     <string name="history_empty">Belum ada yang dimainkan</string>
-    <string name="queue_save_as_playlist">Simpan giliran sebagai senarai main</string>
     <string name="shorts_empty">Belum ada Shorts. Ia datang daripada saluran yang anda ikuti atau video yang anda sukai.</string>
     <string name="account_connection">YouTube dan YT Music</string>
     <string name="account_not_connected">Log masuk untuk melihat cadangan anda dan mengimport suka serta senarai main anda.</string>
@@ -717,4 +718,7 @@
     <plurals name="n_videos">
         <item quantity="other">%1$d video</item>
     </plurals>
+    <string name="queue_save_as_playlist">Simpan giliran sebagai senarai main</string>
+    <string name="menu_search_lyrics">Cari lirik</string>
+    <string name="yt_playlist_queue_empty">Baris gilir tidak mempunyai video YouTube</string>
 </resources>

@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Сохранить плейлист</string>
     <string name="playlist_saved">Сохранено в библиотеке</string>
     <string name="menu_add_to_playlist">Добавить в плейлист</string>
-    <string name="yt_playlist_queue_empty">В очереди нет видео с YouTube</string>
     <string name="cd_add_to_playlist">Добавить в плейлист</string>
     <string name="cd_share">Поделиться</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -517,10 +516,7 @@
     <string name="sound_eq_hint">Перетаскивайте ползунки, чтобы настроить звук</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Здесь появятся очереди, которые вы слушали, чтобы продолжить с того же места.</string>
     <string name="menu_play_from_beginning">Воспроизвести с начала</string>
-    <string name="play_again_resume">Продолжить</string>
-    <string name="play_again_resume_at">Продолжить с %1$s</string>
     <string name="play_again_track_of">%1$d из %2$d</string>
     <string name="video_details">Описание и комментарии</string>
     <string name="video_details_description">Описание</string>
@@ -564,7 +560,6 @@
     <string name="cookie_unlock_sign_out_title">Выйти?</string>
     <string name="cookie_unlock_sign_out_body">Сохранённые данные входа будут удалены с этого компьютера. Чтобы войти снова, отсканируйте QR-код с помощью приложения YMusic.</string>
     <string name="menu_details_comments">Описание и комментарии</string>
-    <string name="menu_search_lyrics">Найти текст песни</string>
     <string name="menu_speed_pitch">Скорость и тон</string>
     <string name="link_open_failed">Не удаётся открыть: %1$s</string>
     <string name="sort_manual">Вручную</string>
@@ -699,13 +694,15 @@
     <string name="mode_tab_downloads">Загрузки</string>
     <string name="mode_tab_history">История</string>
     <string name="own_liked_music">Понравившаяся музыка</string>
-    <string name="own_kids">Детское</string>
+    <string name="own_kids_music">Детская музыка</string>
+    <string name="own_kids_videos">Детские видео</string>
+    <string name="own_add_to">Добавить в %1$s</string>
+    <string name="own_remove_confirm">Удалить из %1$s?</string>
     <string name="own_add_to_kids">Добавить в «Детское»</string>
     <string name="own_remove_from_kids">Убрать из «Детского»</string>
     <string name="own_added_to">Добавлено в %1$s</string>
     <string name="own_removed_from">Удалено из %1$s</string>
     <string name="own_hidden_playlists">Скрытые</string>
-    <string name="own_show_playlist">Показать этот плейлист</string>
     <string name="own_files_on_device">Файлы на этом устройстве</string>
     <string name="own_list_empty">Пока пусто</string>
     <string name="own_list_empty_offline">Ничего из этого списка не загружено</string>
@@ -720,9 +717,13 @@
     <string name="network_unavailable">Сеть недоступна</string>
     <string name="history_recent">Недавние</string>
     <string name="history_most_played">Самые прослушиваемые</string>
-    <string name="history_queues">Очереди</string>
+    <string name="history_removed">Удалённые</string>
+    <string name="history_removed_empty">За последние 30 дней ничего не удалено</string>
+    <string name="history_playlists_empty">За последние 30 дней не удалено ни одного плейлиста</string>
+    <string name="menu_hide">Скрыть</string>
+    <string name="menu_show">Показать</string>
+    <string name="bar_continue">Продолжить</string>
     <string name="history_empty">Пока ничего не воспроизводилось</string>
-    <string name="queue_save_as_playlist">Сохранить очередь как плейлист</string>
     <string name="shorts_empty">Shorts пока нет. Они появляются из каналов, на которые вы подписаны, и из видео, которые вам понравились.</string>
     <string name="account_connection">YouTube и YT Music</string>
     <string name="account_not_connected">Войдите, чтобы видеть рекомендации и импортировать лайки и плейлисты.</string>
@@ -759,4 +760,7 @@
         <item quantity="many">%1$d видео</item>
         <item quantity="other">%1$d видео</item>
     </plurals>
+    <string name="queue_save_as_playlist">Сохранить очередь как плейлист</string>
+    <string name="menu_search_lyrics">Найти текст песни</string>
+    <string name="yt_playlist_queue_empty">В очереди нет видео с YouTube</string>
 </resources>

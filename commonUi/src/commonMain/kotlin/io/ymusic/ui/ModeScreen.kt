@@ -59,8 +59,9 @@ import io.ymusic.ui.resources.discover_no_anonymous_home
 import io.ymusic.ui.resources.feed_empty
 import io.ymusic.ui.resources.history_empty
 import io.ymusic.ui.resources.history_most_played
-import io.ymusic.ui.resources.history_queues
 import io.ymusic.ui.resources.history_recent
+import io.ymusic.ui.resources.history_removed
+import io.ymusic.ui.resources.library_tab_playlists
 import io.ymusic.ui.resources.mode_tab_downloads
 import io.ymusic.ui.resources.mode_tab_history
 import io.ymusic.ui.resources.mode_tab_new
@@ -273,14 +274,16 @@ internal fun OfflineNotice(what: String, onOpenDownloads: () -> Unit) {
 private enum class HistoryView(val label: StringResource) {
     Recent(Res.string.history_recent),
     MostPlayed(Res.string.history_most_played),
-    Queues(Res.string.history_queues),
+    Removed(Res.string.history_removed),
+    Playlists(Res.string.library_tab_playlists),
 }
 
-/** What the mode played: most recent first, most played, and the saved queues. */
+/** What the mode played, most recent first or most played, and what can be brought back: removed likes and deleted playlists. */
 @Composable
 private fun HistoryTab(graph: AppGraph, coordinator: PlaybackCoordinator, mode: AppMode) {
     var view by rememberSaveable { mutableStateOf(HistoryView.Recent) }
-    val views = remember(graph) { HistoryView.entries.filter { it != HistoryView.Queues || graph.playHistory?.playAgain != null } }
+    val own = LocalOwnLibrary.current
+    val views = remember(own) { HistoryView.entries.filter { own != null || (it != HistoryView.Removed && it != HistoryView.Playlists) } }
     val offline = LocalOfflineState.current.chosen
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -289,8 +292,12 @@ private fun HistoryTab(graph: AppGraph, coordinator: PlaybackCoordinator, mode: 
         ) {
             views.forEach { v -> LibraryChip(stringResource(v.label), selected = v == view) { view = v } }
         }
-        if (view == HistoryView.Queues) {
-            PlayAgainScreen(graph, coordinator)
+        if (own != null && view == HistoryView.Removed) {
+            OwnRemovedTab(own, mode)
+            return@Column
+        }
+        if (own != null && view == HistoryView.Playlists) {
+            OwnDeletedPlaylistsTab(own, mode)
             return@Column
         }
         val localScope = rememberCoroutineScope()

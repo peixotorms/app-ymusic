@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Պահել երգացանկը</string>
     <string name="playlist_saved">Պահվեց ձեր գրադարանում</string>
     <string name="menu_add_to_playlist">Ավելացնել երգացանկում</string>
-    <string name="yt_playlist_queue_empty">Հերթում YouTube տեսանյութեր չկան</string>
     <string name="cd_add_to_playlist">Ավելացնել երգացանկում</string>
     <string name="cd_share">Կիսվել</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -499,10 +498,7 @@
     <string name="sound_eq_hint">Քաշեք սահիչը՝ ձայնը ձևավորելու համար</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Ձեր նվագարկած հերթերը հայտնվում են այստեղ, որպեսզի շարունակեք այնտեղից, որտեղ կանգ էիք առել։</string>
     <string name="menu_play_from_beginning">Նվագարկել սկզբից</string>
-    <string name="play_again_resume">Շարունակել</string>
-    <string name="play_again_resume_at">Շարունակել %1$s-ից</string>
     <string name="play_again_track_of">%1$d / %2$d</string>
     <string name="video_details">Տեսանյութի մանրամասներ և մեկնաբանություններ</string>
     <string name="video_details_description">Նկարագրություն</string>
@@ -546,7 +542,6 @@
     <string name="cookie_unlock_sign_out_title">Դուրս գա՞լ</string>
     <string name="cookie_unlock_sign_out_body">Սա կհեռացնի պահված մուտքը այս համակարգչից։ Կրկին մուտք գործելու համար սկանավորեք QR կոդը YMusic հավելվածով։</string>
     <string name="menu_details_comments">Մանրամասներ և մեկնաբանություններ</string>
-    <string name="menu_search_lyrics">Որոնել երգի բառերը</string>
     <string name="menu_speed_pitch">Արագություն և տոն</string>
     <string name="link_open_failed">Հնարավոր չէ բացել՝ %1$s</string>
     <string name="sort_manual">Ձեռքով</string>
@@ -673,13 +668,15 @@
     <string name="mode_tab_downloads">Ներբեռնումներ</string>
     <string name="mode_tab_history">Պատմություն</string>
     <string name="own_liked_music">Հավանած երաժշտություն</string>
-    <string name="own_kids">Երեխաներ</string>
+    <string name="own_kids_music">Մանկական երաժշտություն</string>
+    <string name="own_kids_videos">Մանկական տեսանյութեր</string>
+    <string name="own_add_to">Ավելացնել %1$s-ին</string>
+    <string name="own_remove_confirm">Հեռացնե՞լ %1$s-ից</string>
     <string name="own_add_to_kids">Ավելացնել «Երեխաներ»-ին</string>
     <string name="own_remove_from_kids">Հեռացնել «Երեխաներ»-ից</string>
     <string name="own_added_to">Ավելացվեց %1$s-ին</string>
     <string name="own_removed_from">Հեռացվեց %1$s-ից</string>
     <string name="own_hidden_playlists">Թաքնված</string>
-    <string name="own_show_playlist">Ցույց տալ այս երգացանկը</string>
     <string name="own_files_on_device">Ֆայլեր այս սարքում</string>
     <string name="own_list_empty">Դեռ այստեղ ոչինչ չկա</string>
     <string name="own_list_empty_offline">Այս ցանկից ոչինչ ներբեռնված չէ</string>
@@ -694,9 +691,13 @@
     <string name="network_unavailable">Ցանցը հասանելի չէ</string>
     <string name="history_recent">Վերջին</string>
     <string name="history_most_played">Ամենաշատ նվագարկված</string>
-    <string name="history_queues">Հերթեր</string>
+    <string name="history_removed">Հեռացվածներ</string>
+    <string name="history_removed_empty">Վերջին 30 օրում ոչինչ չի հեռացվել</string>
+    <string name="history_playlists_empty">Վերջին 30 օրում ոչ մի երգացանկ չի ջնջվել</string>
+    <string name="menu_hide">Թաքցնել</string>
+    <string name="menu_show">Ցուցադրել</string>
+    <string name="bar_continue">Շարունակել</string>
     <string name="history_empty">Դեռ ոչինչ նվագարկված չէ</string>
-    <string name="queue_save_as_playlist">Պահել հերթը որպես երգացանկ</string>
     <string name="shorts_empty">Դեռ Shorts չկան։ Դրանք գալիս են ձեր հետևած ալիքներից կամ այն ալիքներից, որոնց տեսանյութերը հավանել եք։</string>
     <string name="account_connection">YouTube և YT Music</string>
     <string name="account_not_connected">Մուտք գործեք՝ ձեր առաջարկությունները տեսնելու և հավանածներն ու երգացանկերը ներմուծելու համար։</string>
@@ -731,4 +732,7 @@
         <item quantity="one">%1$d տեսանյութ</item>
         <item quantity="other">%1$d տեսանյութ</item>
     </plurals>
+    <string name="queue_save_as_playlist">Պահել հերթը որպես երգացանկ</string>
+    <string name="menu_search_lyrics">Որոնել երգի բառերը</string>
+    <string name="yt_playlist_queue_empty">Հերթում YouTube տեսանյութեր չկան</string>
 </resources>

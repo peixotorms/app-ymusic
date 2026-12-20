@@ -59,11 +59,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.ymusic.dynamicengine.yt.YtFeedItem
 import io.ymusic.dynamicengine.yt.YtFeedPage
 import io.ymusic.dynamicengine.yt.YtSection
+import io.ymusic.ui.ownlibrary.DeletedList
 import io.ymusic.ui.ownlibrary.LibrarySource
 import io.ymusic.ui.ownlibrary.OwnItem
 import io.ymusic.ui.ownlibrary.OwnLibraryStore
 import io.ymusic.ui.ownlibrary.OwnList
 import io.ymusic.ui.ownlibrary.OwnListKind
+import io.ymusic.ui.ownlibrary.TrashedItem
 import io.ymusic.ui.ownlibrary.toOwnItem
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.account_liked_videos
@@ -76,21 +78,27 @@ import io.ymusic.ui.resources.cd_add_to_playlist
 import io.ymusic.ui.resources.cd_close
 import io.ymusic.ui.resources.cd_share
 import io.ymusic.ui.resources.dialog_cancel
+import io.ymusic.ui.resources.dialog_undo
+import io.ymusic.ui.resources.history_playlists_empty
+import io.ymusic.ui.resources.history_removed_empty
 import io.ymusic.ui.resources.library_tab_playlists
-import io.ymusic.ui.resources.menu_delete_playlist
+import io.ymusic.ui.resources.menu_hide
 import io.ymusic.ui.resources.menu_remove
 import io.ymusic.ui.resources.menu_rename
+import io.ymusic.ui.resources.menu_show
 import io.ymusic.ui.resources.n_songs
 import io.ymusic.ui.resources.n_videos
 import io.ymusic.ui.resources.own_added_to
 import io.ymusic.ui.resources.own_files_on_device
 import io.ymusic.ui.resources.own_hidden_playlists
-import io.ymusic.ui.resources.own_kids
+import io.ymusic.ui.resources.own_kids_music
+import io.ymusic.ui.resources.own_kids_videos
 import io.ymusic.ui.resources.own_library_error
 import io.ymusic.ui.resources.own_liked_music
 import io.ymusic.ui.resources.own_list_empty
 import io.ymusic.ui.resources.own_list_empty_offline
 import io.ymusic.ui.resources.own_move_to_playlist
+import io.ymusic.ui.resources.own_remove_confirm
 import io.ymusic.ui.resources.own_removed_from
 import io.ymusic.ui.resources.own_share_can_edit
 import io.ymusic.ui.resources.own_share_handle
@@ -99,7 +107,6 @@ import io.ymusic.ui.resources.own_share_read_only
 import io.ymusic.ui.resources.own_share_stop
 import io.ymusic.ui.resources.own_share_title
 import io.ymusic.ui.resources.own_share_unknown
-import io.ymusic.ui.resources.own_show_playlist
 import io.ymusic.ui.resources.own_source_app
 import io.ymusic.ui.resources.own_source_mixed
 import io.ymusic.ui.resources.playlist_create_confirm
@@ -107,22 +114,34 @@ import io.ymusic.ui.resources.playlist_create_title
 import io.ymusic.ui.resources.playlist_new
 import io.ymusic.ui.resources.playlist_rename_confirm
 import io.ymusic.ui.resources.playlist_rename_title
+import io.ymusic.ui.resources.playlist_restore_confirm
 import io.ymusic.ui.resources.playlist_saved
 import io.ymusic.ui.resources.section_youtube
 import io.ymusic.ui.resources.section_yt_music
+import io.ymusic.ui.resources.video_details_delete
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.errorCode
 
-/** Items of [mode] waiting for the user to pick one of their playlists; [moveFrom] takes them out of that list once added. */
+/** Items waiting for the user to pick one of their playlists; [moveFrom] takes them out of that list once added. */
 internal class AddToOwnPlaylist(val mode: AppMode, val items: List<OwnItem>, val moveFrom: String? = null)
+
+/** An item about to leave the [mode]'s Liked or Kids list, once the user confirms. */
+internal class RemoveFromOwnList(val mode: AppMode, val kind: OwnListKind, val item: YtFeedItem)
+
+internal fun fixedListName(mode: AppMode, kind: OwnListKind): StringResource = when {
+    kind == OwnListKind.Liked -> if (mode == AppMode.Music) Res.string.own_liked_music else Res.string.account_liked_videos
+    mode == AppMode.Music -> Res.string.own_kids_music
+    else -> Res.string.own_kids_videos
+}
 
 /** The own library's entry points for menus, Now Playing and the mode screens. Main-thread only. */
 internal class OwnLibraryUi(
@@ -148,15 +167,30 @@ internal class OwnLibraryUi(
         shareRequest = null
     }
 
-    fun toggleLiked(mode: AppMode, item: YtFeedItem) = write {
-        store.setLiked(mode, item.toOwnItem(), item.id !in store.likedIds(mode).value)
+    var removeRequest by mutableStateOf<RemoveFromOwnList?>(null)
+        private set
+
+    fun dismissRemove() {
+        removeRequest = null
     }
 
-    fun toggleKids(mode: AppMode, item: YtFeedItem) = write {
-        val add = item.id !in store.kidsIds(mode).value
-        store.setKids(mode, item.toOwnItem(), add)
-        val kids = getString(Res.string.own_kids)
-        showSnackbar(getString(if (add) Res.string.own_added_to else Res.string.own_removed_from, kids))
+    /** [confirmRemoval] asks before the item leaves the list. */
+    fun toggleLiked(mode: AppMode, item: YtFeedItem, confirmRemoval: Boolean = false) {
+        val liked = item.id in store.likedIds(mode).value
+        if (liked && confirmRemoval) removeRequest = RemoveFromOwnList(mode, OwnListKind.Liked, item) else setIn(mode, OwnListKind.Liked, item, !liked, tell = false)
+    }
+
+    fun toggleKids(mode: AppMode, item: YtFeedItem, confirmRemoval: Boolean = false) {
+        val inKids = item.id in store.kidsIds(mode).value
+        if (inKids && confirmRemoval) removeRequest = RemoveFromOwnList(mode, OwnListKind.Kids, item) else setIn(mode, OwnListKind.Kids, item, !inKids)
+    }
+
+    /** Adds [item] to the Liked or Kids list of [mode], whichever mode is on screen. */
+    fun addToFixed(mode: AppMode, kind: OwnListKind, item: YtFeedItem) = setIn(mode, kind, item, add = true)
+
+    fun setIn(mode: AppMode, kind: OwnListKind, item: YtFeedItem, add: Boolean, tell: Boolean = true) = write {
+        if (kind == OwnListKind.Liked) store.setLiked(mode, item.toOwnItem(), add) else store.setKids(mode, item.toOwnItem(), add)
+        if (tell) showSnackbar(getString(if (add) Res.string.own_added_to else Res.string.own_removed_from, getString(fixedListName(mode, kind))))
     }
 
     fun addToPlaylist(mode: AppMode, items: List<YtFeedItem>) {
@@ -180,8 +214,8 @@ internal class OwnLibraryUi(
             all += page.sections.flatMap { it.items }.filter { it.kind == YtFeedItem.KIND_VIDEO }
             token = page.continuation
         }
-        val listId = store.createPlaylist(name.ifBlank { getString(Res.string.playlist_create_title) })
-        store.addToList(listId, all.map { it.toOwnItem() }, mode)
+        val listId = store.createPlaylist(mode, name.ifBlank { getString(Res.string.playlist_create_title) })
+        store.addToList(listId, all.map { it.toOwnItem() })
         notify(getString(Res.string.playlist_saved))
     }
 
@@ -214,34 +248,16 @@ internal class OwnListRowActions(val remove: (YtFeedItem) -> Unit, val move: ((Y
 internal val LocalOwnListRow = compositionLocalOf<OwnListRowActions?> { null }
 
 @Composable
-internal fun ownListName(list: OwnList): String = when (list.kind) {
-    OwnListKind.Liked -> stringResource(if (list.mode == AppMode.Music) Res.string.own_liked_music else Res.string.account_liked_videos)
-    OwnListKind.Kids -> stringResource(Res.string.own_kids)
-    OwnListKind.Playlist -> list.name
-}
+internal fun ownListName(list: OwnList): String =
+    if (list.kind == OwnListKind.Playlist) list.name else stringResource(fixedListName(list.mode, list.kind))
 
 @Composable
-private fun modeCount(mode: AppMode, count: Int): String =
-    pluralStringResource(if (mode == AppMode.Music) Res.plurals.n_songs else Res.plurals.n_videos, count, count)
-
-/** "12 songs", or for a playlist holding both kinds "12 songs · 3 videos", the mode on screen first. */
-@Composable
-private fun ownListCount(list: OwnList): String {
-    val other = AppMode.entries.first { it != list.mode }
-    val own = list.itemCount - list.otherCount
-    return when {
-        list.otherCount == 0 -> modeCount(list.mode, own)
-        own == 0 -> modeCount(other, list.otherCount)
-        else -> modeCount(list.mode, own) + " · " + modeCount(other, list.otherCount)
-    }
-}
-
-private val YouTubeSources = setOf(LibrarySource.YT_MUSIC, LibrarySource.YOUTUBE)
+private fun ownListCount(list: OwnList): String =
+    pluralStringResource(if (list.mode == AppMode.Music) Res.plurals.n_songs else Res.plurals.n_videos, list.itemCount, list.itemCount)
 
 @Composable
-private fun sourceLabel(mode: AppMode, sources: Set<String>): String? = when {
+private fun sourceLabel(sources: Set<String>): String? = when {
     sources.isEmpty() -> null
-    sources == YouTubeSources -> stringResource(if (mode == AppMode.Music) Res.string.section_yt_music else Res.string.section_youtube)
     sources.size > 1 -> stringResource(Res.string.own_source_mixed)
     sources.first() == LibrarySource.YT_MUSIC -> stringResource(Res.string.section_yt_music)
     sources.first() == LibrarySource.YOUTUBE -> stringResource(Res.string.section_youtube)
@@ -249,7 +265,7 @@ private fun sourceLabel(mode: AppMode, sources: Set<String>): String? = when {
     else -> sources.first()
 }
 
-/** The mode's Liked and Kids lists and every playlist, re-read on every library change; null while the first read runs. */
+/** The mode's lists, re-read on every library change; null while the first read runs. */
 @Composable
 internal fun rememberOwnLists(store: OwnLibraryStore, mode: AppMode): List<OwnList>? {
     val revision by store.revision.collectAsStateWithLifecycle()
@@ -257,26 +273,30 @@ internal fun rememberOwnLists(store: OwnLibraryStore, mode: AppMode): List<OwnLi
     return lists
 }
 
-/** The picker behind "Add to playlist" and "Move to playlist". */
+/** The picker behind "Add to playlist" and "Move to playlist": each service's playlists, the mode on screen first. */
 @Composable
 internal fun OwnLibraryDialogs(ui: OwnLibraryUi) {
     OwnShareDialog(ui)
+    OwnRemoveDialog(ui)
     val request = ui.addRequest ?: return
-    val lists = rememberOwnLists(ui.store, request.mode)?.filter { it.kind == OwnListKind.Playlist && it.id != request.moveFrom && it.canEdit }
-    var creating by remember(request) { mutableStateOf(false) }
+    val modes = listOf(request.mode) + AppMode.entries.filter { it != request.mode }
+    val lists = modes.map { mode ->
+        mode to rememberOwnLists(ui.store, mode)?.filter { it.kind == OwnListKind.Playlist && it.id != request.moveFrom && it.canEdit }
+    }
+    var creating by remember(request) { mutableStateOf<AppMode?>(null) }
     suspend fun addTo(listId: String, name: String) {
-        ui.store.addToList(listId, request.items, request.mode)
+        ui.store.addToList(listId, request.items)
         request.moveFrom?.let { from -> ui.store.removeFromList(from, request.items.map { it.videoId }) }
         ui.notify(getString(Res.string.own_added_to, name))
     }
-    if (creating) {
+    creating?.let { mode ->
         PlaylistNameDialog(
             title = stringResource(Res.string.playlist_create_title),
             confirmLabel = stringResource(Res.string.playlist_create_confirm),
             initial = "",
-            existingNames = lists.orEmpty().map { it.name },
+            existingNames = lists.first { it.first == mode }.second.orEmpty().map { it.name },
             onDismiss = ui::dismissAdd,
-            onConfirm = { name -> addTo(ui.store.createPlaylist(name), name) },
+            onConfirm = { name -> addTo(ui.store.createPlaylist(mode, name), name) },
         )
         return
     }
@@ -288,19 +308,24 @@ internal fun OwnLibraryDialogs(ui: OwnLibraryUi) {
         canScrollForward = listState.canScrollForward,
         buttons = { DialogSecondaryButton(stringResource(Res.string.dialog_cancel), onClick = ui::dismissAdd) },
     ) {
-        if (lists == null) {
+        if (lists.any { it.second == null }) {
             Box(Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(Modifier.size(28.dp), color = DesignColors.Accent)
             }
         } else {
             LazyColumn(state = listState, modifier = Modifier.fillMaxWidth()) {
-                item("new") {
-                    PlaylistPickRow(Icons.Default.Add, stringResource(Res.string.add_to_playlist_new), DesignColors.Accent) { creating = true }
-                }
-                items(lists, key = { it.id }) { list ->
-                    PlaylistPickRow(Icons.AutoMirrored.Filled.PlaylistPlay, list.name, DesignColors.Ink) {
-                        ui.write { addTo(list.id, list.name) }
-                        ui.dismissAdd()
+                lists.forEach { (mode, playlists) ->
+                    item("title:${mode.key}") {
+                        OwnSectionTitle(stringResource(if (mode == AppMode.Music) Res.string.section_yt_music else Res.string.section_youtube))
+                    }
+                    item("new:${mode.key}") {
+                        PlaylistPickRow(Icons.Default.Add, stringResource(Res.string.add_to_playlist_new), DesignColors.Accent) { creating = mode }
+                    }
+                    items(playlists.orEmpty(), key = { it.id }) { list ->
+                        PlaylistPickRow(Icons.AutoMirrored.Filled.PlaylistPlay, list.name, DesignColors.Ink) {
+                            ui.write { addTo(list.id, list.name) }
+                            ui.dismissAdd()
+                        }
                     }
                 }
             }
@@ -308,7 +333,104 @@ internal fun OwnLibraryDialogs(ui: OwnLibraryUi) {
     }
 }
 
-/** A mode's Home tab: Liked, Kids, then the visible playlists. */
+/** Asks before an item leaves a Liked or Kids list from Now Playing. */
+@Composable
+private fun OwnRemoveDialog(ui: OwnLibraryUi) {
+    val request = ui.removeRequest ?: return
+    ElevatedBarDialog(
+        title = stringResource(Res.string.own_remove_confirm, stringResource(fixedListName(request.mode, request.kind))),
+        onDismiss = ui::dismissRemove,
+        canScrollBackward = false,
+        canScrollForward = false,
+        buttons = {
+            DialogSecondaryButton(stringResource(Res.string.dialog_cancel), onClick = ui::dismissRemove)
+            TextButton(
+                onClick = {
+                    ui.setIn(request.mode, request.kind, request.item, add = false, tell = request.kind == OwnListKind.Kids)
+                    ui.dismissRemove()
+                },
+            ) { Text(stringResource(Res.string.menu_remove), color = DesignColors.Accent) }
+        },
+    ) {
+        Text(
+            request.item.title,
+            Modifier.fillMaxWidth().padding(horizontal = DesignSpacing.Space24, vertical = DesignSpacing.Space16),
+            style = TextStyle(fontSize = 14.sp, color = DesignColors.Ink, lineHeight = 20.sp),
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** History's Removed view: what left the mode's Liked and Kids lists lately, each with an Undo. */
+@Composable
+internal fun OwnRemovedTab(ui: OwnLibraryUi, mode: AppMode) {
+    val revision by ui.store.revision.collectAsStateWithLifecycle()
+    val removed by produceState<List<TrashedItem>?>(null, ui.store, mode, revision) { value = ui.store.trash(mode) }
+    val rows = removed
+    when {
+        rows == null -> CenteredBox { CircularProgressIndicator() }
+        rows.isEmpty() -> HistoryEmpty(stringResource(Res.string.history_removed_empty))
+        else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalMiniPlayerInset.current + 16.dp)) {
+            items(rows, key = { it.listId + it.item.id }) { row ->
+                HistoryRestoreRow(
+                    art = row.item.thumbnailUrl,
+                    icon = if (row.kind == OwnListKind.Liked) Icons.Default.Favorite else Icons.Outlined.ChildCare,
+                    title = row.item.title,
+                    detail = stringResource(Res.string.own_removed_from, stringResource(fixedListName(mode, row.kind))),
+                    action = stringResource(Res.string.dialog_undo),
+                ) { ui.write { ui.store.restoreItem(row.listId, row.item.videoId) } }
+            }
+        }
+    }
+}
+
+/** History's Playlists view: the mode's playlists deleted lately, each with a Restore. */
+@Composable
+internal fun OwnDeletedPlaylistsTab(ui: OwnLibraryUi, mode: AppMode) {
+    val revision by ui.store.revision.collectAsStateWithLifecycle()
+    val deleted by produceState<List<DeletedList>?>(null, ui.store, mode, revision) { value = ui.store.deletedPlaylists(mode) }
+    val rows = deleted
+    when {
+        rows == null -> CenteredBox { CircularProgressIndicator() }
+        rows.isEmpty() -> HistoryEmpty(stringResource(Res.string.history_playlists_empty))
+        else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalMiniPlayerInset.current + 16.dp)) {
+            items(rows, key = { it.id }) { row ->
+                HistoryRestoreRow(
+                    art = null,
+                    icon = Icons.AutoMirrored.Filled.PlaylistPlay,
+                    title = row.name,
+                    detail = pluralStringResource(if (mode == AppMode.Music) Res.plurals.n_songs else Res.plurals.n_videos, row.itemCount, row.itemCount),
+                    action = stringResource(Res.string.playlist_restore_confirm),
+                ) { ui.write { ui.store.restorePlaylist(row.id) } }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HistoryEmpty(message: String) {
+    CenteredBox { Text(message, style = TextStyle(fontSize = 14.sp, color = DesignColors.InkSecondary), modifier = Modifier.padding(32.dp)) }
+}
+
+@Composable
+private fun HistoryRestoreRow(art: String?, icon: ImageVector, title: String, detail: String, action: String, onRestore: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = 18.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Box(Modifier.size(52.dp).clip(RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
+            if (art != null) ArtImage(art, RoundedCornerShape(8.dp)) { ThumbPlaceholder(icon, 24.dp) } else ThumbPlaceholder(icon, 24.dp)
+        }
+        Column(Modifier.weight(1f)) {
+            Text(title, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.InkStrong), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(detail, style = TextStyle(fontSize = 12.5.sp, color = DesignColors.InkSecondary), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        TextButton(onClick = onRestore) { Text(action, color = DesignColors.Accent, fontWeight = FontWeight.SemiBold) }
+    }
+}
+
 @Composable
 internal fun OwnHomeTab(ui: OwnLibraryUi, mode: AppMode, onOpen: (OwnList) -> Unit) {
     val lists = rememberOwnLists(ui.store, mode)
@@ -321,7 +443,7 @@ internal fun OwnHomeTab(ui: OwnLibraryUi, mode: AppMode, onOpen: (OwnList) -> Un
     TrackScroll { listState.canScrollBackward }
     var creating by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<OwnList?>(null) }
-    OwnListNameDialogs(ui, lists, creating, renaming, onDone = { creating = false; renaming = null })
+    OwnListNameDialogs(ui, mode, lists, creating, renaming, onDone = { creating = false; renaming = null })
     OwnLibraryRefresh(ui) {
         LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalMiniPlayerInset.current + 16.dp)) {
             items(visible.filter { it.kind != OwnListKind.Playlist }, key = { it.id }) { list ->
@@ -369,7 +491,7 @@ private fun OwnLibraryRefresh(ui: OwnLibraryUi, content: @Composable () -> Unit)
 
 private const val REFRESH_MIN_SPIN_MS = 700L
 
-/** A mode's Library tab: every playlist with a switch; switched off, it leaves Home and Shuffle. */
+/** A mode's Library tab: every playlist, the hidden ones last; a hidden one is left out of Home and Shuffle. */
 @Composable
 internal fun OwnLibraryTab(ui: OwnLibraryUi, mode: AppMode, onOpen: (OwnList) -> Unit, onOpenDeviceFiles: (() -> Unit)?) {
     val lists = rememberOwnLists(ui.store, mode)
@@ -382,13 +504,11 @@ internal fun OwnLibraryTab(ui: OwnLibraryUi, mode: AppMode, onOpen: (OwnList) ->
     TrackScroll { listState.canScrollBackward }
     var creating by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<OwnList?>(null) }
-    OwnListNameDialogs(ui, lists, creating, renaming, onDone = { creating = false; renaming = null })
+    OwnListNameDialogs(ui, mode, lists, creating, renaming, onDone = { creating = false; renaming = null })
     OwnLibraryRefresh(ui) {
         LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalMiniPlayerInset.current + 16.dp)) {
             items(playlists.filter { !it.hidden }, key = { it.id }) { list ->
-                OwnListRow(list, onClick = { onOpen(list) }, menu = ownListMenu(ui, list) { renaming = list }, shown = true) {
-                    ui.write { ui.store.setHidden(list.id, true) }
-                }
+                OwnListRow(list, onClick = { onOpen(list) }, menu = ownListMenu(ui, list) { renaming = list })
             }
             item("new") {
                 Text(
@@ -400,9 +520,7 @@ internal fun OwnLibraryTab(ui: OwnLibraryUi, mode: AppMode, onOpen: (OwnList) ->
             if (playlists.any { it.hidden }) {
                 item("hidden") { OwnSectionTitle(stringResource(Res.string.own_hidden_playlists)) }
                 items(playlists.filter { it.hidden }, key = { it.id }) { list ->
-                    OwnListRow(list, onClick = { onOpen(list) }, menu = ownListMenu(ui, list) { renaming = list }, shown = false) {
-                        ui.write { ui.store.setHidden(list.id, false) }
-                    }
+                    OwnListRow(list, onClick = { onOpen(list) }, menu = ownListMenu(ui, list) { renaming = list }, shown = false)
                 }
             }
             if (onOpenDeviceFiles != null) {
@@ -422,7 +540,7 @@ internal fun OwnLibraryTab(ui: OwnLibraryUi, mode: AppMode, onOpen: (OwnList) ->
 }
 
 @Composable
-private fun OwnListNameDialogs(ui: OwnLibraryUi, lists: List<OwnList>, creating: Boolean, renaming: OwnList?, onDone: () -> Unit) {
+private fun OwnListNameDialogs(ui: OwnLibraryUi, mode: AppMode, lists: List<OwnList>, creating: Boolean, renaming: OwnList?, onDone: () -> Unit) {
     val names = lists.filter { it.kind == OwnListKind.Playlist }.map { it.name }
     if (creating) {
         PlaylistNameDialog(
@@ -431,7 +549,7 @@ private fun OwnListNameDialogs(ui: OwnLibraryUi, lists: List<OwnList>, creating:
             initial = "",
             existingNames = names,
             onDismiss = onDone,
-            onConfirm = { name -> ui.store.createPlaylist(name) },
+            onConfirm = { name -> ui.store.createPlaylist(mode, name) },
         )
     }
     renaming?.let { list ->
@@ -451,15 +569,17 @@ private fun OwnListNameDialogs(ui: OwnLibraryUi, lists: List<OwnList>, creating:
 private fun ownListMenu(ui: OwnLibraryUi, list: OwnList, onRename: () -> Unit): ItemActions {
     val rename = stringResource(Res.string.menu_rename)
     val share = stringResource(Res.string.cd_share)
-    val delete = stringResource(Res.string.menu_delete_playlist)
+    val delete = stringResource(Res.string.video_details_delete)
     val remove = stringResource(Res.string.menu_remove)
-    return remember(list.id, list.owner, rename, share, delete, remove) {
+    val hide = stringResource(if (list.hidden) Res.string.menu_show else Res.string.menu_hide)
+    return remember(list.id, list.owner, list.hidden, rename, share, delete, remove, hide) {
         val drop = { ui.write { ui.store.deletePlaylist(list.id) } }
+        val toggle = hide to { ui.write { ui.store.setHidden(list.id, !list.hidden) } }
         ItemActions(
             if (list.owner != null) {
-                listOf(remove to drop)
+                listOf(toggle, remove to drop)
             } else {
-                listOfNotNull(rename to onRename, (share to { ui.share(list) }).takeIf { ui.sync != null }, delete to drop)
+                listOfNotNull(rename to onRename, (share to { ui.share(list) }).takeIf { ui.sync != null }, toggle, delete to drop)
             },
         )
     }
@@ -576,14 +696,13 @@ private fun OwnSectionTitle(text: String) {
     )
 }
 
-/** One list: art, name, count and where it comes from; [onToggle] adds the show/hide switch. */
+/** One list: art, name, count and where it comes from; dimmed unless [shown]. */
 @Composable
 private fun OwnListRow(
     list: OwnList,
     onClick: () -> Unit,
     menu: ItemActions? = null,
     shown: Boolean = true,
-    onToggle: (() -> Unit)? = null,
 ) {
     val name = ownListName(list)
     Row(
@@ -606,7 +725,7 @@ private fun OwnListRow(
         }
         Column(Modifier.weight(1f)) {
             Text(name, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.InkStrong), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val source = if (list.kind == OwnListKind.Playlist) sourceLabel(list.mode, list.sources.ifEmpty { setOf(list.source) }) else null
+            val source = if (list.kind == OwnListKind.Playlist) sourceLabel(list.sources.ifEmpty { setOf(list.source) }) else null
             Text(
                 listOfNotNull(ownListCount(list), source, list.owner?.let { "@$it" }).joinToString(" · "),
                 style = TextStyle(fontSize = 12.5.sp, color = DesignColors.InkSecondary),
@@ -614,25 +733,15 @@ private fun OwnListRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        if (onToggle != null) {
-            val label = stringResource(Res.string.own_show_playlist)
-            Switch(
-                checked = shown,
-                onCheckedChange = { onToggle() },
-                colors = SwitchDefaults.colors(checkedTrackColor = DesignColors.Accent),
-                modifier = Modifier.semantics { contentDescription = label },
-            )
-        }
         if (menu != null) MoreMenu(menu) else Box(Modifier.size(8.dp))
     }
 }
 
-/** One of the user's lists, opened as a page from [mode]. */
+/** One of the user's lists, opened as a page. */
 internal class OwnListSession(
     val graph: AppGraph,
     scope: CoroutineScope,
     val listId: String,
-    val mode: AppMode,
     parentLog: Logger?,
 ) {
     internal val log = parentLog?.fork("OwnList", mapOf("list" to listId))
@@ -641,7 +750,7 @@ internal class OwnListSession(
         private set
 
     val feed = FeedSession(scope, log, invalidations = store.revision) { _ ->
-        list = store.list(listId, mode)
+        list = store.list(listId)
         val items = store.items(listId)
         val offline = graph.offline.value.chosen
         val downloaded = if (offline) graph.mediaStore?.youtubeVideoIds().orEmpty() else emptySet()
@@ -697,7 +806,7 @@ internal fun OwnListScreen(coordinator: PlaybackCoordinator, session: OwnListSes
                         castButton = coordinator.graph.castButton,
                         onPlay = if (videos.isEmpty()) null else { { play(0, false) } },
                         title = list?.let { ownListName(it) }.orEmpty(),
-                        meta = list?.let { ownListCount(if (videos.size == it.itemCount) it else it.copy(itemCount = videos.size, otherCount = 0)) },
+                        meta = list?.let { ownListCount(it.copy(itemCount = videos.size)) },
                         onShuffle = if (videos.isEmpty()) null else { { play(videos.indices.random(), true) } },
                     )
                 },

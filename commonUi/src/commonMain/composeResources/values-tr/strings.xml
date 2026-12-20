@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Oynatma listesini kaydet</string>
     <string name="playlist_saved">Kitaplığınıza kaydedildi</string>
     <string name="menu_add_to_playlist">Oynatma listesine ekle</string>
-    <string name="yt_playlist_queue_empty">Sırada YouTube videosu yok</string>
     <string name="cd_add_to_playlist">Oynatma listesine ekle</string>
     <string name="cd_share">Paylaş</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -499,10 +498,7 @@
     <string name="sound_eq_hint">Sesi şekillendirmek için bir kaydırıcıyı sürükleyin</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Çaldığınız sıralar burada görünür, böylece kaldığınız yerden devam edebilirsiniz.</string>
     <string name="menu_play_from_beginning">Baştan oynat</string>
-    <string name="play_again_resume">Devam et</string>
-    <string name="play_again_resume_at">%1$s konumundan devam et</string>
     <string name="play_again_track_of">%1$d / %2$d</string>
     <string name="video_details">Video ayrıntıları ve yorumlar</string>
     <string name="video_details_description">Açıklama</string>
@@ -546,7 +542,6 @@
     <string name="cookie_unlock_sign_out_title">Çıkış yapılsın mı?</string>
     <string name="cookie_unlock_sign_out_body">Bu işlem kayıtlı girişi bu bilgisayardan kaldırır. Tekrar giriş yapmak için QR kodunu YMusic uygulamasıyla tarayın.</string>
     <string name="menu_details_comments">Ayrıntılar ve yorumlar</string>
-    <string name="menu_search_lyrics">Şarkı sözlerini ara</string>
     <string name="menu_speed_pitch">Hız ve perde</string>
     <string name="link_open_failed">Açılamıyor: %1$s</string>
     <string name="sort_manual">Manuel</string>
@@ -673,13 +668,15 @@
     <string name="mode_tab_downloads">İndirilenler</string>
     <string name="mode_tab_history">Geçmiş</string>
     <string name="own_liked_music">Beğenilen müzik</string>
-    <string name="own_kids">Çocuklar</string>
+    <string name="own_kids_music">Çocuk müzikleri</string>
+    <string name="own_kids_videos">Çocuk videoları</string>
+    <string name="own_add_to">%1$s listesine ekle</string>
+    <string name="own_remove_confirm">%1$s listesinden kaldırılsın mı?</string>
     <string name="own_add_to_kids">Çocuklara ekle</string>
     <string name="own_remove_from_kids">Çocuklardan kaldır</string>
     <string name="own_added_to">%1$s listesine eklendi</string>
     <string name="own_removed_from">%1$s listesinden kaldırıldı</string>
     <string name="own_hidden_playlists">Gizli</string>
-    <string name="own_show_playlist">Bu oynatma listesini göster</string>
     <string name="own_files_on_device">Bu cihazdaki dosyalar</string>
     <string name="own_list_empty">Henüz burada bir şey yok</string>
     <string name="own_list_empty_offline">Bu listedeki hiçbir şey indirilmemiş</string>
@@ -694,9 +691,13 @@
     <string name="network_unavailable">Ağ kullanılamıyor</string>
     <string name="history_recent">Son</string>
     <string name="history_most_played">En çok çalınan</string>
-    <string name="history_queues">Kuyruklar</string>
+    <string name="history_removed">Kaldırılanlar</string>
+    <string name="history_removed_empty">Son 30 günde hiçbir şey kaldırılmadı</string>
+    <string name="history_playlists_empty">Son 30 günde hiçbir oynatma listesi silinmedi</string>
+    <string name="menu_hide">Gizle</string>
+    <string name="menu_show">Göster</string>
+    <string name="bar_continue">Devam et</string>
     <string name="history_empty">Henüz çalınan bir şey yok</string>
-    <string name="queue_save_as_playlist">Kuyruğu oynatma listesi olarak kaydet</string>
     <string name="shorts_empty">Henüz Shorts yok. Takip ettiğiniz kanallardan veya beğendiğiniz videolardan gelirler.</string>
     <string name="account_connection">YouTube ve YT Music</string>
     <string name="account_not_connected">Önerilerinizi görmek ve beğenilerinizi ile oynatma listelerinizi içe aktarmak için giriş yapın.</string>
@@ -731,4 +732,7 @@
         <item quantity="one">%1$d video</item>
         <item quantity="other">%1$d video</item>
     </plurals>
+    <string name="queue_save_as_playlist">Kuyruğu oynatma listesi olarak kaydet</string>
+    <string name="menu_search_lyrics">Şarkı sözlerini ara</string>
+    <string name="yt_playlist_queue_empty">Sırada YouTube videosu yok</string>
 </resources>

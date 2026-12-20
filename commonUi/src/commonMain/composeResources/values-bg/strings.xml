@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Запази плейлиста</string>
     <string name="playlist_saved">Запазено в библиотеката ви</string>
     <string name="menu_add_to_playlist">Добави в плейлист</string>
-    <string name="yt_playlist_queue_empty">В опашката няма видеоклипове от YouTube</string>
     <string name="cd_add_to_playlist">Добави в плейлист</string>
     <string name="cd_share">Сподели</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -499,10 +498,7 @@
     <string name="sound_eq_hint">Плъзнете плъзгач, за да оформите звука</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Тук се появяват опашките, които сте пускали, за да продължите оттам, докъдето сте стигнали.</string>
     <string name="menu_play_from_beginning">Пусни от началото</string>
-    <string name="play_again_resume">Продължи</string>
-    <string name="play_again_resume_at">Продължи от %1$s</string>
     <string name="play_again_track_of">%1$d от %2$d</string>
     <string name="video_details">Подробности и коментари</string>
     <string name="video_details_description">Описание</string>
@@ -546,7 +542,6 @@
     <string name="cookie_unlock_sign_out_title">Да излезете ли от профила?</string>
     <string name="cookie_unlock_sign_out_body">Това премахва запазените данни за вход от този компютър. За да влезете отново, сканирайте QR кода с приложението YMusic.</string>
     <string name="menu_details_comments">Подробности и коментари</string>
-    <string name="menu_search_lyrics">Търсене на текста</string>
     <string name="menu_speed_pitch">Скорост и тон</string>
     <string name="link_open_failed">Не може да се отвори: %1$s</string>
     <string name="sort_manual">Ръчно</string>
@@ -673,13 +668,15 @@
     <string name="mode_tab_downloads">Изтегляния</string>
     <string name="mode_tab_history">История</string>
     <string name="own_liked_music">Харесана музика</string>
-    <string name="own_kids">Деца</string>
+    <string name="own_kids_music">Детска музика</string>
+    <string name="own_kids_videos">Детски видеоклипове</string>
+    <string name="own_add_to">Добавяне в „%1$s“</string>
+    <string name="own_remove_confirm">Да се премахне ли от „%1$s“?</string>
     <string name="own_add_to_kids">Добави в Деца</string>
     <string name="own_remove_from_kids">Премахни от Деца</string>
     <string name="own_added_to">Добавено в „%1$s“</string>
     <string name="own_removed_from">Премахнато от „%1$s“</string>
     <string name="own_hidden_playlists">Скрити</string>
-    <string name="own_show_playlist">Покажи този плейлист</string>
     <string name="own_files_on_device">Файлове на това устройство</string>
     <string name="own_list_empty">Още нищо няма</string>
     <string name="own_list_empty_offline">Нищо от този списък не е изтеглено</string>
@@ -694,9 +691,13 @@
     <string name="network_unavailable">Няма мрежа</string>
     <string name="history_recent">Последни</string>
     <string name="history_most_played">Най-слушани</string>
-    <string name="history_queues">Опашки</string>
+    <string name="history_removed">Премахнати</string>
+    <string name="history_removed_empty">Нищо не е премахнато през последните 30 дни</string>
+    <string name="history_playlists_empty">Няма изтрити плейлисти през последните 30 дни</string>
+    <string name="menu_hide">Скриване</string>
+    <string name="menu_show">Показване</string>
+    <string name="bar_continue">Продължи</string>
     <string name="history_empty">Още нищо не е пуснато</string>
-    <string name="queue_save_as_playlist">Запази опашката като плейлист</string>
     <string name="shorts_empty">Още няма Shorts. Те идват от каналите, които следвате, или от видеоклипове, които сте харесали.</string>
     <string name="account_connection">YouTube и YT Music</string>
     <string name="account_not_connected">Влезте, за да виждате препоръките си и да импортирате харесванията и плейлистите си.</string>
@@ -731,4 +732,7 @@
         <item quantity="one">%1$d видеоклип</item>
         <item quantity="other">%1$d видеоклипа</item>
     </plurals>
+    <string name="queue_save_as_playlist">Запази опашката като плейлист</string>
+    <string name="menu_search_lyrics">Търсене на текста</string>
+    <string name="yt_playlist_queue_empty">В опашката няма видеоклипове от YouTube</string>
 </resources>

@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Hifadhi orodha ya kucheza</string>
     <string name="playlist_saved">Imehifadhiwa kwenye maktaba yako</string>
     <string name="menu_add_to_playlist">Ongeza kwenye orodha ya kucheza</string>
-    <string name="yt_playlist_queue_empty">Foleni haina video za YouTube</string>
     <string name="cd_add_to_playlist">Ongeza kwenye orodha ya kucheza</string>
     <string name="cd_share">Shiriki</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -499,10 +498,7 @@
     <string name="sound_eq_hint">Buruta kitelezi ili kurekebisha sauti</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Foleni unazocheza huonekana hapa, ili uweze kuendelea pale ulipoishia.</string>
     <string name="menu_play_from_beginning">Cheza kuanzia mwanzo</string>
-    <string name="play_again_resume">Endelea</string>
-    <string name="play_again_resume_at">Endelea kuanzia %1$s</string>
     <string name="play_again_track_of">%1$d kati ya %2$d</string>
     <string name="video_details">Maelezo ya video na maoni</string>
     <string name="video_details_description">Maelezo</string>
@@ -546,7 +542,6 @@
     <string name="cookie_unlock_sign_out_title">Ungependa kuondoka?</string>
     <string name="cookie_unlock_sign_out_body">Hii huondoa maelezo ya kuingia yaliyohifadhiwa kwenye kompyuta hii. Ili uingie tena, changanua msimbo wa QR ukitumia programu ya YMusic.</string>
     <string name="menu_details_comments">Maelezo na maoni</string>
-    <string name="menu_search_lyrics">Tafuta maneno ya wimbo</string>
     <string name="menu_speed_pitch">Kasi na kiimbo</string>
     <string name="link_open_failed">Imeshindwa kufungua: %1$s</string>
     <string name="sort_manual">Mwenyewe</string>
@@ -673,13 +668,15 @@
     <string name="mode_tab_downloads">Vipakuliwa</string>
     <string name="mode_tab_history">Historia</string>
     <string name="own_liked_music">Muziki uliopendwa</string>
-    <string name="own_kids">Watoto</string>
+    <string name="own_kids_music">Muziki wa watoto</string>
+    <string name="own_kids_videos">Video za watoto</string>
+    <string name="own_add_to">Ongeza kwenye %1$s</string>
+    <string name="own_remove_confirm">Ungependa kuondoa kwenye %1$s?</string>
     <string name="own_add_to_kids">Ongeza kwa Watoto</string>
     <string name="own_remove_from_kids">Ondoa kwenye Watoto</string>
     <string name="own_added_to">Imeongezwa kwenye %1$s</string>
     <string name="own_removed_from">Imeondolewa kwenye %1$s</string>
     <string name="own_hidden_playlists">Zilizofichwa</string>
-    <string name="own_show_playlist">Onyesha orodha hii ya kucheza</string>
     <string name="own_files_on_device">Faili kwenye kifaa hiki</string>
     <string name="own_list_empty">Hakuna kitu hapa bado</string>
     <string name="own_list_empty_offline">Hakuna kitu kutoka orodha hii kilichopakuliwa</string>
@@ -694,9 +691,13 @@
     <string name="network_unavailable">Mtandao haupatikani</string>
     <string name="history_recent">Hivi karibuni</string>
     <string name="history_most_played">Vilivyochezwa zaidi</string>
-    <string name="history_queues">Foleni</string>
+    <string name="history_removed">Zilizoondolewa</string>
+    <string name="history_removed_empty">Hakuna kilichoondolewa katika siku 30 zilizopita</string>
+    <string name="history_playlists_empty">Hakuna orodha ya kucheza iliyofutwa katika siku 30 zilizopita</string>
+    <string name="menu_hide">Ficha</string>
+    <string name="menu_show">Onyesha</string>
+    <string name="bar_continue">Endelea</string>
     <string name="history_empty">Hakuna kilichochezwa bado</string>
-    <string name="queue_save_as_playlist">Hifadhi foleni kama orodha ya kucheza</string>
     <string name="shorts_empty">Bado hakuna Shorts. Zinatoka kwenye vituo unavyofuata au video ulizopenda.</string>
     <string name="account_connection">YouTube na YT Music</string>
     <string name="account_not_connected">Ingia ili uone mapendekezo yako na kuleta vipendwa na orodha zako za kucheza.</string>
@@ -731,4 +732,7 @@
         <item quantity="one">Video %1$d</item>
         <item quantity="other">Video %1$d</item>
     </plurals>
+    <string name="queue_save_as_playlist">Hifadhi foleni kama orodha ya kucheza</string>
+    <string name="menu_search_lyrics">Tafuta maneno ya wimbo</string>
+    <string name="yt_playlist_queue_empty">Foleni haina video za YouTube</string>
 </resources>

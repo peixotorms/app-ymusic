@@ -43,50 +43,57 @@ class LibraryImporter(private val graph: AppGraph, private val store: OwnLibrary
         if (_running.value || !graph.account.signedIn.value || graph.offline.value != OfflineState.Online) return
         val last = graph.settings.flow(AppSettings.lastImportAt).value.toLongOrNull() ?: 0L
         val now = Clock.System.now().toEpochMilliseconds()
-        if (now - last < minAgeMs) return
+        val reread = graph.settings.flow(AppSettings.importFormat).value != IMPORT_FORMAT
+        if (!reread && now - last < minAgeMs) return
         _running.value = true
         scope.launch {
             try {
                 val failures = ArrayList<String>()
-                importMusic(failures)
-                importVideo(failures)
+                val songsKnown = importMusic(failures)
+                importVideo(failures, songsKnown)
                 _lastError.value = failures.firstOrNull()
                 graph.settings.put(AppSettings.lastImportAt, Clock.System.now().toEpochMilliseconds().toString())
+                if (failures.isEmpty()) graph.settings.put(AppSettings.importFormat, IMPORT_FORMAT)
             } finally {
                 _running.value = false
             }
         }
     }
 
-    private suspend fun importMusic(failures: MutableList<String>) {
+    /** False when the liked songs could not be read. */
+    private suspend fun importMusic(failures: MutableList<String>): Boolean {
         val mode = AppMode.Music
         val source = LibrarySource.YT_MUSIC
-        attempt(failures, "liked music") {
+        val songsKnown = attempt(failures, "liked music") {
             store.replaceSourceSnapshot(mode, source, null, "", videos { engines.extractMusicBrowse("$MusicBrowsePrefix?id=VLLM", it, log) })
-        }
+        } != null
         val playlists = attempt(failures, "music playlists") {
-            everyPage { engines.extractMusicLibrary(it, log) }.filter { it.kind == YtFeedItem.KIND_PLAYLIST && !it.album && it.url != null }
-        } ?: return
+            // The library opens on a mix of recent items; its Playlists filter lists every playlist.
+            val filter = engines.extractMusicLibrary(null, log).chips.firstNotNullOfOrNull { chip -> chip.token?.takeIf { it.endsWith(MusicPlaylistsFeed) } }
+            everyPage { engines.extractMusicLibrary(it ?: filter, log) }.filter { it.kind == YtFeedItem.KIND_PLAYLIST && !it.album }
+        } ?: return songsKnown
         val kept = HashSet<String>()
         var complete = true
         for (playlist in playlists) {
-            val url = playlist.url ?: continue
-            val remoteId = playlist.id.removePrefix("VL")
-            if (remoteId in AutoLists || remoteId.startsWith("RD")) continue
-            kept += remoteId
+            val remoteId = playlistId(playlist)
+            if (remoteId in AutoLists || MusicNotPlaylists.any { remoteId.startsWith(it) } || !kept.add(remoteId)) continue
             val done = attempt(failures, "music playlist") {
-                store.replaceSourceSnapshot(mode, source, remoteId, playlist.title, videos { engines.extractMusicBrowse(url, it, log) })
+                store.replaceSourceSnapshot(mode, source, remoteId, playlist.title, videos { engines.extractMusicBrowse("$MusicBrowsePrefix?id=VL$remoteId", it, log) })
             }
             if (done == null) complete = false
         }
-        if (complete) store.dropMissingSourceLists(source, kept)
+        if (complete) store.dropMissingSourceLists(mode, source, kept)
+        return songsKnown
     }
 
-    private suspend fun importVideo(failures: MutableList<String>) {
+    /** YouTube lists liked songs among the liked videos: they are told apart by [songsKnown], so without it the likes wait. */
+    private suspend fun importVideo(failures: MutableList<String>, songsKnown: Boolean) {
         val mode = AppMode.Video
         val source = LibrarySource.YOUTUBE
-        attempt(failures, "liked videos") {
-            store.replaceSourceSnapshot(mode, source, null, "", videos { engines.extractPlaylistDetail("/playlist?list=LL", it, log) })
+        if (songsKnown) {
+            attempt(failures, "liked videos") {
+                store.replaceSourceSnapshot(mode, source, null, "", videos { engines.extractPlaylistDetail("/playlist?list=LL", it, log) })
+            }
         }
         val playlists = attempt(failures, "playlists") {
             everyPage { engines.extractChannelDetail("/feed/playlists", it, log) }.filter { it.kind == YtFeedItem.KIND_PLAYLIST && it.url != null }
@@ -95,17 +102,24 @@ class LibraryImporter(private val graph: AppGraph, private val store: OwnLibrary
         var complete = true
         for (playlist in playlists) {
             val url = playlist.url ?: continue
-            val remoteId = url.substringAfter("list=", "").substringBefore('&').ifEmpty { playlist.id }.removePrefix("VL")
+            val remoteId = playlistId(playlist)
             if (remoteId == "LL" || remoteId == "LM" || remoteId.startsWith("RD") || !kept.add(remoteId)) continue
             val done = attempt(failures, "playlist") {
                 store.replaceSourceSnapshot(mode, source, remoteId, playlist.title, videos { engines.extractPlaylistDetail(url, it, log) })
             }
             if (done == null) complete = false
         }
-        if (complete) store.dropMissingSourceLists(source, kept)
+        if (complete) store.dropMissingSourceLists(mode, source, kept)
     }
 
     private val engines get() = graph.engines
+
+    /** The id YouTube knows a playlist by, whichever page listed it. */
+    private fun playlistId(playlist: YtFeedItem): String {
+        val url = playlist.url.orEmpty()
+        val named = url.substringAfter("list=", "").ifEmpty { url.substringAfter("id=", "") }.substringBefore('&')
+        return named.ifEmpty { playlist.id }.removePrefix("VL")
+    }
 
     private suspend fun videos(fetch: suspend (String?) -> YtFeedPage) =
         everyPage(fetch).filter { it.kind == YtFeedItem.KIND_VIDEO }.distinctBy { it.id }.map { it.toOwnItem() }
@@ -141,6 +155,9 @@ class LibraryImporter(private val graph: AppGraph, private val store: OwnLibrary
     companion object {
         const val MIN_INTERVAL_MS = 60 * 60 * 1000L
 
+        /** Raised when the way imports are stored changes, so the next start reads everything again at once. */
+        private const val IMPORT_FORMAT = "2"
+
         /** A pull-down asks for an import now; this keeps repeated pulls from re-reading YouTube each time. */
         const val PULL_DOWN_MIN_AGE_MS = 2 * 60 * 1000L
         private const val MAX_PAGES = 100
@@ -148,5 +165,11 @@ class LibraryImporter(private val graph: AppGraph, private val store: OwnLibrary
 
         /** YT Music's built-in lists: Liked music is imported as likes, Episodes for later is not music. */
         private val AutoLists = setOf("LM", "SE")
+
+        /** The YT Music library feed that lists playlists only, as the end of its filter's token. */
+        private const val MusicPlaylistsFeed = "FEmusic_liked_playlists"
+
+        /** Radios, albums and podcasts, which the library lists among the playlists. */
+        private val MusicNotPlaylists = listOf("RD", "MP", "OLAK")
     }
 }

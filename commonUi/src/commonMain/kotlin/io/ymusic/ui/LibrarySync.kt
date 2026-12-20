@@ -3,11 +3,13 @@ package io.ymusic.ui
 import io.ymusic.settings.AppSettings
 import io.ymusic.settings.flow
 import io.ymusic.settings.put
+import io.ymusic.ui.ownlibrary.DeletedList
 import io.ymusic.ui.ownlibrary.OwnItem
 import io.ymusic.ui.ownlibrary.OwnLibraryStore
 import io.ymusic.ui.ownlibrary.OwnShare
 import io.ymusic.ui.ownlibrary.RemoteEntry
 import io.ymusic.ui.ownlibrary.RemoteList
+import io.ymusic.ui.ownlibrary.RemoteTrash
 import kmpcommon.log.Logger
 import kmphttp.HttpStatusException
 import kmphttp.HttpUrl
@@ -203,8 +205,7 @@ class LibrarySync(
         repeat(MAX_ROUNDS) {
             push(server)
             val since = settings.flow(AppSettings.syncRevision).value.toLongOrNull() ?: 0L
-            val url = server.url("v1", "library").newBuilder().addQueryParameter("since", since.toString())
-                .addQueryParameter("v", LIBRARY_FORMAT).build()
+            val url = server.url("v1", "library").newBuilder().addQueryParameter("since", since.toString()).build()
             val library = read(server.request(url).get().build())
             val revision = library.long("rev") ?: 0L
             if (revision < since) {
@@ -215,7 +216,22 @@ class LibrarySync(
             }
             val lists = library.array("lists").map { parseList(it.jsonObject) }
             val gone = library.array("gone").mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
-            if (store.applyRemote(lists, gone)) {
+            val trash = library.array("trash").map { it.jsonObject }.mapNotNull { entry ->
+                val item = (entry["item"] as? JsonObject)?.let(::parseItem) ?: return@mapNotNull null
+                RemoteTrash(entry.text("list").orEmpty(), item, entry.long("at") ?: 0L)
+            }
+            val deleted = library.array("deleted").map { it.jsonObject }.map { list ->
+                DeletedList(
+                    id = list.text("id").orEmpty(),
+                    mode = list.text("mode").orEmpty(),
+                    name = list.text("name").orEmpty(),
+                    source = list.text("source").orEmpty(),
+                    remoteId = list.text("remote_id"),
+                    deletedAt = list.long("at") ?: 0L,
+                    itemCount = (list.long("count") ?: 0L).toInt(),
+                )
+            }
+            if (store.applyRemote(lists, gone, trash, deleted)) {
                 settings.put(AppSettings.syncRevision, revision.toString())
                 settings.put(AppSettings.lastSyncAt, Clock.System.now().toEpochMilliseconds().toString())
                 return
@@ -280,6 +296,17 @@ class LibrarySync(
             }
         }
 
+    private fun parseItem(item: JsonObject) = OwnItem(
+        videoId = item.text("id").orEmpty().removePrefix("yt:"),
+        title = item.text("title").orEmpty(),
+        artist = item.text("artist"),
+        channelUrl = item.text("channel_url"),
+        thumbnailUrl = item.text("thumbnail_url"),
+        duration = item.text("duration"),
+        durationMs = item.long("duration_ms"),
+        unavailable = item.flag("unavailable"),
+    )
+
     private fun parseList(list: JsonObject): RemoteList = RemoteList(
         id = list.text("id").orEmpty(),
         mode = list.text("mode").orEmpty(),
@@ -293,20 +320,9 @@ class LibrarySync(
         owner = list.text("owner"),
         canEdit = list.text("access") != "ro",
         shares = list.array("shares").map { it.jsonObject }.map { OwnShare(it.text("handle").orEmpty(), it.text("access") == "rw") },
-        items = list.array("items").map { it.jsonObject }.map { item ->
-            OwnItem(
-                videoId = item.text("id").orEmpty().removePrefix("yt:"),
-                title = item.text("title").orEmpty(),
-                artist = item.text("artist"),
-                channelUrl = item.text("channel_url"),
-                thumbnailUrl = item.text("thumbnail_url"),
-                duration = item.text("duration"),
-                durationMs = item.long("duration_ms"),
-                unavailable = item.flag("unavailable"),
-            )
-        },
+        items = list.array("items").map { parseItem(it.jsonObject) },
         entries = list.array("entries").map { it.jsonObject }.map { entry ->
-            RemoteEntry(entry.text("item").orEmpty(), entry.text("source").orEmpty(), entry.long("pos") ?: 0L, entry.long("at") ?: 0L, entry.text("mode"))
+            RemoteEntry(entry.text("item").orEmpty(), entry.text("source").orEmpty(), entry.long("pos") ?: 0L, entry.long("at") ?: 0L)
         },
         removed = list.array("removed").map { it.jsonObject }.map { it.text("item").orEmpty() to (it.long("at") ?: 0L) },
     )
@@ -325,8 +341,5 @@ class LibrarySync(
         val UPLOAD_TIMEOUT = 60.seconds
         const val MAX_BATCH_BYTES = 1_000_000
         const val MAX_ROUNDS = 4
-
-        /** Tells the server this app knows playlists without a mode. */
-        const val LIBRARY_FORMAT = "2"
     }
 }

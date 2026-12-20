@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">பிளேலிஸ்ட்டைச் சேமி</string>
     <string name="playlist_saved">உங்கள் லைப்ரரியில் சேமிக்கப்பட்டது</string>
     <string name="menu_add_to_playlist">பிளேலிஸ்ட்டில் சேர்</string>
-    <string name="yt_playlist_queue_empty">வரிசையில் YouTube வீடியோக்கள் இல்லை</string>
     <string name="cd_add_to_playlist">பிளேலிஸ்ட்டில் சேர்</string>
     <string name="cd_share">பகிர்</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -499,10 +498,7 @@
     <string name="sound_eq_hint">ஒலியை வடிவமைக்க ஒரு ஃபேடரை இழுக்கவும்</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">நீங்கள் இயக்கும் வரிசைகள் இங்கே தோன்றும், எனவே விட்ட இடத்திலிருந்து தொடரலாம்.</string>
     <string name="menu_play_from_beginning">தொடக்கத்திலிருந்து இயக்கு</string>
-    <string name="play_again_resume">தொடர்</string>
-    <string name="play_again_resume_at">%1$s இலிருந்து தொடர்</string>
     <string name="play_again_track_of">%2$d இல் %1$d</string>
     <string name="video_details">வீடியோ விவரங்களும் கருத்துகளும்</string>
     <string name="video_details_description">விளக்கம்</string>
@@ -546,7 +542,6 @@
     <string name="cookie_unlock_sign_out_title">வெளியேறவா?</string>
     <string name="cookie_unlock_sign_out_body">இது சேமித்த உள்நுழைவை இந்தக் கணினியிலிருந்து அகற்றும். மீண்டும் உள்நுழைய, YMusic ஆப்ஸ் மூலம் QR குறியீட்டை ஸ்கேன் செய்யவும்.</string>
     <string name="menu_details_comments">விவரங்களும் கருத்துகளும்</string>
-    <string name="menu_search_lyrics">பாடல் வரிகளைத் தேடு</string>
     <string name="menu_speed_pitch">வேகமும் சுருதியும்</string>
     <string name="link_open_failed">திறக்க முடியவில்லை: %1$s</string>
     <string name="sort_manual">கைமுறை</string>
@@ -673,13 +668,15 @@
     <string name="mode_tab_downloads">பதிவிறக்கங்கள்</string>
     <string name="mode_tab_history">வரலாறு</string>
     <string name="own_liked_music">விரும்பிய இசை</string>
-    <string name="own_kids">குழந்தைகள்</string>
+    <string name="own_kids_music">குழந்தைகளுக்கான இசை</string>
+    <string name="own_kids_videos">குழந்தைகளுக்கான வீடியோக்கள்</string>
+    <string name="own_add_to">%1$s இல் சேர்</string>
+    <string name="own_remove_confirm">%1$s இலிருந்து அகற்றவா?</string>
     <string name="own_add_to_kids">குழந்தைகளுக்குச் சேர்</string>
     <string name="own_remove_from_kids">குழந்தைகளிலிருந்து அகற்று</string>
     <string name="own_added_to">%1$s இல் சேர்க்கப்பட்டது</string>
     <string name="own_removed_from">%1$s இலிருந்து அகற்றப்பட்டது</string>
     <string name="own_hidden_playlists">மறைக்கப்பட்டவை</string>
-    <string name="own_show_playlist">இந்தப் பிளேலிஸ்ட்டைக் காட்டு</string>
     <string name="own_files_on_device">இந்தச் சாதனத்தில் உள்ள கோப்புகள்</string>
     <string name="own_list_empty">இங்கு இன்னும் எதுவும் இல்லை</string>
     <string name="own_list_empty_offline">இந்தப் பட்டியலில் இருந்து எதுவும் பதிவிறக்கப்படவில்லை</string>
@@ -694,9 +691,13 @@
     <string name="network_unavailable">நெட்வொர்க் கிடைக்கவில்லை</string>
     <string name="history_recent">சமீபத்தியவை</string>
     <string name="history_most_played">அதிகம் இயக்கியவை</string>
-    <string name="history_queues">வரிசைகள்</string>
+    <string name="history_removed">அகற்றப்பட்டவை</string>
+    <string name="history_removed_empty">கடந்த 30 நாட்களில் எதுவும் அகற்றப்படவில்லை</string>
+    <string name="history_playlists_empty">கடந்த 30 நாட்களில் எந்த பிளேலிஸ்ட்டும் நீக்கப்படவில்லை</string>
+    <string name="menu_hide">மறை</string>
+    <string name="menu_show">காட்டு</string>
+    <string name="bar_continue">தொடர்</string>
     <string name="history_empty">இதுவரை எதுவும் இயக்கப்படவில்லை</string>
-    <string name="queue_save_as_playlist">வரிசையைப் பிளேலிஸ்ட்டாகச் சேமி</string>
     <string name="shorts_empty">இன்னும் Shorts இல்லை. நீங்கள் பின்தொடரும் சேனல்களிலிருந்தோ நீங்கள் விரும்பிய வீடியோக்களிலிருந்தோ அவை வரும்.</string>
     <string name="account_connection">YouTube மற்றும் YT Music</string>
     <string name="account_not_connected">உங்கள் பரிந்துரைகளைப் பார்க்கவும் விருப்பங்களையும் பிளேலிஸ்ட்களையும் இறக்குமதி செய்யவும் உள்நுழையவும்.</string>
@@ -731,4 +732,7 @@
         <item quantity="one">%1$d வீடியோ</item>
         <item quantity="other">%1$d வீடியோக்கள்</item>
     </plurals>
+    <string name="queue_save_as_playlist">வரிசையைப் பிளேலிஸ்ட்டாகச் சேமி</string>
+    <string name="menu_search_lyrics">பாடல் வரிகளைத் தேடு</string>
+    <string name="yt_playlist_queue_empty">வரிசையில் YouTube வீடியோக்கள் இல்லை</string>
 </resources>

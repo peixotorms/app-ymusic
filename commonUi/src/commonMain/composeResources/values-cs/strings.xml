@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Uložit playlist</string>
     <string name="playlist_saved">Uloženo do knihovny</string>
     <string name="menu_add_to_playlist">Přidat do playlistu</string>
-    <string name="yt_playlist_queue_empty">Ve frontě nejsou žádná videa z YouTube</string>
     <string name="cd_add_to_playlist">Přidat do playlistu</string>
     <string name="cd_share">Sdílet</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -517,10 +516,7 @@
     <string name="sound_eq_hint">Tažením posuvníků upravíte zvuk</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Fronty, které přehrajete, se zobrazí tady, abyste mohli pokračovat, kde jste skončili.</string>
     <string name="menu_play_from_beginning">Přehrát od začátku</string>
-    <string name="play_again_resume">Pokračovat</string>
-    <string name="play_again_resume_at">Pokračovat od %1$s</string>
     <string name="play_again_track_of">%1$d z %2$d</string>
     <string name="video_details">Podrobnosti o videu a komentáře</string>
     <string name="video_details_description">Popis</string>
@@ -564,7 +560,6 @@
     <string name="cookie_unlock_sign_out_title">Odhlásit se?</string>
     <string name="cookie_unlock_sign_out_body">Tímto odstraníte uložené přihlášení z tohoto počítače. Pro opětovné přihlášení naskenujte QR kód aplikací YMusic.</string>
     <string name="menu_details_comments">Podrobnosti a komentáře</string>
-    <string name="menu_search_lyrics">Vyhledat text písně</string>
     <string name="menu_speed_pitch">Rychlost a výška tónu</string>
     <string name="link_open_failed">Nelze otevřít: %1$s</string>
     <string name="sort_manual">Ručně</string>
@@ -699,13 +694,15 @@
     <string name="mode_tab_downloads">Stažené</string>
     <string name="mode_tab_history">Historie</string>
     <string name="own_liked_music">Hudba, která se mi líbí</string>
-    <string name="own_kids">Děti</string>
+    <string name="own_kids_music">Dětská hudba</string>
+    <string name="own_kids_videos">Dětská videa</string>
+    <string name="own_add_to">Přidat do %1$s</string>
+    <string name="own_remove_confirm">Odebrat z %1$s?</string>
     <string name="own_add_to_kids">Přidat do Dětí</string>
     <string name="own_remove_from_kids">Odebrat z Dětí</string>
     <string name="own_added_to">Přidáno do %1$s</string>
     <string name="own_removed_from">Odebráno z %1$s</string>
     <string name="own_hidden_playlists">Skryté</string>
-    <string name="own_show_playlist">Zobrazit tento playlist</string>
     <string name="own_files_on_device">Soubory v tomto zařízení</string>
     <string name="own_list_empty">Zatím tu nic není</string>
     <string name="own_list_empty_offline">Nic z tohoto seznamu není staženo</string>
@@ -720,9 +717,13 @@
     <string name="network_unavailable">Síť není dostupná</string>
     <string name="history_recent">Nedávné</string>
     <string name="history_most_played">Nejpřehrávanější</string>
-    <string name="history_queues">Fronty</string>
+    <string name="history_removed">Odebrané</string>
+    <string name="history_removed_empty">Za posledních 30 dní nebylo nic odebráno</string>
+    <string name="history_playlists_empty">Za posledních 30 dní nebyl smazán žádný playlist</string>
+    <string name="menu_hide">Skrýt</string>
+    <string name="menu_show">Zobrazit</string>
+    <string name="bar_continue">Pokračovat</string>
     <string name="history_empty">Zatím nic nepřehráno</string>
-    <string name="queue_save_as_playlist">Uložit frontu jako playlist</string>
     <string name="shorts_empty">Zatím žádné Shorts. Pocházejí z kanálů, které sledujete, nebo z videí, která se vám líbila.</string>
     <string name="account_connection">YouTube a YT Music</string>
     <string name="account_not_connected">Přihlaste se, abyste viděli doporučení a mohli importovat své to se líbí a playlisty.</string>
@@ -759,4 +760,7 @@
         <item quantity="many">%1$d videa</item>
         <item quantity="other">%1$d videí</item>
     </plurals>
+    <string name="queue_save_as_playlist">Uložit frontu jako playlist</string>
+    <string name="menu_search_lyrics">Vyhledat text písně</string>
+    <string name="yt_playlist_queue_empty">Ve frontě nejsou žádná videa z YouTube</string>
 </resources>

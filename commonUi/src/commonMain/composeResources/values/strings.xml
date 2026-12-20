@@ -131,7 +131,6 @@
     <string name="cd_save_playlist">Save playlist</string>
     <string name="playlist_saved">Saved to your library</string>
     <string name="menu_add_to_playlist">Add to playlist</string>
-    <string name="yt_playlist_queue_empty">The queue has no YouTube videos</string>
     <string name="cd_add_to_playlist">Add to playlist</string>
     <string name="cd_share">Share</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -414,7 +413,7 @@
     <string name="account_sign_out">Sign out</string>
     <string name="account_switch">Switch account</string>
     <string name="switch_account_hint">Pick the account you want, then close this screen with the back arrow — the app refreshes under the new account.</string>
-    <string name="account_liked_videos">Liked videos</string>
+    <string name="account_liked_videos">Liked Videos</string>
     <string name="account_subscriptions">Subscriptions</string>
 
     <!-- Updates -->
@@ -606,10 +605,7 @@
     <string name="sound_eq_hint">Drag a fader to shape the sound</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Queues you play show up here, so you can pick up where you left off.</string>
     <string name="menu_play_from_beginning">Play from beginning</string>
-    <string name="play_again_resume">Resume</string>
-    <string name="play_again_resume_at">Resume at %1$s</string>
     <string name="play_again_track_of">%1$d of %2$d</string>
     <string name="video_details">Video details and comments</string>
     <string name="video_details_description">Description</string>
@@ -657,7 +653,6 @@
     <string name="link_queued_next">Will play next</string>
     <string name="link_queued_last">Added to the end of the queue</string>
     <string name="menu_details_comments">Details &amp; comments</string>
-    <string name="menu_search_lyrics">Search lyrics</string>
     <string name="menu_speed_pitch">Speed &amp; pitch</string>
     <string name="playlist_menu_import_device">Import from device</string>
     <string name="playlist_menu_backup">Back up playlists</string>
@@ -827,14 +822,16 @@
     <string name="mode_tab_shorts">Shorts</string>
     <string name="mode_tab_downloads">Downloads</string>
     <string name="mode_tab_history">History</string>
-    <string name="own_liked_music">Liked music</string>
-    <string name="own_kids">Kids</string>
+    <string name="own_liked_music">Liked Music</string>
+    <string name="own_kids_music">Kids Music</string>
+    <string name="own_kids_videos">Kids Videos</string>
+    <string name="own_add_to">Add to %1$s</string>
+    <string name="own_remove_confirm">Remove from %1$s?</string>
     <string name="own_add_to_kids">Add to Kids</string>
     <string name="own_remove_from_kids">Remove from Kids</string>
     <string name="own_added_to">Added to %1$s</string>
     <string name="own_removed_from">Removed from %1$s</string>
     <string name="own_hidden_playlists">Hidden</string>
-    <string name="own_show_playlist">Show this playlist</string>
     <string name="own_files_on_device">Files on this device</string>
     <string name="own_list_empty">Nothing here yet</string>
     <string name="own_list_empty_offline">Nothing from this list is downloaded</string>
@@ -853,9 +850,13 @@
     <string name="network_unavailable">Network not available</string>
     <string name="history_recent">Recent</string>
     <string name="history_most_played">Most played</string>
-    <string name="history_queues">Queues</string>
+    <string name="history_removed">Removed</string>
+    <string name="history_removed_empty">Nothing was removed in the last 30 days</string>
+    <string name="history_playlists_empty">No playlist was deleted in the last 30 days</string>
+    <string name="menu_hide">Hide</string>
+    <string name="menu_show">Show</string>
+    <string name="bar_continue">Continue</string>
     <string name="history_empty">Nothing played yet</string>
-    <string name="queue_save_as_playlist">Save queue as playlist</string>
     <string name="shorts_empty">No Shorts yet. They come from the channels you follow or have liked videos from.</string>
     <string name="account_connection">YouTube and YT Music</string>
     <string name="account_not_connected">Sign in to see your recommendations and to import your likes and playlists.</string>
@@ -886,4 +887,7 @@
     <string name="own_share_stop">Stop sharing</string>
     <string name="own_share_unknown">No account has that handle.</string>
     <string name="own_share_needs_sync">Set up the sync server in Account first.</string>
+    <string name="queue_save_as_playlist">Save queue as playlist</string>
+    <string name="menu_search_lyrics">Search lyrics</string>
+    <string name="yt_playlist_queue_empty">The queue has no YouTube videos</string>
 </resources>

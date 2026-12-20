@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">प्लेलिस्ट सेव्ह करा</string>
     <string name="playlist_saved">तुमच्या लायब्ररीत सेव्ह केले</string>
     <string name="menu_add_to_playlist">प्लेलिस्टमध्ये जोडा</string>
-    <string name="yt_playlist_queue_empty">रांगेत कोणतेही YouTube व्हिडिओ नाहीत</string>
     <string name="cd_add_to_playlist">प्लेलिस्टमध्ये जोडा</string>
     <string name="cd_share">शेअर करा</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -499,10 +498,7 @@
     <string name="sound_eq_hint">आवाज बदलण्यासाठी फेडर ओढा</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">तुम्ही प्ले केलेल्या रांगा इथे दिसतात, म्हणजे जिथे थांबलात तिथून पुढे सुरू करता येईल.</string>
     <string name="menu_play_from_beginning">सुरुवातीपासून प्ले करा</string>
-    <string name="play_again_resume">पुढे सुरू ठेवा</string>
-    <string name="play_again_resume_at">%1$s पासून पुढे सुरू ठेवा</string>
     <string name="play_again_track_of">%2$d पैकी %1$d</string>
     <string name="video_details">व्हिडिओ तपशील आणि टिप्पण्या</string>
     <string name="video_details_description">वर्णन</string>
@@ -546,7 +542,6 @@
     <string name="cookie_unlock_sign_out_title">साइन आउट करायचे?</string>
     <string name="cookie_unlock_sign_out_body">यामुळे या संगणकावरून सेव्ह केलेले साइन इन काढून टाकले जाईल. पुन्हा साइन इन करण्यासाठी YMusic ॲपने QR कोड स्कॅन करा.</string>
     <string name="menu_details_comments">तपशील आणि टिप्पण्या</string>
-    <string name="menu_search_lyrics">गाण्याचे बोल शोधा</string>
     <string name="menu_speed_pitch">वेग आणि पिच</string>
     <string name="link_open_failed">उघडता येत नाही: %1$s</string>
     <string name="sort_manual">मॅन्युअल</string>
@@ -673,13 +668,15 @@
     <string name="mode_tab_downloads">डाउनलोड</string>
     <string name="mode_tab_history">इतिहास</string>
     <string name="own_liked_music">आवडलेले संगीत</string>
-    <string name="own_kids">मुले</string>
+    <string name="own_kids_music">मुलांचे संगीत</string>
+    <string name="own_kids_videos">मुलांचे व्हिडिओ</string>
+    <string name="own_add_to">%1$s मध्ये जोडा</string>
+    <string name="own_remove_confirm">%1$s मधून काढायचे?</string>
     <string name="own_add_to_kids">मुलांमध्ये जोडा</string>
     <string name="own_remove_from_kids">मुलांमधून काढा</string>
     <string name="own_added_to">%1$s मध्ये जोडले</string>
     <string name="own_removed_from">%1$s मधून काढले</string>
     <string name="own_hidden_playlists">लपवलेल्या</string>
-    <string name="own_show_playlist">ही प्लेलिस्ट दाखवा</string>
     <string name="own_files_on_device">या डिव्हाइसवरील फाइल्स</string>
     <string name="own_list_empty">अजून काहीही नाही</string>
     <string name="own_list_empty_offline">या यादीतील काहीही डाउनलोड केलेले नाही</string>
@@ -694,9 +691,13 @@
     <string name="network_unavailable">नेटवर्क उपलब्ध नाही</string>
     <string name="history_recent">अलीकडील</string>
     <string name="history_most_played">सर्वाधिक प्ले केलेले</string>
-    <string name="history_queues">रांगा</string>
+    <string name="history_removed">काढलेले</string>
+    <string name="history_removed_empty">गेल्या 30 दिवसांत काहीही काढलेले नाही</string>
+    <string name="history_playlists_empty">गेल्या 30 दिवसांत कोणतीही प्लेलिस्ट हटवलेली नाही</string>
+    <string name="menu_hide">लपवा</string>
+    <string name="menu_show">दाखवा</string>
+    <string name="bar_continue">सुरू ठेवा</string>
     <string name="history_empty">अजून काहीही प्ले केलेले नाही</string>
-    <string name="queue_save_as_playlist">रांग प्लेलिस्ट म्हणून सेव्ह करा</string>
     <string name="shorts_empty">अजून Shorts नाहीत. तुम्ही फॉलो करत असलेल्या चॅनलवरून किंवा तुम्ही लाइक केलेल्या व्हिडिओंवरून ते येतात.</string>
     <string name="account_connection">YouTube आणि YT Music</string>
     <string name="account_not_connected">तुमच्या शिफारसी पाहण्यासाठी आणि लाइक्स व प्लेलिस्ट इंपोर्ट करण्यासाठी साइन इन करा.</string>
@@ -731,4 +732,7 @@
         <item quantity="one">%1$d व्हिडिओ</item>
         <item quantity="other">%1$d व्हिडिओ</item>
     </plurals>
+    <string name="queue_save_as_playlist">रांग प्लेलिस्ट म्हणून सेव्ह करा</string>
+    <string name="menu_search_lyrics">गाण्याचे बोल शोधा</string>
+    <string name="yt_playlist_queue_empty">रांगेत कोणतेही YouTube व्हिडिओ नाहीत</string>
 </resources>

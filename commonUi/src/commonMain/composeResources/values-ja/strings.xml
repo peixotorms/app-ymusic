@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">プレイリストを保存</string>
     <string name="playlist_saved">ライブラリに保存しました</string>
     <string name="menu_add_to_playlist">プレイリストに追加</string>
-    <string name="yt_playlist_queue_empty">キューに YouTube 動画がありません</string>
     <string name="cd_add_to_playlist">プレイリストに追加</string>
     <string name="cd_share">共有</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -490,10 +489,7 @@
     <string name="sound_eq_hint">フェーダーをドラッグして音を調整</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">再生したキューがここに表示され、続きから再生できます。</string>
     <string name="menu_play_from_beginning">最初から再生</string>
-    <string name="play_again_resume">再開</string>
-    <string name="play_again_resume_at">%1$s から再開</string>
     <string name="play_again_track_of">%1$d / %2$d</string>
     <string name="video_details">動画の詳細とコメント</string>
     <string name="video_details_description">説明</string>
@@ -537,7 +533,6 @@
     <string name="cookie_unlock_sign_out_title">サインアウトしますか？</string>
     <string name="cookie_unlock_sign_out_body">保存されているサインイン情報をこのパソコンから削除します。もう一度サインインするには、YMusic アプリで QR コードをスキャンしてください。</string>
     <string name="menu_details_comments">詳細とコメント</string>
-    <string name="menu_search_lyrics">歌詞を検索</string>
     <string name="menu_speed_pitch">速度とピッチ</string>
     <string name="link_open_failed">開けません: %1$s</string>
     <string name="sort_manual">手動</string>
@@ -660,13 +655,15 @@
     <string name="mode_tab_downloads">ダウンロード</string>
     <string name="mode_tab_history">履歴</string>
     <string name="own_liked_music">高評価した曲</string>
-    <string name="own_kids">キッズ</string>
+    <string name="own_kids_music">キッズ ミュージック</string>
+    <string name="own_kids_videos">キッズ動画</string>
+    <string name="own_add_to">%1$s に追加</string>
+    <string name="own_remove_confirm">%1$s から削除しますか？</string>
     <string name="own_add_to_kids">キッズに追加</string>
     <string name="own_remove_from_kids">キッズから削除</string>
     <string name="own_added_to">%1$s に追加しました</string>
     <string name="own_removed_from">%1$s から削除しました</string>
     <string name="own_hidden_playlists">非表示</string>
-    <string name="own_show_playlist">この再生リストを表示</string>
     <string name="own_files_on_device">この端末のファイル</string>
     <string name="own_list_empty">まだ何もありません</string>
     <string name="own_list_empty_offline">このリストの項目はダウンロードされていません</string>
@@ -681,9 +678,13 @@
     <string name="network_unavailable">ネットワークに接続されていません</string>
     <string name="history_recent">最近</string>
     <string name="history_most_played">よく再生</string>
-    <string name="history_queues">キュー</string>
+    <string name="history_removed">削除済み</string>
+    <string name="history_removed_empty">過去 30 日間に削除されたものはありません</string>
+    <string name="history_playlists_empty">過去 30 日間に削除された再生リストはありません</string>
+    <string name="menu_hide">非表示にする</string>
+    <string name="menu_show">表示する</string>
+    <string name="bar_continue">続ける</string>
     <string name="history_empty">まだ再生していません</string>
-    <string name="queue_save_as_playlist">キューを再生リストに保存</string>
     <string name="shorts_empty">Shorts はまだありません。フォローしているチャンネルや高評価した動画から表示されます。</string>
     <string name="account_connection">YouTube と YT Music</string>
     <string name="account_not_connected">サインインすると、おすすめを表示し、高評価と再生リストをインポートできます。</string>
@@ -717,4 +718,7 @@
     <plurals name="n_videos">
         <item quantity="other">%1$d 本の動画</item>
     </plurals>
+    <string name="queue_save_as_playlist">キューを再生リストに保存</string>
+    <string name="menu_search_lyrics">歌詞を検索</string>
+    <string name="yt_playlist_queue_empty">キューに YouTube 動画がありません</string>
 </resources>

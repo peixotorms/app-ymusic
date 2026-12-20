@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Salvesta esitusloend</string>
     <string name="playlist_saved">Salvestatud sinu kogusse</string>
     <string name="menu_add_to_playlist">Lisa esitusloendisse</string>
-    <string name="yt_playlist_queue_empty">Järjekorras pole YouTube'i videoid</string>
     <string name="cd_add_to_playlist">Lisa esitusloendisse</string>
     <string name="cd_share">Jaga</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -499,10 +498,7 @@
     <string name="sound_eq_hint">Heli kujundamiseks lohista liugurit</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Sinu esitatud järjekorrad ilmuvad siia, et saaksid jätkata sealt, kus pooleli jäid.</string>
     <string name="menu_play_from_beginning">Esita algusest</string>
-    <string name="play_again_resume">Jätka</string>
-    <string name="play_again_resume_at">Jätka kohast %1$s</string>
     <string name="play_again_track_of">%1$d / %2$d</string>
     <string name="video_details">Video üksikasjad ja kommentaarid</string>
     <string name="video_details_description">Kirjeldus</string>
@@ -546,7 +542,6 @@
     <string name="cookie_unlock_sign_out_title">Kas logida välja?</string>
     <string name="cookie_unlock_sign_out_body">See eemaldab salvestatud sisselogimise sellest arvutist. Uuesti sisselogimiseks skanni QR-kood rakendusega YMusic.</string>
     <string name="menu_details_comments">Üksikasjad ja kommentaarid</string>
-    <string name="menu_search_lyrics">Otsi laulusõnu</string>
     <string name="menu_speed_pitch">Kiirus ja helikõrgus</string>
     <string name="link_open_failed">Ei saa avada: %1$s</string>
     <string name="sort_manual">Käsitsi</string>
@@ -673,13 +668,15 @@
     <string name="mode_tab_downloads">Allalaadimised</string>
     <string name="mode_tab_history">Ajalugu</string>
     <string name="own_liked_music">Meeldivad lood</string>
-    <string name="own_kids">Lastele</string>
+    <string name="own_kids_music">Lastemuusika</string>
+    <string name="own_kids_videos">Lastevideod</string>
+    <string name="own_add_to">Lisa: %1$s</string>
+    <string name="own_remove_confirm">Kas eemaldada loendist %1$s?</string>
     <string name="own_add_to_kids">Lisa rubriiki Lastele</string>
     <string name="own_remove_from_kids">Eemalda rubriigist Lastele</string>
     <string name="own_added_to">Lisatud: %1$s</string>
     <string name="own_removed_from">Eemaldatud: %1$s</string>
     <string name="own_hidden_playlists">Peidetud</string>
-    <string name="own_show_playlist">Näita seda esitusloendit</string>
     <string name="own_files_on_device">Failid selles seadmes</string>
     <string name="own_list_empty">Siin pole veel midagi</string>
     <string name="own_list_empty_offline">Sellest loendist pole midagi allalaaditud</string>
@@ -694,9 +691,13 @@
     <string name="network_unavailable">Võrk pole saadaval</string>
     <string name="history_recent">Hiljutised</string>
     <string name="history_most_played">Enim esitatud</string>
-    <string name="history_queues">Järjekorrad</string>
+    <string name="history_removed">Eemaldatud</string>
+    <string name="history_removed_empty">Viimase 30 päeva jooksul pole midagi eemaldatud</string>
+    <string name="history_playlists_empty">Viimase 30 päeva jooksul pole ühtegi esitusloendit kustutatud</string>
+    <string name="menu_hide">Peida</string>
+    <string name="menu_show">Kuva</string>
+    <string name="bar_continue">Jätka</string>
     <string name="history_empty">Pole veel midagi esitatud</string>
-    <string name="queue_save_as_playlist">Salvesta järjekord esitusloendina</string>
     <string name="shorts_empty">Shorts'e pole veel. Need tulevad kanalitelt, mida jälgid, või videotelt, millele oled meeldivaks märkinud.</string>
     <string name="account_connection">YouTube ja YT Music</string>
     <string name="account_not_connected">Logi sisse, et näha oma soovitusi ning importida meeldivad lood ja esitusloendid.</string>
@@ -731,4 +732,7 @@
         <item quantity="one">%1$d video</item>
         <item quantity="other">%1$d videot</item>
     </plurals>
+    <string name="queue_save_as_playlist">Salvesta järjekord esitusloendina</string>
+    <string name="menu_search_lyrics">Otsi laulusõnu</string>
+    <string name="yt_playlist_queue_empty">Järjekorras pole YouTube'i videoid</string>
 </resources>

@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Spremi popis za reprodukciju</string>
     <string name="playlist_saved">Spremljeno u vašu zbirku</string>
     <string name="menu_add_to_playlist">Dodaj na popis za reprodukciju</string>
-    <string name="yt_playlist_queue_empty">U redu nema YouTube videozapisa</string>
     <string name="cd_add_to_playlist">Dodaj na popis za reprodukciju</string>
     <string name="cd_share">Dijeli</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -508,10 +507,7 @@
     <string name="sound_eq_hint">Povucite klizač za oblikovanje zvuka</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Redovi koje reproducirate pojavljuju se ovdje kako biste mogli nastaviti gdje ste stali.</string>
     <string name="menu_play_from_beginning">Reproduciraj od početka</string>
-    <string name="play_again_resume">Nastavi</string>
-    <string name="play_again_resume_at">Nastavi od %1$s</string>
     <string name="play_again_track_of">%1$d od %2$d</string>
     <string name="video_details">Detalji videozapisa i komentari</string>
     <string name="video_details_description">Opis</string>
@@ -555,7 +551,6 @@
     <string name="cookie_unlock_sign_out_title">Odjaviti se?</string>
     <string name="cookie_unlock_sign_out_body">Time ćete ukloniti spremljenu prijavu s ovog računala. Da biste se ponovno prijavili, skenirajte QR kod aplikacijom YMusic.</string>
     <string name="menu_details_comments">Detalji i komentari</string>
-    <string name="menu_search_lyrics">Traži tekst pjesme</string>
     <string name="menu_speed_pitch">Brzina i visina tona</string>
     <string name="link_open_failed">Nije moguće otvoriti: %1$s</string>
     <string name="sort_manual">Ručno</string>
@@ -686,13 +681,15 @@
     <string name="mode_tab_downloads">Preuzimanja</string>
     <string name="mode_tab_history">Povijest</string>
     <string name="own_liked_music">Glazba koja mi se sviđa</string>
-    <string name="own_kids">Djeca</string>
+    <string name="own_kids_music">Dječja glazba</string>
+    <string name="own_kids_videos">Dječji videozapisi</string>
+    <string name="own_add_to">Dodaj u %1$s</string>
+    <string name="own_remove_confirm">Ukloniti iz %1$s?</string>
     <string name="own_add_to_kids">Dodaj u Djecu</string>
     <string name="own_remove_from_kids">Ukloni iz Djece</string>
     <string name="own_added_to">Dodano u %1$s</string>
     <string name="own_removed_from">Uklonjeno iz %1$s</string>
     <string name="own_hidden_playlists">Skriveno</string>
-    <string name="own_show_playlist">Prikaži ovaj popis za reprodukciju</string>
     <string name="own_files_on_device">Datoteke na ovom uređaju</string>
     <string name="own_list_empty">Još ništa nije ovdje</string>
     <string name="own_list_empty_offline">Ništa s ovog popisa nije preuzeto</string>
@@ -707,9 +704,13 @@
     <string name="network_unavailable">Mreža nije dostupna</string>
     <string name="history_recent">Nedavno</string>
     <string name="history_most_played">Najčešće reproducirano</string>
-    <string name="history_queues">Redovi</string>
+    <string name="history_removed">Uklonjeno</string>
+    <string name="history_removed_empty">U posljednjih 30 dana ništa nije uklonjeno</string>
+    <string name="history_playlists_empty">U posljednjih 30 dana nije izbrisan nijedan popis</string>
+    <string name="menu_hide">Sakrij</string>
+    <string name="menu_show">Prikaži</string>
+    <string name="bar_continue">Nastavi</string>
     <string name="history_empty">Još ništa nije reproducirano</string>
-    <string name="queue_save_as_playlist">Spremi red kao popis za reprodukciju</string>
     <string name="shorts_empty">Još nema Shortsa. Dolaze s kanala koje pratite ili s videozapisa koji su vam se svidjeli.</string>
     <string name="account_connection">YouTube i YT Music</string>
     <string name="account_not_connected">Prijavite se da biste vidjeli preporuke i uvezli svoja sviđanja i popise za reprodukciju.</string>
@@ -745,4 +746,7 @@
         <item quantity="few">%1$d videozapisa</item>
         <item quantity="other">%1$d videozapisa</item>
     </plurals>
+    <string name="queue_save_as_playlist">Spremi red kao popis za reprodukciju</string>
+    <string name="menu_search_lyrics">Traži tekst pjesme</string>
+    <string name="yt_playlist_queue_empty">U redu nema YouTube videozapisa</string>
 </resources>

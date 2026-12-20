@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">재생목록 저장</string>
     <string name="playlist_saved">보관함에 저장했습니다</string>
     <string name="menu_add_to_playlist">재생목록에 추가</string>
-    <string name="yt_playlist_queue_empty">대기열에 YouTube 동영상이 없습니다</string>
     <string name="cd_add_to_playlist">재생목록에 추가</string>
     <string name="cd_share">공유</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -490,10 +489,7 @@
     <string name="sound_eq_hint">페이더를 드래그하여 사운드 조정</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">재생한 대기열이 여기에 표시되어 이어서 재생할 수 있습니다.</string>
     <string name="menu_play_from_beginning">처음부터 재생</string>
-    <string name="play_again_resume">이어서 재생</string>
-    <string name="play_again_resume_at">%1$s부터 이어서 재생</string>
     <string name="play_again_track_of">%1$d / %2$d</string>
     <string name="video_details">동영상 세부정보 및 댓글</string>
     <string name="video_details_description">설명</string>
@@ -537,7 +533,6 @@
     <string name="cookie_unlock_sign_out_title">로그아웃할까요?</string>
     <string name="cookie_unlock_sign_out_body">이 컴퓨터에 저장된 로그인 정보가 삭제됩니다. 다시 로그인하려면 YMusic 앱으로 QR 코드를 스캔하세요.</string>
     <string name="menu_details_comments">세부정보 및 댓글</string>
-    <string name="menu_search_lyrics">가사 검색</string>
     <string name="menu_speed_pitch">속도 및 음높이</string>
     <string name="link_open_failed">열 수 없음: %1$s</string>
     <string name="sort_manual">수동</string>
@@ -660,13 +655,15 @@
     <string name="mode_tab_downloads">다운로드</string>
     <string name="mode_tab_history">기록</string>
     <string name="own_liked_music">좋아요 표시한 음악</string>
-    <string name="own_kids">어린이</string>
+    <string name="own_kids_music">어린이 음악</string>
+    <string name="own_kids_videos">어린이 동영상</string>
+    <string name="own_add_to">%1$s에 추가</string>
+    <string name="own_remove_confirm">%1$s에서 삭제할까요?</string>
     <string name="own_add_to_kids">어린이에 추가</string>
     <string name="own_remove_from_kids">어린이에서 삭제</string>
     <string name="own_added_to">%1$s에 추가됨</string>
     <string name="own_removed_from">%1$s에서 삭제됨</string>
     <string name="own_hidden_playlists">숨김</string>
-    <string name="own_show_playlist">이 재생목록 표시</string>
     <string name="own_files_on_device">이 기기의 파일</string>
     <string name="own_list_empty">아직 항목이 없습니다</string>
     <string name="own_list_empty_offline">이 목록의 항목은 다운로드되지 않았습니다</string>
@@ -681,9 +678,13 @@
     <string name="network_unavailable">네트워크를 사용할 수 없음</string>
     <string name="history_recent">최근</string>
     <string name="history_most_played">가장 많이 재생</string>
-    <string name="history_queues">큐</string>
+    <string name="history_removed">삭제됨</string>
+    <string name="history_removed_empty">지난 30일 동안 삭제된 항목이 없습니다</string>
+    <string name="history_playlists_empty">지난 30일 동안 삭제된 재생목록이 없습니다</string>
+    <string name="menu_hide">숨기기</string>
+    <string name="menu_show">표시</string>
+    <string name="bar_continue">계속</string>
     <string name="history_empty">아직 재생한 항목이 없습니다</string>
-    <string name="queue_save_as_playlist">큐를 재생목록으로 저장</string>
     <string name="shorts_empty">아직 Shorts가 없습니다. 구독한 채널이나 좋아요를 누른 동영상에서 가져옵니다.</string>
     <string name="account_connection">YouTube 및 YT Music</string>
     <string name="account_not_connected">추천을 보고 좋아요와 재생목록을 가져오려면 로그인하세요.</string>
@@ -717,4 +718,7 @@
     <plurals name="n_videos">
         <item quantity="other">동영상 %1$d개</item>
     </plurals>
+    <string name="queue_save_as_playlist">큐를 재생목록으로 저장</string>
+    <string name="menu_search_lyrics">가사 검색</string>
+    <string name="yt_playlist_queue_empty">대기열에 YouTube 동영상이 없습니다</string>
 </resources>

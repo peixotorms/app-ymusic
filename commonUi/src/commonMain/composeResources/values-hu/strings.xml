@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Lejátszási lista mentése</string>
     <string name="playlist_saved">Mentve a könyvtáradba</string>
     <string name="menu_add_to_playlist">Hozzáadás lejátszási listához</string>
-    <string name="yt_playlist_queue_empty">A sorban nincsenek YouTube-videók</string>
     <string name="cd_add_to_playlist">Hozzáadás lejátszási listához</string>
     <string name="cd_share">Megosztás</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -499,10 +498,7 @@
     <string name="sound_eq_hint">Húzz egy csúszkát a hangzás alakításához</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">A lejátszott sorok itt jelennek meg, így ott folytathatod, ahol abbahagytad.</string>
     <string name="menu_play_from_beginning">Lejátszás az elejéről</string>
-    <string name="play_again_resume">Folytatás</string>
-    <string name="play_again_resume_at">Folytatás innen: %1$s</string>
     <string name="play_again_track_of">%1$d / %2$d</string>
     <string name="video_details">Videó részletei és hozzászólások</string>
     <string name="video_details_description">Leírás</string>
@@ -546,7 +542,6 @@
     <string name="cookie_unlock_sign_out_title">Kijelentkezel?</string>
     <string name="cookie_unlock_sign_out_body">Ezzel törlöd a mentett bejelentkezést erről a számítógépről. Az újbóli bejelentkezéshez olvasd be a QR-kódot a YMusic alkalmazással.</string>
     <string name="menu_details_comments">Részletek és hozzászólások</string>
-    <string name="menu_search_lyrics">Dalszöveg keresése</string>
     <string name="menu_speed_pitch">Sebesség és hangmagasság</string>
     <string name="link_open_failed">Nem nyitható meg: %1$s</string>
     <string name="sort_manual">Kézi</string>
@@ -673,13 +668,15 @@
     <string name="mode_tab_downloads">Letöltések</string>
     <string name="mode_tab_history">Előzmények</string>
     <string name="own_liked_music">Kedvelt zene</string>
-    <string name="own_kids">Gyerekek</string>
+    <string name="own_kids_music">Gyerekzene</string>
+    <string name="own_kids_videos">Gyerekvideók</string>
+    <string name="own_add_to">Hozzáadás ide: %1$s</string>
+    <string name="own_remove_confirm">Eltávolítja innen: %1$s?</string>
     <string name="own_add_to_kids">Hozzáadás a Gyerekekhez</string>
     <string name="own_remove_from_kids">Eltávolítás a Gyerekekből</string>
     <string name="own_added_to">Hozzáadva ide: %1$s</string>
     <string name="own_removed_from">Eltávolítva innen: %1$s</string>
     <string name="own_hidden_playlists">Rejtett</string>
-    <string name="own_show_playlist">Lejátszási lista megjelenítése</string>
     <string name="own_files_on_device">Fájlok ezen az eszközön</string>
     <string name="own_list_empty">Még nincs itt semmi</string>
     <string name="own_list_empty_offline">Ebből a listából nincs letöltve semmi</string>
@@ -694,9 +691,13 @@
     <string name="network_unavailable">Nincs hálózat</string>
     <string name="history_recent">Legutóbbi</string>
     <string name="history_most_played">Legtöbbet játszott</string>
-    <string name="history_queues">Sorok</string>
+    <string name="history_removed">Eltávolítva</string>
+    <string name="history_removed_empty">Az elmúlt 30 napban semmi sem lett eltávolítva</string>
+    <string name="history_playlists_empty">Az elmúlt 30 napban egyetlen lejátszási lista sem lett törölve</string>
+    <string name="menu_hide">Elrejtés</string>
+    <string name="menu_show">Megjelenítés</string>
+    <string name="bar_continue">Folytatás</string>
     <string name="history_empty">Még nem játszottál le semmit</string>
-    <string name="queue_save_as_playlist">Sor mentése lejátszási listaként</string>
     <string name="shorts_empty">Még nincsenek Shorts-ok. Azokból a csatornákból jönnek, amelyeket követsz, vagy amelyek videóit kedveled.</string>
     <string name="account_connection">YouTube és YT Music</string>
     <string name="account_not_connected">Jelentkezz be, hogy lásd az ajánlásokat, és importáld a kedvelt számaidat és lejátszási listáidat.</string>
@@ -731,4 +732,7 @@
         <item quantity="one">%1$d videó</item>
         <item quantity="other">%1$d videó</item>
     </plurals>
+    <string name="queue_save_as_playlist">Sor mentése lejátszási listaként</string>
+    <string name="menu_search_lyrics">Dalszöveg keresése</string>
+    <string name="yt_playlist_queue_empty">A sorban nincsenek YouTube-videók</string>
 </resources>

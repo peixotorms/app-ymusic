@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Guardar lista de reproducción</string>
     <string name="playlist_saved">Guardada en tu biblioteca</string>
     <string name="menu_add_to_playlist">Añadir a una lista</string>
-    <string name="yt_playlist_queue_empty">La cola no tiene vídeos de YouTube</string>
     <string name="cd_add_to_playlist">Añadir a una lista</string>
     <string name="cd_share">Compartir</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -508,10 +507,7 @@
     <string name="sound_eq_hint">Arrastra un deslizador para ajustar el sonido</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Las colas que reproduces aparecen aquí para que sigas donde lo dejaste.</string>
     <string name="menu_play_from_beginning">Reproducir desde el principio</string>
-    <string name="play_again_resume">Reanudar</string>
-    <string name="play_again_resume_at">Reanudar en %1$s</string>
     <string name="play_again_track_of">%1$d de %2$d</string>
     <string name="video_details">Detalles del vídeo y comentarios</string>
     <string name="video_details_description">Descripción</string>
@@ -555,7 +551,6 @@
     <string name="cookie_unlock_sign_out_title">¿Cerrar sesión?</string>
     <string name="cookie_unlock_sign_out_body">Se eliminará el inicio de sesión guardado de este ordenador. Para volver a iniciar sesión, escanea el código QR con la app YMusic.</string>
     <string name="menu_details_comments">Detalles y comentarios</string>
-    <string name="menu_search_lyrics">Buscar letra</string>
     <string name="menu_speed_pitch">Velocidad y tono</string>
     <string name="link_open_failed">No se puede abrir: %1$s</string>
     <string name="sort_manual">Manual</string>
@@ -686,13 +681,15 @@
     <string name="mode_tab_downloads">Descargas</string>
     <string name="mode_tab_history">Historial</string>
     <string name="own_liked_music">Música con Me gusta</string>
-    <string name="own_kids">Infantil</string>
+    <string name="own_kids_music">Música infantil</string>
+    <string name="own_kids_videos">Vídeos infantiles</string>
+    <string name="own_add_to">Añadir a %1$s</string>
+    <string name="own_remove_confirm">¿Quitar de %1$s?</string>
     <string name="own_add_to_kids">Añadir a Infantil</string>
     <string name="own_remove_from_kids">Quitar de Infantil</string>
     <string name="own_added_to">Añadido a %1$s</string>
     <string name="own_removed_from">Quitado de %1$s</string>
     <string name="own_hidden_playlists">Ocultas</string>
-    <string name="own_show_playlist">Mostrar esta lista</string>
     <string name="own_files_on_device">Archivos de este dispositivo</string>
     <string name="own_list_empty">Aún no hay nada aquí</string>
     <string name="own_list_empty_offline">No hay nada de esta lista descargado</string>
@@ -707,9 +704,13 @@
     <string name="network_unavailable">Red no disponible</string>
     <string name="history_recent">Recientes</string>
     <string name="history_most_played">Más reproducidas</string>
-    <string name="history_queues">Colas</string>
+    <string name="history_removed">Quitados</string>
+    <string name="history_removed_empty">No se ha quitado nada en los últimos 30 días</string>
+    <string name="history_playlists_empty">No se ha eliminado ninguna playlist en los últimos 30 días</string>
+    <string name="menu_hide">Ocultar</string>
+    <string name="menu_show">Mostrar</string>
+    <string name="bar_continue">Continuar</string>
     <string name="history_empty">Aún no se ha reproducido nada</string>
-    <string name="queue_save_as_playlist">Guardar cola como lista</string>
     <string name="shorts_empty">Aún no hay Shorts. Aparecen de los canales que sigues o de vídeos con Me gusta.</string>
     <string name="account_connection">YouTube y YT Music</string>
     <string name="account_not_connected">Inicia sesión para ver tus recomendaciones e importar tus Me gusta y listas.</string>
@@ -745,4 +746,7 @@
         <item quantity="many">%1$d vídeos</item>
         <item quantity="other">%1$d vídeos</item>
     </plurals>
+    <string name="queue_save_as_playlist">Guardar cola como lista</string>
+    <string name="menu_search_lyrics">Buscar letra</string>
+    <string name="yt_playlist_queue_empty">La cola no tiene vídeos de YouTube</string>
 </resources>

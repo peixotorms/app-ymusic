@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Enregistrer la playlist</string>
     <string name="playlist_saved">Enregistrée dans votre bibliothèque</string>
     <string name="menu_add_to_playlist">Ajouter à une playlist</string>
-    <string name="yt_playlist_queue_empty">La file d'attente ne contient aucune vidéo YouTube</string>
     <string name="cd_add_to_playlist">Ajouter à une playlist</string>
     <string name="cd_share">Partager</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -508,10 +507,7 @@
     <string name="sound_eq_hint">Faites glisser un curseur pour façonner le son</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Les files que vous écoutez apparaissent ici pour reprendre là où vous vous étiez arrêté.</string>
     <string name="menu_play_from_beginning">Lire depuis le début</string>
-    <string name="play_again_resume">Reprendre</string>
-    <string name="play_again_resume_at">Reprendre à %1$s</string>
     <string name="play_again_track_of">%1$d sur %2$d</string>
     <string name="video_details">Détails et commentaires de la vidéo</string>
     <string name="video_details_description">Description</string>
@@ -555,7 +551,6 @@
     <string name="cookie_unlock_sign_out_title">Se déconnecter ?</string>
     <string name="cookie_unlock_sign_out_body">La connexion enregistrée sera supprimée de cet ordinateur. Pour vous reconnecter, scannez le code QR avec l'app YMusic.</string>
     <string name="menu_details_comments">Détails et commentaires</string>
-    <string name="menu_search_lyrics">Rechercher les paroles</string>
     <string name="menu_speed_pitch">Vitesse et tonalité</string>
     <string name="link_open_failed">Impossible d’ouvrir : %1$s</string>
     <string name="sort_manual">Manuel</string>
@@ -686,13 +681,15 @@
     <string name="mode_tab_downloads">Téléchargements</string>
     <string name="mode_tab_history">Historique</string>
     <string name="own_liked_music">Musique aimée</string>
-    <string name="own_kids">Enfants</string>
+    <string name="own_kids_music">Musique pour enfants</string>
+    <string name="own_kids_videos">Vidéos pour enfants</string>
+    <string name="own_add_to">Ajouter à %1$s</string>
+    <string name="own_remove_confirm">Retirer de %1$s ?</string>
     <string name="own_add_to_kids">Ajouter aux Enfants</string>
     <string name="own_remove_from_kids">Retirer des Enfants</string>
     <string name="own_added_to">Ajouté à %1$s</string>
     <string name="own_removed_from">Retiré de %1$s</string>
     <string name="own_hidden_playlists">Masquées</string>
-    <string name="own_show_playlist">Afficher cette playlist</string>
     <string name="own_files_on_device">Fichiers sur cet appareil</string>
     <string name="own_list_empty">Rien pour le moment</string>
     <string name="own_list_empty_offline">Aucun élément de cette liste n'est téléchargé</string>
@@ -707,9 +704,13 @@
     <string name="network_unavailable">Réseau indisponible</string>
     <string name="history_recent">Récents</string>
     <string name="history_most_played">Les plus écoutés</string>
-    <string name="history_queues">Files d'attente</string>
+    <string name="history_removed">Retirés</string>
+    <string name="history_removed_empty">Rien n'a été retiré au cours des 30 derniers jours</string>
+    <string name="history_playlists_empty">Aucune playlist n'a été supprimée au cours des 30 derniers jours</string>
+    <string name="menu_hide">Masquer</string>
+    <string name="menu_show">Afficher</string>
+    <string name="bar_continue">Continuer</string>
     <string name="history_empty">Rien n'a encore été lu</string>
-    <string name="queue_save_as_playlist">Enregistrer la file comme playlist</string>
     <string name="shorts_empty">Aucun Short pour le moment. Ils viennent des chaînes que vous suivez ou des vidéos que vous avez aimées.</string>
     <string name="account_connection">YouTube et YT Music</string>
     <string name="account_not_connected">Connectez-vous pour voir vos recommandations et importer vos j'aime et vos playlists.</string>
@@ -745,4 +746,7 @@
         <item quantity="many">%1$d vidéos</item>
         <item quantity="other">%1$d vidéos</item>
     </plurals>
+    <string name="queue_save_as_playlist">Enregistrer la file comme playlist</string>
+    <string name="menu_search_lyrics">Rechercher les paroles</string>
+    <string name="yt_playlist_queue_empty">La file d'attente ne contient aucune vidéo YouTube</string>
 </resources>

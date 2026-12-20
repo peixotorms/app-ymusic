@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">שמור רשימת השמעה</string>
     <string name="playlist_saved">נשמר בספרייה שלך</string>
     <string name="menu_add_to_playlist">הוסף לרשימת השמעה</string>
-    <string name="yt_playlist_queue_empty">אין בתור סרטוני YouTube</string>
     <string name="cd_add_to_playlist">הוסף לרשימת השמעה</string>
     <string name="cd_share">שיתוף</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -508,10 +507,7 @@
     <string name="sound_eq_hint">גרור מחוון כדי לעצב את הצליל</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">תורים שהשמעת יופיעו כאן, כדי שתוכל להמשיך מאיפה שעצרת.</string>
     <string name="menu_play_from_beginning">השמע מההתחלה</string>
-    <string name="play_again_resume">המשך</string>
-    <string name="play_again_resume_at">המשך מ-%1$s</string>
     <string name="play_again_track_of">%1$d מתוך %2$d</string>
     <string name="video_details">פרטי הסרטון ותגובות</string>
     <string name="video_details_description">תיאור</string>
@@ -555,7 +551,6 @@
     <string name="cookie_unlock_sign_out_title">לצאת מהחשבון?</string>
     <string name="cookie_unlock_sign_out_body">הפעולה תסיר את הכניסה השמורה מהמחשב הזה. כדי להיכנס שוב, סרוק את קוד ה-QR באפליקציית YMusic.</string>
     <string name="menu_details_comments">פרטים ותגובות</string>
-    <string name="menu_search_lyrics">חיפוש מילות השיר</string>
     <string name="menu_speed_pitch">מהירות וגובה צליל</string>
     <string name="link_open_failed">לא ניתן לפתוח: %1$s</string>
     <string name="sort_manual">ידני</string>
@@ -686,13 +681,15 @@
     <string name="mode_tab_downloads">הורדות</string>
     <string name="mode_tab_history">היסטוריה</string>
     <string name="own_liked_music">מוזיקה שאהבתי</string>
-    <string name="own_kids">ילדים</string>
+    <string name="own_kids_music">מוזיקה לילדים</string>
+    <string name="own_kids_videos">סרטונים לילדים</string>
+    <string name="own_add_to">הוספה ל-%1$s</string>
+    <string name="own_remove_confirm">להסיר מ-%1$s?</string>
     <string name="own_add_to_kids">הוסף לילדים</string>
     <string name="own_remove_from_kids">הסר מילדים</string>
     <string name="own_added_to">נוסף ל-%1$s</string>
     <string name="own_removed_from">הוסר מ-%1$s</string>
     <string name="own_hidden_playlists">מוסתרות</string>
-    <string name="own_show_playlist">הצג את רשימת ההשמעה הזו</string>
     <string name="own_files_on_device">קבצים במכשיר הזה</string>
     <string name="own_list_empty">אין כאן כלום עדיין</string>
     <string name="own_list_empty_offline">לא הורד שום דבר מהרשימה הזו</string>
@@ -707,9 +704,13 @@
     <string name="network_unavailable">אין חיבור לרשת</string>
     <string name="history_recent">אחרונים</string>
     <string name="history_most_played">הכי מושמעים</string>
-    <string name="history_queues">תורים</string>
+    <string name="history_removed">הוסרו</string>
+    <string name="history_removed_empty">לא הוסר דבר ב-30 הימים האחרונים</string>
+    <string name="history_playlists_empty">לא נמחק אף פלייליסט ב-30 הימים האחרונים</string>
+    <string name="menu_hide">הסתרה</string>
+    <string name="menu_show">הצגה</string>
+    <string name="bar_continue">המשך</string>
     <string name="history_empty">עדיין לא הושמע כלום</string>
-    <string name="queue_save_as_playlist">שמור את התור כרשימת השמעה</string>
     <string name="shorts_empty">אין עדיין Shorts. הם מגיעים מהערוצים שאתה עוקב אחריהם או מסרטונים שאהבת.</string>
     <string name="account_connection">YouTube ו-YT Music</string>
     <string name="account_not_connected">היכנס כדי לראות המלצות ולייבא את הלייקים ואת רשימות ההשמעה שלך.</string>
@@ -745,4 +746,7 @@
         <item quantity="two">%1$d סרטונים</item>
         <item quantity="other">%1$d סרטונים</item>
     </plurals>
+    <string name="queue_save_as_playlist">שמור את התור כרשימת השמעה</string>
+    <string name="menu_search_lyrics">חיפוש מילות השיר</string>
+    <string name="yt_playlist_queue_empty">אין בתור סרטוני YouTube</string>
 </resources>

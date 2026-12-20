@@ -128,7 +128,6 @@
     <string name="cd_save_playlist">Зберегти плейлист</string>
     <string name="playlist_saved">Збережено в бібліотеці</string>
     <string name="menu_add_to_playlist">Додати в плейлист</string>
-    <string name="yt_playlist_queue_empty">У черзі немає відео з YouTube</string>
     <string name="cd_add_to_playlist">Додати в плейлист</string>
     <string name="cd_share">Поділитися</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -615,10 +614,7 @@
     <string name="sound_eq_hint">Перетягуйте повзунки, щоб налаштувати звук</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Тут з’являться черги, які ви слухали, щоб продовжити з того самого місця.</string>
     <string name="menu_play_from_beginning">Відтворити з початку</string>
-    <string name="play_again_resume">Продовжити</string>
-    <string name="play_again_resume_at">Продовжити з %1$s</string>
     <string name="play_again_track_of">%1$d з %2$d</string>
     <string name="video_details">Опис і коментарі</string>
     <string name="video_details_description">Опис</string>
@@ -666,7 +662,6 @@
     <string name="link_queued_next">Буде відтворено наступним</string>
     <string name="link_queued_last">Додано в кінець черги</string>
     <string name="menu_details_comments">Опис і коментарі</string>
-    <string name="menu_search_lyrics">Шукати текст пісні</string>
     <string name="menu_speed_pitch">Швидкість і тон</string>
     <string name="playlist_menu_import_device">Імпортувати з пристрою</string>
     <string name="playlist_menu_backup">Створити резервну копію плейлистів</string>
@@ -855,13 +850,15 @@
     <string name="mode_tab_downloads">Завантаження</string>
     <string name="mode_tab_history">Історія</string>
     <string name="own_liked_music">Вподобана музика</string>
-    <string name="own_kids">Для дітей</string>
+    <string name="own_kids_music">Дитяча музика</string>
+    <string name="own_kids_videos">Дитячі відео</string>
+    <string name="own_add_to">Додати до %1$s</string>
+    <string name="own_remove_confirm">Видалити з %1$s?</string>
     <string name="own_add_to_kids">Додати до «Для дітей»</string>
     <string name="own_remove_from_kids">Видалити з «Для дітей»</string>
     <string name="own_added_to">Додано до %1$s</string>
     <string name="own_removed_from">Видалено з %1$s</string>
     <string name="own_hidden_playlists">Приховані</string>
-    <string name="own_show_playlist">Показати цей плейлист</string>
     <string name="own_files_on_device">Файли на цьому пристрої</string>
     <string name="own_list_empty">Поки що тут порожньо</string>
     <string name="own_list_empty_offline">Жодного елемента з цього списку не завантажено</string>
@@ -876,9 +873,13 @@
     <string name="network_unavailable">Мережа недоступна</string>
     <string name="history_recent">Нещодавні</string>
     <string name="history_most_played">Найчастіші</string>
-    <string name="history_queues">Черги</string>
+    <string name="history_removed">Видалені</string>
+    <string name="history_removed_empty">За останні 30 днів нічого не видалено</string>
+    <string name="history_playlists_empty">За останні 30 днів не видалено жодного плейлиста</string>
+    <string name="menu_hide">Приховати</string>
+    <string name="menu_show">Показати</string>
+    <string name="bar_continue">Продовжити</string>
     <string name="history_empty">Ще нічого не відтворювалося</string>
-    <string name="queue_save_as_playlist">Зберегти чергу як плейлист</string>
     <string name="shorts_empty">Shorts поки немає. Вони з’являються з каналів, на які ви підписані, або з відео, які ви вподобали.</string>
     <string name="account_connection">YouTube і YT Music</string>
     <string name="account_not_connected">Увійдіть, щоб бачити рекомендації та імпортувати вподобання й плейлисти.</string>
@@ -915,4 +916,7 @@
         <item quantity="many">%1$d відео</item>
         <item quantity="other">%1$d відео</item>
     </plurals>
+    <string name="queue_save_as_playlist">Зберегти чергу як плейлист</string>
+    <string name="menu_search_lyrics">Шукати текст пісні</string>
+    <string name="yt_playlist_queue_empty">У черзі немає відео з YouTube</string>
 </resources>

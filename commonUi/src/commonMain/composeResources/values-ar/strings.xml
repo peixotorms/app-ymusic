@@ -119,7 +119,6 @@
     <string name="cd_save_playlist">حفظ قائمة التشغيل</string>
     <string name="playlist_saved">تم الحفظ في مكتبتك</string>
     <string name="menu_add_to_playlist">إضافة إلى قائمة التشغيل</string>
-    <string name="yt_playlist_queue_empty">لا تحتوي قائمة الانتظار على فيديوهات YouTube</string>
     <string name="cd_add_to_playlist">إضافة إلى قائمة التشغيل</string>
     <string name="cd_share">مشاركة</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -601,10 +600,7 @@
     <string name="sound_eq_hint">اسحب منزلقًا لضبط الصوت</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">تظهر هنا قوائم التشغيل التي شغّلتها لتتابع الاستماع من حيث توقفت.</string>
     <string name="menu_play_from_beginning">التشغيل من البداية</string>
-    <string name="play_again_resume">متابعة</string>
-    <string name="play_again_resume_at">متابعة من %1$s</string>
     <string name="play_again_track_of">%1$d من %2$d</string>
     <string name="video_details">تفاصيل الفيديو والتعليقات</string>
     <string name="video_details_description">الوصف</string>
@@ -652,7 +648,6 @@
     <string name="link_queued_next">سيتم تشغيله تاليًا</string>
     <string name="link_queued_last">تمت الإضافة إلى نهاية قائمة الانتظار</string>
     <string name="menu_details_comments">التفاصيل والتعليقات</string>
-    <string name="menu_search_lyrics">البحث عن الكلمات</string>
     <string name="menu_speed_pitch">السرعة وطبقة الصوت</string>
     <string name="playlist_menu_import_device">استيراد من الجهاز</string>
     <string name="playlist_menu_backup">نسخ قوائم التشغيل احتياطيًا</string>
@@ -858,13 +853,15 @@
     <string name="mode_tab_downloads">التنزيلات</string>
     <string name="mode_tab_history">السجل</string>
     <string name="own_liked_music">الموسيقى التي أعجبتني</string>
-    <string name="own_kids">الأطفال</string>
+    <string name="own_kids_music">موسيقى الأطفال</string>
+    <string name="own_kids_videos">فيديوهات الأطفال</string>
+    <string name="own_add_to">إضافة إلى %1$s</string>
+    <string name="own_remove_confirm">هل تريد الإزالة من %1$s؟</string>
     <string name="own_add_to_kids">إضافة إلى الأطفال</string>
     <string name="own_remove_from_kids">إزالة من الأطفال</string>
     <string name="own_added_to">تمت الإضافة إلى %1$s</string>
     <string name="own_removed_from">تمت الإزالة من %1$s</string>
     <string name="own_hidden_playlists">مخفية</string>
-    <string name="own_show_playlist">إظهار قائمة التشغيل هذه</string>
     <string name="own_files_on_device">الملفات على هذا الجهاز</string>
     <string name="own_list_empty">لا شيء هنا بعد</string>
     <string name="own_list_empty_offline">لم يتم تنزيل أي شيء من هذه القائمة</string>
@@ -879,9 +876,13 @@
     <string name="network_unavailable">الشبكة غير متاحة</string>
     <string name="history_recent">الأخيرة</string>
     <string name="history_most_played">الأكثر تشغيلًا</string>
-    <string name="history_queues">قوائم الانتظار</string>
+    <string name="history_removed">تمت إزالتها</string>
+    <string name="history_removed_empty">لم تتم إزالة أي شيء خلال آخر 30 يومًا</string>
+    <string name="history_playlists_empty">لم يتم حذف أي قائمة تشغيل خلال آخر 30 يومًا</string>
+    <string name="menu_hide">إخفاء</string>
+    <string name="menu_show">إظهار</string>
+    <string name="bar_continue">متابعة</string>
     <string name="history_empty">لم يتم تشغيل أي شيء بعد</string>
-    <string name="queue_save_as_playlist">حفظ قائمة الانتظار كقائمة تشغيل</string>
     <string name="shorts_empty">لا توجد Shorts بعد. تأتي من القنوات التي تتابعها أو من فيديوهات أعجبتك.</string>
     <string name="account_connection">YouTube وYT Music</string>
     <string name="account_not_connected">سجّل الدخول لرؤية توصياتك ولاستيراد إعجاباتك وقوائم التشغيل الخاصة بك.</string>
@@ -920,4 +921,7 @@
         <item quantity="many">%1$d فيديو</item>
         <item quantity="other">%1$d فيديو</item>
     </plurals>
+    <string name="queue_save_as_playlist">حفظ قائمة الانتظار كقائمة تشغيل</string>
+    <string name="menu_search_lyrics">البحث عن الكلمات</string>
+    <string name="yt_playlist_queue_empty">لا تحتوي قائمة الانتظار على فيديوهات YouTube</string>
 </resources>

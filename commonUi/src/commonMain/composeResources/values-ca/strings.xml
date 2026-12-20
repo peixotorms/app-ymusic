@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Desa la llista de reproducció</string>
     <string name="playlist_saved">S'ha desat a la teva biblioteca</string>
     <string name="menu_add_to_playlist">Afegeix a una llista</string>
-    <string name="yt_playlist_queue_empty">La cua no té vídeos de YouTube</string>
     <string name="cd_add_to_playlist">Afegeix a una llista</string>
     <string name="cd_share">Comparteix</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -508,10 +507,7 @@
     <string name="sound_eq_hint">Arrossega un control lliscant per modelar el so</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Les cues que reprodueixis apareixen aquí perquè puguis continuar on ho vas deixar.</string>
     <string name="menu_play_from_beginning">Reprodueix des del principi</string>
-    <string name="play_again_resume">Reprèn</string>
-    <string name="play_again_resume_at">Reprèn a %1$s</string>
     <string name="play_again_track_of">%1$d de %2$d</string>
     <string name="video_details">Detalls del vídeo i comentaris</string>
     <string name="video_details_description">Descripció</string>
@@ -555,7 +551,6 @@
     <string name="cookie_unlock_sign_out_title">Vols tancar la sessió?</string>
     <string name="cookie_unlock_sign_out_body">Això elimina l'inici de sessió desat d'aquest ordinador. Per tornar a iniciar la sessió, escaneja el codi QR amb l'aplicació YMusic.</string>
     <string name="menu_details_comments">Detalls i comentaris</string>
-    <string name="menu_search_lyrics">Cerca la lletra</string>
     <string name="menu_speed_pitch">Velocitat i to</string>
     <string name="link_open_failed">No es pot obrir: %1$s</string>
     <string name="sort_manual">Manual</string>
@@ -686,13 +681,15 @@
     <string name="mode_tab_downloads">Descàrregues</string>
     <string name="mode_tab_history">Historial</string>
     <string name="own_liked_music">Música que m’agrada</string>
-    <string name="own_kids">Nens</string>
+    <string name="own_kids_music">Música infantil</string>
+    <string name="own_kids_videos">Vídeos infantils</string>
+    <string name="own_add_to">Afegeix a %1$s</string>
+    <string name="own_remove_confirm">Vols treure-ho de %1$s?</string>
     <string name="own_add_to_kids">Afegeix a Nens</string>
     <string name="own_remove_from_kids">Treu de Nens</string>
     <string name="own_added_to">S’ha afegit a %1$s</string>
     <string name="own_removed_from">S’ha tret de %1$s</string>
     <string name="own_hidden_playlists">Amagades</string>
-    <string name="own_show_playlist">Mostra aquesta llista</string>
     <string name="own_files_on_device">Fitxers en aquest dispositiu</string>
     <string name="own_list_empty">Encara no hi ha res</string>
     <string name="own_list_empty_offline">No s’ha descarregat res d’aquesta llista</string>
@@ -707,9 +704,13 @@
     <string name="network_unavailable">Xarxa no disponible</string>
     <string name="history_recent">Recents</string>
     <string name="history_most_played">Més reproduïdes</string>
-    <string name="history_queues">Cues</string>
+    <string name="history_removed">Trets</string>
+    <string name="history_removed_empty">No s’ha tret res en els darrers 30 dies</string>
+    <string name="history_playlists_empty">No s’ha suprimit cap llista en els darrers 30 dies</string>
+    <string name="menu_hide">Amaga</string>
+    <string name="menu_show">Mostra</string>
+    <string name="bar_continue">Continua</string>
     <string name="history_empty">Encara no s’ha reproduït res</string>
-    <string name="queue_save_as_playlist">Desa la cua com a llista</string>
     <string name="shorts_empty">Encara no hi ha Shorts. Arriben dels canals que segueixes o de vídeos que t’han agradat.</string>
     <string name="account_connection">YouTube i YT Music</string>
     <string name="account_not_connected">Inicia la sessió per veure les teves recomanacions i per importar els teus m’agrada i llistes de reproducció.</string>
@@ -745,4 +746,7 @@
         <item quantity="many">%1$d de vídeos</item>
         <item quantity="other">%1$d vídeos</item>
     </plurals>
+    <string name="queue_save_as_playlist">Desa la cua com a llista</string>
+    <string name="menu_search_lyrics">Cerca la lletra</string>
+    <string name="yt_playlist_queue_empty">La cua no té vídeos de YouTube</string>
 </resources>

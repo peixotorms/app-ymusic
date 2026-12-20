@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Сачувај плејлисту</string>
     <string name="playlist_saved">Сачувано у вашој библиотеци</string>
     <string name="menu_add_to_playlist">Додај на плејлисту</string>
-    <string name="yt_playlist_queue_empty">У реду нема YouTube видеа</string>
     <string name="cd_add_to_playlist">Додај на плејлисту</string>
     <string name="cd_share">Дели</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -508,10 +507,7 @@
     <string name="sound_eq_hint">Превуците клизач да бисте обликовали звук</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Редови које пуштате појављују се овде, да бисте наставили где сте стали.</string>
     <string name="menu_play_from_beginning">Пусти од почетка</string>
-    <string name="play_again_resume">Настави</string>
-    <string name="play_again_resume_at">Настави од %1$s</string>
     <string name="play_again_track_of">%1$d од %2$d</string>
     <string name="video_details">Детаљи и коментари</string>
     <string name="video_details_description">Опис</string>
@@ -555,7 +551,6 @@
     <string name="cookie_unlock_sign_out_title">Одјавити се?</string>
     <string name="cookie_unlock_sign_out_body">Ово уклања сачувану пријаву са овог рачунара. Да бисте се поново пријавили, скенирајте QR кôд апликацијом YMusic.</string>
     <string name="menu_details_comments">Детаљи и коментари</string>
-    <string name="menu_search_lyrics">Претражи текст песме</string>
     <string name="menu_speed_pitch">Брзина и висина тона</string>
     <string name="link_open_failed">Није могуће отворити: %1$s</string>
     <string name="sort_manual">Ручно</string>
@@ -686,13 +681,15 @@
     <string name="mode_tab_downloads">Преузимања</string>
     <string name="mode_tab_history">Историја</string>
     <string name="own_liked_music">Лајкована музика</string>
-    <string name="own_kids">Деца</string>
+    <string name="own_kids_music">Дечја музика</string>
+    <string name="own_kids_videos">Дечји видеи</string>
+    <string name="own_add_to">Додај у %1$s</string>
+    <string name="own_remove_confirm">Желите да уклоните из %1$s?</string>
     <string name="own_add_to_kids">Додај у Деца</string>
     <string name="own_remove_from_kids">Уклони из Деца</string>
     <string name="own_added_to">Додато у %1$s</string>
     <string name="own_removed_from">Уклоњено из %1$s</string>
     <string name="own_hidden_playlists">Скривене</string>
-    <string name="own_show_playlist">Прикажи ову плејлисту</string>
     <string name="own_files_on_device">Датотеке на овом уређају</string>
     <string name="own_list_empty">Још нема ничега</string>
     <string name="own_list_empty_offline">Ништа са ове листе није преузето</string>
@@ -707,9 +704,13 @@
     <string name="network_unavailable">Мрежа није доступна</string>
     <string name="history_recent">Недавно</string>
     <string name="history_most_played">Највише пуштано</string>
-    <string name="history_queues">Редови</string>
+    <string name="history_removed">Уклоњено</string>
+    <string name="history_removed_empty">Ништа није уклоњено у последњих 30 дана</string>
+    <string name="history_playlists_empty">Ниједна плејлиста није избрисана у последњих 30 дана</string>
+    <string name="menu_hide">Сакриј</string>
+    <string name="menu_show">Прикажи</string>
+    <string name="bar_continue">Настави</string>
     <string name="history_empty">Још ништа није пуштено</string>
-    <string name="queue_save_as_playlist">Сачувај ред као плејлисту</string>
     <string name="shorts_empty">Још нема Shorts видеа. Долазе из канала које пратите или из видеа које сте лајковали.</string>
     <string name="account_connection">YouTube и YT Music</string>
     <string name="account_not_connected">Пријавите се да бисте видели препоруке и увезли лајкове и плејлисте.</string>
@@ -745,4 +746,7 @@
         <item quantity="few">%1$d видеа</item>
         <item quantity="other">%1$d видеа</item>
     </plurals>
+    <string name="queue_save_as_playlist">Сачувај ред као плејлисту</string>
+    <string name="menu_search_lyrics">Претражи текст песме</string>
+    <string name="yt_playlist_queue_empty">У реду нема YouTube видеа</string>
 </resources>

@@ -138,6 +138,9 @@ object AppSettings {
     /** When the YouTube and YT Music lists were last imported, epoch ms as text; blank = never. */
     val lastImportAt = StringSetting("library.lastImportAt", "")
 
+    /** The import format the last clean import ran with; another value makes the next start import at once. */
+    val importFormat = StringSetting("library.importFormat", "")
+
     /** Keys no build reads any more; the app deletes them at start. */
     val retiredKeys = listOf("app.lastSection", "app.lastDiscoverTab", "app.lastLibraryTab", "app.lastYtMusicTab")
 

@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Simpan daftar putar</string>
     <string name="playlist_saved">Disimpan ke perpustakaan Anda</string>
     <string name="menu_add_to_playlist">Tambahkan ke daftar putar</string>
-    <string name="yt_playlist_queue_empty">Tidak ada video YouTube di antrean</string>
     <string name="cd_add_to_playlist">Tambahkan ke daftar putar</string>
     <string name="cd_share">Bagikan</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -490,10 +489,7 @@
     <string name="sound_eq_hint">Seret fader untuk mengatur suara</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Antrean yang Anda putar muncul di sini, jadi Anda bisa melanjutkan dari terakhir kali.</string>
     <string name="menu_play_from_beginning">Putar dari awal</string>
-    <string name="play_again_resume">Lanjutkan</string>
-    <string name="play_again_resume_at">Lanjutkan di %1$s</string>
     <string name="play_again_track_of">%1$d dari %2$d</string>
     <string name="video_details">Detail video dan komentar</string>
     <string name="video_details_description">Deskripsi</string>
@@ -537,7 +533,6 @@
     <string name="cookie_unlock_sign_out_title">Keluar?</string>
     <string name="cookie_unlock_sign_out_body">Tindakan ini menghapus info masuk tersimpan dari komputer ini. Untuk masuk lagi, pindai kode QR dengan aplikasi YMusic.</string>
     <string name="menu_details_comments">Detail dan komentar</string>
-    <string name="menu_search_lyrics">Cari lirik</string>
     <string name="menu_speed_pitch">Kecepatan dan nada</string>
     <string name="link_open_failed">Tidak dapat membuka: %1$s</string>
     <string name="sort_manual">Manual</string>
@@ -660,13 +655,15 @@
     <string name="mode_tab_downloads">Unduhan</string>
     <string name="mode_tab_history">Riwayat</string>
     <string name="own_liked_music">Musik yang disukai</string>
-    <string name="own_kids">Anak-anak</string>
+    <string name="own_kids_music">Musik anak</string>
+    <string name="own_kids_videos">Video anak</string>
+    <string name="own_add_to">Tambahkan ke %1$s</string>
+    <string name="own_remove_confirm">Hapus dari %1$s?</string>
     <string name="own_add_to_kids">Tambahkan ke Anak-anak</string>
     <string name="own_remove_from_kids">Hapus dari Anak-anak</string>
     <string name="own_added_to">Ditambahkan ke %1$s</string>
     <string name="own_removed_from">Dihapus dari %1$s</string>
     <string name="own_hidden_playlists">Tersembunyi</string>
-    <string name="own_show_playlist">Tampilkan daftar putar ini</string>
     <string name="own_files_on_device">File di perangkat ini</string>
     <string name="own_list_empty">Belum ada apa-apa di sini</string>
     <string name="own_list_empty_offline">Tidak ada yang diunduh dari daftar ini</string>
@@ -681,9 +678,13 @@
     <string name="network_unavailable">Jaringan tidak tersedia</string>
     <string name="history_recent">Terbaru</string>
     <string name="history_most_played">Paling sering diputar</string>
-    <string name="history_queues">Antrean</string>
+    <string name="history_removed">Dihapus</string>
+    <string name="history_removed_empty">Tidak ada yang dihapus dalam 30 hari terakhir</string>
+    <string name="history_playlists_empty">Tidak ada playlist yang dihapus dalam 30 hari terakhir</string>
+    <string name="menu_hide">Sembunyikan</string>
+    <string name="menu_show">Tampilkan</string>
+    <string name="bar_continue">Lanjutkan</string>
     <string name="history_empty">Belum ada yang diputar</string>
-    <string name="queue_save_as_playlist">Simpan antrean sebagai daftar putar</string>
     <string name="shorts_empty">Belum ada Shorts. Shorts berasal dari channel yang Anda ikuti atau dari video yang Anda sukai.</string>
     <string name="account_connection">YouTube dan YT Music</string>
     <string name="account_not_connected">Masuk untuk melihat rekomendasi dan mengimpor suka dan daftar putar Anda.</string>
@@ -717,4 +718,7 @@
     <plurals name="n_videos">
         <item quantity="other">%1$d video</item>
     </plurals>
+    <string name="queue_save_as_playlist">Simpan antrean sebagai daftar putar</string>
+    <string name="menu_search_lyrics">Cari lirik</string>
+    <string name="yt_playlist_queue_empty">Tidak ada video YouTube di antrean</string>
 </resources>

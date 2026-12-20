@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Kaydi xulka</string>
     <string name="playlist_saved">Waa lagu kaydiyay boggaaga</string>
     <string name="menu_add_to_playlist">Ku dar xul</string>
-    <string name="yt_playlist_queue_empty">Hormadu ma laha muuqaalo YouTube ah</string>
     <string name="cd_add_to_playlist">Ku dar xul</string>
     <string name="cd_share">La wadaag</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -499,10 +498,7 @@
     <string name="sound_eq_hint">Jiid xariiq si aad u qaabayso codka</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Hormooyinka aad daarto halkan ayay ka soo muuqdaan, si aad uga sii wadato meeshii aad ka joojisay.</string>
     <string name="menu_play_from_beginning">Bilawga ka soo daar</string>
-    <string name="play_again_resume">Sii wad</string>
-    <string name="play_again_resume_at">Ka sii wad %1$s</string>
     <string name="play_again_track_of">%1$d ee %2$d</string>
     <string name="video_details">Faahfaahinta muuqaalka iyo faallooyinka</string>
     <string name="video_details_description">Sharaxaad</string>
@@ -546,7 +542,6 @@
     <string name="cookie_unlock_sign_out_title">Ka bax?</string>
     <string name="cookie_unlock_sign_out_body">Tani waxay kombiyuutarkan ka tirtiraysaa galitaanka la kaydiyay. Si aad mar kale u gasho, ku baadh koodhka QR app-ka YMusic.</string>
     <string name="menu_details_comments">Faahfaahin iyo faallooyin</string>
-    <string name="menu_search_lyrics">Raadi erayada heesta</string>
     <string name="menu_speed_pitch">Xawaaraha iyo teembada</string>
     <string name="link_open_failed">Lama furi karo: %1$s</string>
     <string name="sort_manual">Gacan ku samays</string>
@@ -673,13 +668,15 @@
     <string name="mode_tab_downloads">Dajinta</string>
     <string name="mode_tab_history">Taariikh</string>
     <string name="own_liked_music">Heesaha la jecel yahay</string>
-    <string name="own_kids">Carruurta</string>
+    <string name="own_kids_music">Muusigga carruurta</string>
+    <string name="own_kids_videos">Fiidiyowyada carruurta</string>
+    <string name="own_add_to">Ku dar %1$s</string>
+    <string name="own_remove_confirm">Ma laga saaraa %1$s?</string>
     <string name="own_add_to_kids">Ku dar Carruurta</string>
     <string name="own_remove_from_kids">Ka saar Carruurta</string>
     <string name="own_added_to">Waxaa lagu daray %1$s</string>
     <string name="own_removed_from">Waxaa laga saaray %1$s</string>
     <string name="own_hidden_playlists">Qarsoon</string>
-    <string name="own_show_playlist">Tus xulashadan</string>
     <string name="own_files_on_device">Faylalka qalabkan</string>
     <string name="own_list_empty">Weli wax ma jiraan</string>
     <string name="own_list_empty_offline">Liistadan wax lama soo dejin</string>
@@ -694,9 +691,13 @@
     <string name="network_unavailable">Shabakad ma jirto</string>
     <string name="history_recent">Dhowaan</string>
     <string name="history_most_played">Inta badan la ciyaaray</string>
-    <string name="history_queues">Safafka</string>
+    <string name="history_removed">La saaray</string>
+    <string name="history_removed_empty">Waxba lama saarin 30-kii maalmood ee u dambeeyay</string>
+    <string name="history_playlists_empty">Liis lama tirtirin 30-kii maalmood ee u dambeeyay</string>
+    <string name="menu_hide">Qari</string>
+    <string name="menu_show">Muuji</string>
+    <string name="bar_continue">Sii wad</string>
     <string name="history_empty">Weli wax lama ciyaarin</string>
-    <string name="queue_save_as_playlist">Safka u keydi xul ahaan</string>
     <string name="shorts_empty">Weli Shorts ma jiraan. Waxay ka imanayaan kanaalada aad raacday ama fiidiyowyada aad jeceshay.</string>
     <string name="account_connection">YouTube iyo YT Music</string>
     <string name="account_not_connected">Soo gal si aad u aragto talooyinka, oo aad u soo gudbiso jeclaanshahaaga iyo xulashooyinkaaga.</string>
@@ -731,4 +732,7 @@
         <item quantity="one">%1$d fiidiyo</item>
         <item quantity="other">%1$d fiidiyo</item>
     </plurals>
+    <string name="queue_save_as_playlist">Safka u keydi xul ahaan</string>
+    <string name="menu_search_lyrics">Raadi erayada heesta</string>
+    <string name="yt_playlist_queue_empty">Hormadu ma laha muuqaalo YouTube ah</string>
 </resources>

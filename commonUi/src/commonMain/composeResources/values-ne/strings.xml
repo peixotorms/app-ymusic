@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">प्लेलिस्ट सेभ गर्नुहोस्</string>
     <string name="playlist_saved">तपाईंको लाइब्रेरीमा सेभ भयो</string>
     <string name="menu_add_to_playlist">प्लेलिस्टमा थप्नुहोस्</string>
-    <string name="yt_playlist_queue_empty">क्युमा कुनै YouTube भिडियो छैन</string>
     <string name="cd_add_to_playlist">प्लेलिस्टमा थप्नुहोस्</string>
     <string name="cd_share">सेयर गर्नुहोस्</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -499,10 +498,7 @@
     <string name="sound_eq_hint">ध्वनि मिलाउन फेडर तान्नुहोस्</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">तपाईंले बजाएका क्युहरू यहाँ देखिन्छन्, ताकि छोडेकै ठाउँबाट जारी राख्न सक्नुहुन्छ।</string>
     <string name="menu_play_from_beginning">सुरुबाट बजाउनुहोस्</string>
-    <string name="play_again_resume">जारी राख्नुहोस्</string>
-    <string name="play_again_resume_at">%1$s बाट जारी राख्नुहोस्</string>
     <string name="play_again_track_of">%2$d मध्ये %1$d</string>
     <string name="video_details">भिडियो विवरण र टिप्पणीहरू</string>
     <string name="video_details_description">विवरण</string>
@@ -546,7 +542,6 @@
     <string name="cookie_unlock_sign_out_title">साइन आउट गर्ने?</string>
     <string name="cookie_unlock_sign_out_body">यसले यो कम्प्युटरबाट सेभ गरिएको साइन इन हटाउँछ। फेरि साइन इन गर्न YMusic एपबाट QR कोड स्क्यान गर्नुहोस्।</string>
     <string name="menu_details_comments">विवरण र टिप्पणीहरू</string>
-    <string name="menu_search_lyrics">गीतका शब्द खोज्नुहोस्</string>
     <string name="menu_speed_pitch">गति र पिच</string>
     <string name="link_open_failed">खोल्न सकिएन: %1$s</string>
     <string name="sort_manual">म्यानुअल</string>
@@ -673,13 +668,15 @@
     <string name="mode_tab_downloads">डाउनलोडहरू</string>
     <string name="mode_tab_history">इतिहास</string>
     <string name="own_liked_music">मन पराइएको सङ्गीत</string>
-    <string name="own_kids">बालबालिका</string>
+    <string name="own_kids_music">बालबालिकाको सङ्गीत</string>
+    <string name="own_kids_videos">बालबालिकाका भिडियोहरू</string>
+    <string name="own_add_to">%1$s मा थप्नुहोस्</string>
+    <string name="own_remove_confirm">%1$s बाट हटाउने हो?</string>
     <string name="own_add_to_kids">बालबालिकामा थप्नुहोस्</string>
     <string name="own_remove_from_kids">बालबालिकाबाट हटाउनुहोस्</string>
     <string name="own_added_to">%1$s मा थपियो</string>
     <string name="own_removed_from">%1$s बाट हटाइयो</string>
     <string name="own_hidden_playlists">लुकाइएका</string>
-    <string name="own_show_playlist">यो प्लेलिस्ट देखाउनुहोस्</string>
     <string name="own_files_on_device">यस यन्त्रका फाइलहरू</string>
     <string name="own_list_empty">अहिलेसम्म केही छैन</string>
     <string name="own_list_empty_offline">यस सूचीका कुनै पनि डाउनलोड भएका छैनन्</string>
@@ -694,9 +691,13 @@
     <string name="network_unavailable">नेटवर्क उपलब्ध छैन</string>
     <string name="history_recent">हालैका</string>
     <string name="history_most_played">सबैभन्दा धेरै बजाइएका</string>
-    <string name="history_queues">कतारहरू</string>
+    <string name="history_removed">हटाइएका</string>
+    <string name="history_removed_empty">पछिल्लो ३० दिनमा केही पनि हटाइएको छैन</string>
+    <string name="history_playlists_empty">पछिल्लो ३० दिनमा कुनै पनि प्लेलिस्ट मेटाइएको छैन</string>
+    <string name="menu_hide">लुकाउनुहोस्</string>
+    <string name="menu_show">देखाउनुहोस्</string>
+    <string name="bar_continue">जारी राख्नुहोस्</string>
     <string name="history_empty">अहिलेसम्म कुनै पनि बजाइएको छैन</string>
-    <string name="queue_save_as_playlist">कतार प्लेलिस्टको रूपमा सेभ गर्नुहोस्</string>
     <string name="shorts_empty">अहिलेसम्म कुनै Shorts छैनन्। तपाईंले फलो गर्नुभएका च्यानल वा मन पराउनुभएका भिडियोबाट आउँछन्।</string>
     <string name="account_connection">YouTube र YT Music</string>
     <string name="account_not_connected">तपाईंका सिफारिसहरू हेर्न र लाइक तथा प्लेलिस्टहरू आयात गर्न साइन इन गर्नुहोस्।</string>
@@ -731,4 +732,7 @@
         <item quantity="one">%1$d भिडियो</item>
         <item quantity="other">%1$d भिडियोहरू</item>
     </plurals>
+    <string name="queue_save_as_playlist">कतार प्लेलिस्टको रूपमा सेभ गर्नुहोस्</string>
+    <string name="menu_search_lyrics">गीतका शब्द खोज्नुहोस्</string>
+    <string name="yt_playlist_queue_empty">क्युमा कुनै YouTube भिडियो छैन</string>
 </resources>

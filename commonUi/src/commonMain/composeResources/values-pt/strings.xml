@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Salvar playlist</string>
     <string name="playlist_saved">Salva na sua biblioteca</string>
     <string name="menu_add_to_playlist">Adicionar à playlist</string>
-    <string name="yt_playlist_queue_empty">A fila não tem vídeos do YouTube</string>
     <string name="cd_add_to_playlist">Adicionar à playlist</string>
     <string name="cd_share">Compartilhar</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -508,10 +507,7 @@
     <string name="sound_eq_hint">Arraste um controle para ajustar o som</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">As filas que você toca aparecem aqui para você continuar de onde parou.</string>
     <string name="menu_play_from_beginning">Tocar do início</string>
-    <string name="play_again_resume">Continuar</string>
-    <string name="play_again_resume_at">Continuar em %1$s</string>
     <string name="play_again_track_of">%1$d de %2$d</string>
     <string name="video_details">Detalhes do vídeo e comentários</string>
     <string name="video_details_description">Descrição</string>
@@ -555,7 +551,6 @@
     <string name="cookie_unlock_sign_out_title">Sair?</string>
     <string name="cookie_unlock_sign_out_body">Isso remove o login salvo deste computador. Para entrar de novo, escaneie o QR code com o app YMusic.</string>
     <string name="menu_details_comments">Detalhes e comentários</string>
-    <string name="menu_search_lyrics">Pesquisar letra</string>
     <string name="menu_speed_pitch">Velocidade e tom</string>
     <string name="link_open_failed">Não foi possível abrir: %1$s</string>
     <string name="sort_manual">Manual</string>
@@ -686,13 +681,15 @@
     <string name="mode_tab_downloads">Downloads</string>
     <string name="mode_tab_history">Histórico</string>
     <string name="own_liked_music">Músicas curtidas</string>
-    <string name="own_kids">Infantil</string>
+    <string name="own_kids_music">Músicas infantis</string>
+    <string name="own_kids_videos">Vídeos infantis</string>
+    <string name="own_add_to">Adicionar a %1$s</string>
+    <string name="own_remove_confirm">Remover de %1$s?</string>
     <string name="own_add_to_kids">Adicionar ao Infantil</string>
     <string name="own_remove_from_kids">Remover do Infantil</string>
     <string name="own_added_to">Adicionado a %1$s</string>
     <string name="own_removed_from">Removido de %1$s</string>
     <string name="own_hidden_playlists">Ocultas</string>
-    <string name="own_show_playlist">Mostrar esta playlist</string>
     <string name="own_files_on_device">Arquivos neste dispositivo</string>
     <string name="own_list_empty">Nada aqui ainda</string>
     <string name="own_list_empty_offline">Nada desta lista foi baixado</string>
@@ -707,9 +704,13 @@
     <string name="network_unavailable">Rede indisponível</string>
     <string name="history_recent">Recentes</string>
     <string name="history_most_played">Mais tocadas</string>
-    <string name="history_queues">Filas</string>
+    <string name="history_removed">Removidos</string>
+    <string name="history_removed_empty">Nada foi removido nos últimos 30 dias</string>
+    <string name="history_playlists_empty">Nenhuma playlist foi excluída nos últimos 30 dias</string>
+    <string name="menu_hide">Ocultar</string>
+    <string name="menu_show">Mostrar</string>
+    <string name="bar_continue">Continuar</string>
     <string name="history_empty">Nada tocado ainda</string>
-    <string name="queue_save_as_playlist">Salvar fila como playlist</string>
     <string name="shorts_empty">Nenhum Short ainda. Eles vêm dos canais que você segue ou de vídeos que você curtiu.</string>
     <string name="account_connection">YouTube e YT Music</string>
     <string name="account_not_connected">Entre para ver suas recomendações e importar suas curtidas e playlists.</string>
@@ -745,4 +746,7 @@
         <item quantity="many">%1$d de vídeos</item>
         <item quantity="other">%1$d vídeos</item>
     </plurals>
+    <string name="queue_save_as_playlist">Salvar fila como playlist</string>
+    <string name="menu_search_lyrics">Pesquisar letra</string>
+    <string name="yt_playlist_queue_empty">A fila não tem vídeos do YouTube</string>
 </resources>

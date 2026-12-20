@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">儲存播放清單</string>
     <string name="playlist_saved">已儲存到你的媒體庫</string>
     <string name="menu_add_to_playlist">加入播放清單</string>
-    <string name="yt_playlist_queue_empty">佇列中沒有 YouTube 影片</string>
     <string name="cd_add_to_playlist">加入播放清單</string>
     <string name="cd_share">分享</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -490,10 +489,7 @@
     <string name="sound_eq_hint">拖曳推桿來調整音效</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">你播放過的佇列會顯示在這裡，方便你從上次中斷的地方繼續。</string>
     <string name="menu_play_from_beginning">從頭播放</string>
-    <string name="play_again_resume">繼續播放</string>
-    <string name="play_again_resume_at">從 %1$s 繼續播放</string>
     <string name="play_again_track_of">第 %1$d 首，共 %2$d 首</string>
     <string name="video_details">影片詳細資料和留言</string>
     <string name="video_details_description">說明</string>
@@ -537,7 +533,6 @@
     <string name="cookie_unlock_sign_out_title">要登出嗎？</string>
     <string name="cookie_unlock_sign_out_body">這會從這台電腦移除已儲存的登入資訊。如要重新登入，請使用 YMusic 應用程式掃描 QR 圖碼。</string>
     <string name="menu_details_comments">詳細資料和留言</string>
-    <string name="menu_search_lyrics">搜尋歌詞</string>
     <string name="menu_speed_pitch">速度和音高</string>
     <string name="link_open_failed">無法開啟：%1$s</string>
     <string name="sort_manual">手動</string>
@@ -660,13 +655,15 @@
     <string name="mode_tab_downloads">下載</string>
     <string name="mode_tab_history">歷史</string>
     <string name="own_liked_music">喜歡的音樂</string>
-    <string name="own_kids">兒童</string>
+    <string name="own_kids_music">兒童音樂</string>
+    <string name="own_kids_videos">兒童影片</string>
+    <string name="own_add_to">加入%1$s</string>
+    <string name="own_remove_confirm">要從%1$s移除嗎？</string>
     <string name="own_add_to_kids">加入兒童</string>
     <string name="own_remove_from_kids">從兒童中移除</string>
     <string name="own_added_to">已加入%1$s</string>
     <string name="own_removed_from">已從%1$s移除</string>
     <string name="own_hidden_playlists">已隱藏</string>
-    <string name="own_show_playlist">顯示此播放清單</string>
     <string name="own_files_on_device">此裝置上的檔案</string>
     <string name="own_list_empty">這裡還沒有內容</string>
     <string name="own_list_empty_offline">此清單中沒有已下載的內容</string>
@@ -681,9 +678,13 @@
     <string name="network_unavailable">網路不可用</string>
     <string name="history_recent">最近</string>
     <string name="history_most_played">最常播放</string>
-    <string name="history_queues">佇列</string>
+    <string name="history_removed">已移除</string>
+    <string name="history_removed_empty">過去 30 天內沒有移除任何內容</string>
+    <string name="history_playlists_empty">過去 30 天內沒有刪除任何播放清單</string>
+    <string name="menu_hide">隱藏</string>
+    <string name="menu_show">顯示</string>
+    <string name="bar_continue">繼續</string>
     <string name="history_empty">還沒有播放過內容</string>
-    <string name="queue_save_as_playlist">將佇列儲存為播放清單</string>
     <string name="shorts_empty">目前沒有 Shorts。它們來自你追蹤的頻道或你喜歡過的影片。</string>
     <string name="account_connection">YouTube 和 YT Music</string>
     <string name="account_not_connected">登入後即可查看推薦內容，並匯入你的喜歡和播放清單。</string>
@@ -717,4 +718,7 @@
     <plurals name="n_videos">
         <item quantity="other">%1$d 部影片</item>
     </plurals>
+    <string name="queue_save_as_playlist">將佇列儲存為播放清單</string>
+    <string name="menu_search_lyrics">搜尋歌詞</string>
+    <string name="yt_playlist_queue_empty">佇列中沒有 YouTube 影片</string>
 </resources>

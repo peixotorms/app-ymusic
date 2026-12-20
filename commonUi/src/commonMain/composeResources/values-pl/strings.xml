@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Zapisz playlistę</string>
     <string name="playlist_saved">Zapisano w bibliotece</string>
     <string name="menu_add_to_playlist">Dodaj do playlisty</string>
-    <string name="yt_playlist_queue_empty">W kolejce nie ma filmów z YouTube</string>
     <string name="cd_add_to_playlist">Dodaj do playlisty</string>
     <string name="cd_share">Udostępnij</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -517,10 +516,7 @@
     <string name="sound_eq_hint">Przeciągnij suwak, aby kształtować dźwięk</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Odtwarzane kolejki pojawią się tutaj, aby można było wrócić do miejsca, w którym przerwano.</string>
     <string name="menu_play_from_beginning">Odtwórz od początku</string>
-    <string name="play_again_resume">Wznów</string>
-    <string name="play_again_resume_at">Wznów od %1$s</string>
     <string name="play_again_track_of">%1$d z %2$d</string>
     <string name="video_details">Szczegóły filmu i komentarze</string>
     <string name="video_details_description">Opis</string>
@@ -564,7 +560,6 @@
     <string name="cookie_unlock_sign_out_title">Wylogować się?</string>
     <string name="cookie_unlock_sign_out_body">Spowoduje to usunięcie zapisanego logowania z tego komputera. Aby zalogować się ponownie, zeskanuj kod QR aplikacją YMusic.</string>
     <string name="menu_details_comments">Szczegóły i komentarze</string>
-    <string name="menu_search_lyrics">Szukaj tekstu piosenki</string>
     <string name="menu_speed_pitch">Prędkość i wysokość</string>
     <string name="link_open_failed">Nie można otworzyć: %1$s</string>
     <string name="sort_manual">Ręcznie</string>
@@ -699,13 +694,15 @@
     <string name="mode_tab_downloads">Pobrane</string>
     <string name="mode_tab_history">Historia</string>
     <string name="own_liked_music">Polubione utwory</string>
-    <string name="own_kids">Dla dzieci</string>
+    <string name="own_kids_music">Muzyka dla dzieci</string>
+    <string name="own_kids_videos">Filmy dla dzieci</string>
+    <string name="own_add_to">Dodaj do: %1$s</string>
+    <string name="own_remove_confirm">Usunąć z: %1$s?</string>
     <string name="own_add_to_kids">Dodaj do Dla dzieci</string>
     <string name="own_remove_from_kids">Usuń z Dla dzieci</string>
     <string name="own_added_to">Dodano do: %1$s</string>
     <string name="own_removed_from">Usunięto z: %1$s</string>
     <string name="own_hidden_playlists">Ukryte</string>
-    <string name="own_show_playlist">Pokaż tę playlistę</string>
     <string name="own_files_on_device">Pliki na tym urządzeniu</string>
     <string name="own_list_empty">Nic tu jeszcze nie ma</string>
     <string name="own_list_empty_offline">Nic z tej listy nie jest pobrane</string>
@@ -720,9 +717,13 @@
     <string name="network_unavailable">Brak dostępu do sieci</string>
     <string name="history_recent">Ostatnie</string>
     <string name="history_most_played">Najczęściej odtwarzane</string>
-    <string name="history_queues">Kolejki</string>
+    <string name="history_removed">Usunięte</string>
+    <string name="history_removed_empty">W ciągu ostatnich 30 dni nic nie usunięto</string>
+    <string name="history_playlists_empty">W ciągu ostatnich 30 dni nie usunięto żadnej playlisty</string>
+    <string name="menu_hide">Ukryj</string>
+    <string name="menu_show">Pokaż</string>
+    <string name="bar_continue">Kontynuuj</string>
     <string name="history_empty">Nic jeszcze nie odtworzono</string>
-    <string name="queue_save_as_playlist">Zapisz kolejkę jako playlistę</string>
     <string name="shorts_empty">Brak Shorts. Pochodzą z kanałów, które obserwujesz, oraz z filmów, które polubiłeś.</string>
     <string name="account_connection">YouTube i YT Music</string>
     <string name="account_not_connected">Zaloguj się, aby zobaczyć rekomendacje oraz zaimportować polubienia i playlisty.</string>
@@ -759,4 +760,7 @@
         <item quantity="many">%1$d filmów</item>
         <item quantity="other">%1$d filmu</item>
     </plurals>
+    <string name="queue_save_as_playlist">Zapisz kolejkę jako playlistę</string>
+    <string name="menu_search_lyrics">Szukaj tekstu piosenki</string>
+    <string name="yt_playlist_queue_empty">W kolejce nie ma filmów z YouTube</string>
 </resources>

@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Gorde erreprodukzio-zerrenda</string>
     <string name="playlist_saved">Zure liburutegian gorde da</string>
     <string name="menu_add_to_playlist">Gehitu erreprodukzio-zerrendara</string>
-    <string name="yt_playlist_queue_empty">Ilaran ez dago YouTube bideorik</string>
     <string name="cd_add_to_playlist">Gehitu erreprodukzio-zerrendara</string>
     <string name="cd_share">Partekatu</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -499,10 +498,7 @@
     <string name="sound_eq_hint">Arrastatu graduatzaile bat soinua moldatzeko</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Erreproduzitzen dituzun ilarak hemen agertzen dira, utzitako lekutik jarraitu ahal izateko.</string>
     <string name="menu_play_from_beginning">Erreproduzitu hasieratik</string>
-    <string name="play_again_resume">Jarraitu</string>
-    <string name="play_again_resume_at">Jarraitu hemendik: %1$s</string>
     <string name="play_again_track_of">%1$d / %2$d</string>
     <string name="video_details">Bideoaren xehetasunak eta iruzkinak</string>
     <string name="video_details_description">Deskribapena</string>
@@ -546,7 +542,6 @@
     <string name="cookie_unlock_sign_out_title">Saioa amaitu nahi duzu?</string>
     <string name="cookie_unlock_sign_out_body">Gordetako saio-hasiera ordenagailu honetatik kenduko da. Berriro saioa hasteko, eskaneatu QR kodea YMusic aplikazioarekin.</string>
     <string name="menu_details_comments">Xehetasunak eta iruzkinak</string>
-    <string name="menu_search_lyrics">Bilatu letra</string>
     <string name="menu_speed_pitch">Abiadura eta tonua</string>
     <string name="link_open_failed">Ezin da ireki: %1$s</string>
     <string name="sort_manual">Eskuz</string>
@@ -673,13 +668,15 @@
     <string name="mode_tab_downloads">Deskargak</string>
     <string name="mode_tab_history">Historia</string>
     <string name="own_liked_music">Gustuko musika</string>
-    <string name="own_kids">Haurrak</string>
+    <string name="own_kids_music">Haurrentzako musika</string>
+    <string name="own_kids_videos">Haurrentzako bideoak</string>
+    <string name="own_add_to">Gehitu %1$s-ra</string>
+    <string name="own_remove_confirm">%1$s-tik kendu?</string>
     <string name="own_add_to_kids">Gehitu Haurrak zerrendara</string>
     <string name="own_remove_from_kids">Kendu Haurrak zerrendatik</string>
     <string name="own_added_to">%1$s-ra gehituta</string>
     <string name="own_removed_from">%1$s-tik kendu da</string>
     <string name="own_hidden_playlists">Ezkutuan</string>
-    <string name="own_show_playlist">Erakutsi zerrenda hau</string>
     <string name="own_files_on_device">Gailu honetako fitxategiak</string>
     <string name="own_list_empty">Oraindik ez dago ezer</string>
     <string name="own_list_empty_offline">Zerrenda honetako ezer ez dago deskargatuta</string>
@@ -694,9 +691,13 @@
     <string name="network_unavailable">Sarea ez dago erabilgarri</string>
     <string name="history_recent">Berrienak</string>
     <string name="history_most_played">Gehien erreproduzituak</string>
-    <string name="history_queues">Ilarak</string>
+    <string name="history_removed">Kendutakoak</string>
+    <string name="history_removed_empty">Azken 30 egunetan ez da ezer kendu</string>
+    <string name="history_playlists_empty">Azken 30 egunetan ez da erreprodukzio-zerrendarik ezabatu</string>
+    <string name="menu_hide">Ezkutatu</string>
+    <string name="menu_show">Erakutsi</string>
+    <string name="bar_continue">Jarraitu</string>
     <string name="history_empty">Oraindik ez da ezer erreproduzitu</string>
-    <string name="queue_save_as_playlist">Gorde ilara erreprodukzio-zerrenda gisa</string>
     <string name="shorts_empty">Oraindik ez dago Shortsik. Jarraitzen dituzun kanaletatik edo gustuko dituzun bideoetatik datoz.</string>
     <string name="account_connection">YouTube eta YT Music</string>
     <string name="account_not_connected">Hasi saioa zure gomendioak ikusteko eta gustuko abestiak eta zerrendak inportatzeko.</string>
@@ -731,4 +732,7 @@
         <item quantity="one">%1$d bideo</item>
         <item quantity="other">%1$d bideo</item>
     </plurals>
+    <string name="queue_save_as_playlist">Gorde ilara erreprodukzio-zerrenda gisa</string>
+    <string name="menu_search_lyrics">Bilatu letra</string>
+    <string name="yt_playlist_queue_empty">Ilaran ez dago YouTube bideorik</string>
 </resources>

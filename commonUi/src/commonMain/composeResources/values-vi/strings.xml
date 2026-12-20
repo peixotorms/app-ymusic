@@ -119,7 +119,6 @@
     <string name="cd_save_playlist">Lưu danh sách phát</string>
     <string name="playlist_saved">Đã lưu vào thư viện</string>
     <string name="menu_add_to_playlist">Thêm vào danh sách phát</string>
-    <string name="yt_playlist_queue_empty">Hàng đợi không có video YouTube nào</string>
     <string name="cd_add_to_playlist">Thêm vào danh sách phát</string>
     <string name="cd_share">Chia sẻ</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -570,10 +569,7 @@
     <string name="sound_eq_hint">Kéo thanh trượt để chỉnh âm thanh</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Các danh sách bạn đã phát sẽ hiện ở đây để bạn nghe tiếp từ chỗ đã dừng.</string>
     <string name="menu_play_from_beginning">Phát từ đầu</string>
-    <string name="play_again_resume">Nghe tiếp</string>
-    <string name="play_again_resume_at">Nghe tiếp từ %1$s</string>
     <string name="play_again_track_of">%1$d/%2$d</string>
     <string name="video_details">Chi tiết video và bình luận</string>
     <string name="video_details_description">Mô tả</string>
@@ -621,7 +617,6 @@
     <string name="link_queued_next">Sẽ phát tiếp theo</string>
     <string name="link_queued_last">Đã thêm vào cuối danh sách phát</string>
     <string name="menu_details_comments">Chi tiết &amp; bình luận</string>
-    <string name="menu_search_lyrics">Tìm lời bài hát</string>
     <string name="menu_speed_pitch">Tốc độ &amp; cao độ</string>
     <string name="playlist_menu_import_device">Nhập từ thiết bị</string>
     <string name="playlist_menu_backup">Sao lưu danh sách phát</string>
@@ -782,13 +777,15 @@
     <string name="mode_tab_downloads">Tải xuống</string>
     <string name="mode_tab_history">Lịch sử</string>
     <string name="own_liked_music">Nhạc đã thích</string>
-    <string name="own_kids">Thiếu nhi</string>
+    <string name="own_kids_music">Nhạc thiếu nhi</string>
+    <string name="own_kids_videos">Video thiếu nhi</string>
+    <string name="own_add_to">Thêm vào %1$s</string>
+    <string name="own_remove_confirm">Xóa khỏi %1$s?</string>
     <string name="own_add_to_kids">Thêm vào Thiếu nhi</string>
     <string name="own_remove_from_kids">Xóa khỏi Thiếu nhi</string>
     <string name="own_added_to">Đã thêm vào %1$s</string>
     <string name="own_removed_from">Đã xóa khỏi %1$s</string>
     <string name="own_hidden_playlists">Đã ẩn</string>
-    <string name="own_show_playlist">Hiện danh sách phát này</string>
     <string name="own_files_on_device">Tệp trên thiết bị này</string>
     <string name="own_list_empty">Chưa có gì ở đây</string>
     <string name="own_list_empty_offline">Chưa tải xuống mục nào trong danh sách này</string>
@@ -803,9 +800,13 @@
     <string name="network_unavailable">Không có kết nối mạng</string>
     <string name="history_recent">Gần đây</string>
     <string name="history_most_played">Phát nhiều nhất</string>
-    <string name="history_queues">Hàng chờ</string>
+    <string name="history_removed">Đã xóa</string>
+    <string name="history_removed_empty">Không có mục nào bị xóa trong 30 ngày qua</string>
+    <string name="history_playlists_empty">Không có danh sách phát nào bị xóa trong 30 ngày qua</string>
+    <string name="menu_hide">Ẩn</string>
+    <string name="menu_show">Hiện</string>
+    <string name="bar_continue">Tiếp tục</string>
     <string name="history_empty">Chưa phát nội dung nào</string>
-    <string name="queue_save_as_playlist">Lưu hàng chờ thành danh sách phát</string>
     <string name="shorts_empty">Chưa có Shorts nào. Chúng đến từ các kênh bạn theo dõi hoặc video bạn đã thích.</string>
     <string name="account_connection">YouTube và YT Music</string>
     <string name="account_not_connected">Đăng nhập để xem đề xuất và nhập các mục đã thích cùng danh sách phát của bạn.</string>
@@ -839,4 +840,7 @@
     <plurals name="n_videos">
         <item quantity="other">%1$d video</item>
     </plurals>
+    <string name="queue_save_as_playlist">Lưu hàng chờ thành danh sách phát</string>
+    <string name="menu_search_lyrics">Tìm lời bài hát</string>
+    <string name="yt_playlist_queue_empty">Hàng đợi không có video YouTube nào</string>
 </resources>

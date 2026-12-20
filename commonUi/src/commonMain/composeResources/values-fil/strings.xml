@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">I-save ang playlist</string>
     <string name="playlist_saved">Na-save sa iyong library</string>
     <string name="menu_add_to_playlist">Idagdag sa playlist</string>
-    <string name="yt_playlist_queue_empty">Walang YouTube video sa queue</string>
     <string name="cd_add_to_playlist">Idagdag sa playlist</string>
     <string name="cd_share">Ibahagi</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -499,10 +498,7 @@
     <string name="sound_eq_hint">I-drag ang isang fader para hubugin ang tunog</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Lalabas dito ang mga queue na pinatugtog mo, para maituloy mo kung saan ka huminto.</string>
     <string name="menu_play_from_beginning">I-play mula sa simula</string>
-    <string name="play_again_resume">Ituloy</string>
-    <string name="play_again_resume_at">Ituloy sa %1$s</string>
     <string name="play_again_track_of">%1$d ng %2$d</string>
     <string name="video_details">Mga detalye at komento ng video</string>
     <string name="video_details_description">Paglalarawan</string>
@@ -546,7 +542,6 @@
     <string name="cookie_unlock_sign_out_title">Mag-sign out?</string>
     <string name="cookie_unlock_sign_out_body">Aalisin nito ang naka-save na sign-in sa computer na ito. Para mag-sign in ulit, i-scan ang QR code gamit ang YMusic app.</string>
     <string name="menu_details_comments">Mga detalye at komento</string>
-    <string name="menu_search_lyrics">Hanapin ang lyrics</string>
     <string name="menu_speed_pitch">Bilis at pitch</string>
     <string name="link_open_failed">Hindi mabuksan: %1$s</string>
     <string name="sort_manual">Manual</string>
@@ -673,13 +668,15 @@
     <string name="mode_tab_downloads">Mga download</string>
     <string name="mode_tab_history">History</string>
     <string name="own_liked_music">Mga nagustuhang musika</string>
-    <string name="own_kids">Pambata</string>
+    <string name="own_kids_music">Musikang pambata</string>
+    <string name="own_kids_videos">Mga video na pambata</string>
+    <string name="own_add_to">Idagdag sa %1$s</string>
+    <string name="own_remove_confirm">Alisin sa %1$s?</string>
     <string name="own_add_to_kids">Idagdag sa Pambata</string>
     <string name="own_remove_from_kids">Alisin sa Pambata</string>
     <string name="own_added_to">Naidagdag sa %1$s</string>
     <string name="own_removed_from">Naalis sa %1$s</string>
     <string name="own_hidden_playlists">Nakatago</string>
-    <string name="own_show_playlist">Ipakita ang playlist na ito</string>
     <string name="own_files_on_device">Mga file sa device na ito</string>
     <string name="own_list_empty">Wala pa rito</string>
     <string name="own_list_empty_offline">Walang na-download mula sa listahang ito</string>
@@ -694,9 +691,13 @@
     <string name="network_unavailable">Hindi available ang network</string>
     <string name="history_recent">Kamakailan</string>
     <string name="history_most_played">Pinakapinakinggan</string>
-    <string name="history_queues">Mga queue</string>
+    <string name="history_removed">Inalis</string>
+    <string name="history_removed_empty">Walang inalis sa nakalipas na 30 araw</string>
+    <string name="history_playlists_empty">Walang na-delete na playlist sa nakalipas na 30 araw</string>
+    <string name="menu_hide">Itago</string>
+    <string name="menu_show">Ipakita</string>
+    <string name="bar_continue">Ituloy</string>
     <string name="history_empty">Wala pang napapakinggan</string>
-    <string name="queue_save_as_playlist">I-save ang queue bilang playlist</string>
     <string name="shorts_empty">Wala pa ring Shorts. Galing ang mga ito sa mga channel na sinusundan mo o sa mga video na na-like mo.</string>
     <string name="account_connection">YouTube at YT Music</string>
     <string name="account_not_connected">Mag-sign in para makita ang iyong mga rekomendasyon at i-import ang iyong mga like at playlist.</string>
@@ -731,4 +732,7 @@
         <item quantity="one">%1$d video</item>
         <item quantity="other">%1$d na video</item>
     </plurals>
+    <string name="queue_save_as_playlist">I-save ang queue bilang playlist</string>
+    <string name="menu_search_lyrics">Hanapin ang lyrics</string>
+    <string name="yt_playlist_queue_empty">Walang YouTube video sa queue</string>
 </resources>

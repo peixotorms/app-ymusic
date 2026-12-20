@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Uložiť playlist</string>
     <string name="playlist_saved">Uložené do knižnice</string>
     <string name="menu_add_to_playlist">Pridať do playlistu</string>
-    <string name="yt_playlist_queue_empty">V rade nie sú žiadne videá z YouTube</string>
     <string name="cd_add_to_playlist">Pridať do playlistu</string>
     <string name="cd_share">Zdieľať</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -517,10 +516,7 @@
     <string name="sound_eq_hint">Potiahnutím posúvačov upravíte zvuk</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Rady, ktoré prehráte, sa zobrazia tu, aby ste mohli pokračovať tam, kde ste skončili.</string>
     <string name="menu_play_from_beginning">Prehrať od začiatku</string>
-    <string name="play_again_resume">Pokračovať</string>
-    <string name="play_again_resume_at">Pokračovať od %1$s</string>
     <string name="play_again_track_of">%1$d z %2$d</string>
     <string name="video_details">Podrobnosti o videu a komentáre</string>
     <string name="video_details_description">Popis</string>
@@ -564,7 +560,6 @@
     <string name="cookie_unlock_sign_out_title">Odhlásiť sa?</string>
     <string name="cookie_unlock_sign_out_body">Týmto odstránite uložené prihlásenie z tohto počítača. Ak sa chcete znova prihlásiť, naskenujte QR kód aplikáciou YMusic.</string>
     <string name="menu_details_comments">Podrobnosti a komentáre</string>
-    <string name="menu_search_lyrics">Vyhľadať text piesne</string>
     <string name="menu_speed_pitch">Rýchlosť a výška tónu</string>
     <string name="link_open_failed">Nedá sa otvoriť: %1$s</string>
     <string name="sort_manual">Ručne</string>
@@ -699,13 +694,15 @@
     <string name="mode_tab_downloads">Stiahnuté</string>
     <string name="mode_tab_history">História</string>
     <string name="own_liked_music">Obľúbená hudba</string>
-    <string name="own_kids">Deti</string>
+    <string name="own_kids_music">Detská hudba</string>
+    <string name="own_kids_videos">Detské videá</string>
+    <string name="own_add_to">Pridať do: %1$s</string>
+    <string name="own_remove_confirm">Odstrániť z: %1$s?</string>
     <string name="own_add_to_kids">Pridať do Detí</string>
     <string name="own_remove_from_kids">Odstrániť z Detí</string>
     <string name="own_added_to">Pridané do: %1$s</string>
     <string name="own_removed_from">Odstránené z: %1$s</string>
     <string name="own_hidden_playlists">Skryté</string>
-    <string name="own_show_playlist">Zobraziť tento playlist</string>
     <string name="own_files_on_device">Súbory v tomto zariadení</string>
     <string name="own_list_empty">Zatiaľ nič</string>
     <string name="own_list_empty_offline">Nič z tohto zoznamu nie je stiahnuté</string>
@@ -720,9 +717,13 @@
     <string name="network_unavailable">Sieť nie je dostupná</string>
     <string name="history_recent">Nedávne</string>
     <string name="history_most_played">Najčastejšie prehrávané</string>
-    <string name="history_queues">Rady</string>
+    <string name="history_removed">Odstránené</string>
+    <string name="history_removed_empty">Za posledných 30 dní nebolo nič odstránené</string>
+    <string name="history_playlists_empty">Za posledných 30 dní nebol odstránený žiadny playlist</string>
+    <string name="menu_hide">Skryť</string>
+    <string name="menu_show">Zobraziť</string>
+    <string name="bar_continue">Pokračovať</string>
     <string name="history_empty">Zatiaľ nič neprehrané</string>
-    <string name="queue_save_as_playlist">Uložiť rad ako playlist</string>
     <string name="shorts_empty">Zatiaľ žiadne Shorts. Pochádzajú z kanálov, ktoré sledujete, alebo z videí, ktoré sa vám páčili.</string>
     <string name="account_connection">YouTube a YT Music</string>
     <string name="account_not_connected">Prihláste sa, aby ste videli odporúčania a mohli importovať obľúbené položky a playlisty.</string>
@@ -759,4 +760,7 @@
         <item quantity="many">%1$d videa</item>
         <item quantity="other">%1$d videí</item>
     </plurals>
+    <string name="queue_save_as_playlist">Uložiť rad ako playlist</string>
+    <string name="menu_search_lyrics">Vyhľadať text piesne</string>
+    <string name="yt_playlist_queue_empty">V rade nie sú žiadne videá z YouTube</string>
 </resources>

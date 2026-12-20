@@ -37,7 +37,8 @@ import io.ymusic.ui.resources.mode_tab_downloads
 import io.ymusic.ui.resources.mode_tab_history
 import io.ymusic.ui.resources.mode_tab_new
 import io.ymusic.ui.resources.own_files_on_device
-import io.ymusic.ui.resources.own_kids
+import io.ymusic.ui.resources.own_kids_music
+import io.ymusic.ui.resources.own_kids_videos
 import io.ymusic.ui.resources.own_liked_music
 import io.ymusic.ui.resources.playlist_recent_play
 import io.ymusic.ui.resources.playlist_top_tracks
@@ -208,7 +209,7 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
 
     private suspend fun ownListName(list: OwnList): String = when (list.kind) {
         OwnListKind.Liked -> getString(if (list.mode == AppMode.Music) Res.string.own_liked_music else Res.string.account_liked_videos)
-        OwnListKind.Kids -> getString(Res.string.own_kids)
+        OwnListKind.Kids -> getString(if (list.mode == AppMode.Music) Res.string.own_kids_music else Res.string.own_kids_videos)
         OwnListKind.Playlist -> list.name
     }
 
@@ -232,7 +233,7 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
         } else {
             val store = graph.ownLibrary ?: return emptyList()
             val listId = containerId.removePrefix(OWN_LIST_PREFIX)
-            store.list(listId, mode)?.let { mode = it.mode }
+            store.list(listId)?.let { mode = it.mode }
             store.items(listId).map { it.toFeedItem() }
         }
         if (!graph.offline.value.chosen) return videos

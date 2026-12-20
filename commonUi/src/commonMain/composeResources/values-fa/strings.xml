@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">ذخیره لیست پخش</string>
     <string name="playlist_saved">در کتابخانه شما ذخیره شد</string>
     <string name="menu_add_to_playlist">افزودن به لیست پخش</string>
-    <string name="yt_playlist_queue_empty">صف هیچ ویدیوی YouTube ندارد</string>
     <string name="cd_add_to_playlist">افزودن به لیست پخش</string>
     <string name="cd_share">اشتراک‌گذاری</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -499,10 +498,7 @@
     <string name="sound_eq_hint">برای تنظیم صدا یک اسلایدر را بکشید</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">صف‌هایی که پخش می‌کنید اینجا نمایش داده می‌شوند تا بتوانید از همان جایی که ماندید ادامه دهید.</string>
     <string name="menu_play_from_beginning">پخش از ابتدا</string>
-    <string name="play_again_resume">ادامه</string>
-    <string name="play_again_resume_at">ادامه از %1$s</string>
     <string name="play_again_track_of">%1$d از %2$d</string>
     <string name="video_details">جزئیات ویدیو و نظرات</string>
     <string name="video_details_description">توضیحات</string>
@@ -546,7 +542,6 @@
     <string name="cookie_unlock_sign_out_title">از حساب خارج می‌شوید؟</string>
     <string name="cookie_unlock_sign_out_body">با این کار ورود ذخیره‌شده از این رایانه حذف می‌شود. برای ورود دوباره، کد QR را با برنامه YMusic اسکن کنید.</string>
     <string name="menu_details_comments">جزئیات و نظرات</string>
-    <string name="menu_search_lyrics">جستجوی متن آهنگ</string>
     <string name="menu_speed_pitch">سرعت و زیر و بمی</string>
     <string name="link_open_failed">باز نمی‌شود: %1$s</string>
     <string name="sort_manual">دستی</string>
@@ -673,13 +668,15 @@
     <string name="mode_tab_downloads">دانلودها</string>
     <string name="mode_tab_history">تاریخچه</string>
     <string name="own_liked_music">موسیقی پسندیده‌شده</string>
-    <string name="own_kids">کودکان</string>
+    <string name="own_kids_music">موسیقی کودکان</string>
+    <string name="own_kids_videos">ویدیوهای کودکان</string>
+    <string name="own_add_to">افزودن به %1$s</string>
+    <string name="own_remove_confirm">از %1$s حذف شود؟</string>
     <string name="own_add_to_kids">افزودن به کودکان</string>
     <string name="own_remove_from_kids">حذف از کودکان</string>
     <string name="own_added_to">به %1$s اضافه شد</string>
     <string name="own_removed_from">از %1$s حذف شد</string>
     <string name="own_hidden_playlists">پنهان</string>
-    <string name="own_show_playlist">نمایش این لیست پخش</string>
     <string name="own_files_on_device">فایل‌های این دستگاه</string>
     <string name="own_list_empty">هنوز چیزی اینجا نیست</string>
     <string name="own_list_empty_offline">چیزی از این فهرست دانلود نشده است</string>
@@ -694,9 +691,13 @@
     <string name="network_unavailable">شبکه در دسترس نیست</string>
     <string name="history_recent">اخیر</string>
     <string name="history_most_played">پُرپخش‌ترین</string>
-    <string name="history_queues">صف‌ها</string>
+    <string name="history_removed">حذف‌شده‌ها</string>
+    <string name="history_removed_empty">در ۳۰ روز گذشته چیزی حذف نشده است</string>
+    <string name="history_playlists_empty">در ۳۰ روز گذشته هیچ فهرست پخشی حذف نشده است</string>
+    <string name="menu_hide">پنهان کردن</string>
+    <string name="menu_show">نمایش</string>
+    <string name="bar_continue">ادامه</string>
     <string name="history_empty">هنوز چیزی پخش نشده است</string>
-    <string name="queue_save_as_playlist">ذخیره صف به‌عنوان لیست پخش</string>
     <string name="shorts_empty">هنوز Shorts ای نیست. از کانال‌هایی که دنبال می‌کنید یا ویدیوهایی که پسندیده‌اید می‌آیند.</string>
     <string name="account_connection">YouTube و YT Music</string>
     <string name="account_not_connected">برای دیدن پیشنهادها و وارد کردن پسندها و لیست‌های پخش، وارد شوید.</string>
@@ -731,4 +732,7 @@
         <item quantity="one">%1$d ویدیو</item>
         <item quantity="other">%1$d ویدیو</item>
     </plurals>
+    <string name="queue_save_as_playlist">ذخیره صف به‌عنوان لیست پخش</string>
+    <string name="menu_search_lyrics">جستجوی متن آهنگ</string>
+    <string name="yt_playlist_queue_empty">صف هیچ ویدیوی YouTube ندارد</string>
 </resources>

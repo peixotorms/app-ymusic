@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">ධාවන ලැයිස්තුව සුරකින්න</string>
     <string name="playlist_saved">ඔබගේ පුස්තකාලයට සුරකින ලදී</string>
     <string name="menu_add_to_playlist">ධාවන ලැයිස්තුවට එක් කරන්න</string>
-    <string name="yt_playlist_queue_empty">පෝලිමේ YouTube වීඩියෝ නැත</string>
     <string name="cd_add_to_playlist">ධාවන ලැයිස්තුවට එක් කරන්න</string>
     <string name="cd_share">බෙදා ගන්න</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -499,10 +498,7 @@
     <string name="sound_eq_hint">ශබ්දය හැඩගැන්වීමට ෆේඩරයක් අදින්න</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">ඔබ වාදනය කරන පෝලිම් මෙහි පෙන්වයි, එබැවින් ඔබ නැවැත්වූ තැන සිට දිගටම කරගෙන යා හැක.</string>
     <string name="menu_play_from_beginning">මුල සිට වාදනය කරන්න</string>
-    <string name="play_again_resume">නැවත අරඹන්න</string>
-    <string name="play_again_resume_at">%1$s සිට නැවත අරඹන්න</string>
     <string name="play_again_track_of">%2$d න් %1$d</string>
     <string name="video_details">වීඩියෝ විස්තර සහ අදහස්</string>
     <string name="video_details_description">විස්තරය</string>
@@ -546,7 +542,6 @@
     <string name="cookie_unlock_sign_out_title">වරන්නද?</string>
     <string name="cookie_unlock_sign_out_body">මෙය සුරැකි පුරනය මෙම පරිගණකයෙන් ඉවත් කරයි. නැවත පුරනය වීමට, YMusic යෙදුමෙන් QR කේතය ස්කෑන් කරන්න.</string>
     <string name="menu_details_comments">විස්තර සහ අදහස්</string>
-    <string name="menu_search_lyrics">ගී පද සොයන්න</string>
     <string name="menu_speed_pitch">වේගය සහ තාරතාව</string>
     <string name="link_open_failed">විවෘත කළ නොහැක: %1$s</string>
     <string name="sort_manual">අතින්</string>
@@ -673,13 +668,15 @@
     <string name="mode_tab_downloads">බාගැනීම්</string>
     <string name="mode_tab_history">ඉතිහාසය</string>
     <string name="own_liked_music">කැමති ගීත</string>
-    <string name="own_kids">ළමා</string>
+    <string name="own_kids_music">ළමා සංගීතය</string>
+    <string name="own_kids_videos">ළමා වීඩියෝ</string>
+    <string name="own_add_to">%1$s වෙත එක් කරන්න</string>
+    <string name="own_remove_confirm">%1$s වෙතින් ඉවත් කරන්නද?</string>
     <string name="own_add_to_kids">ළමා වෙත එක් කරන්න</string>
     <string name="own_remove_from_kids">ළමා වෙතින් ඉවත් කරන්න</string>
     <string name="own_added_to">%1$s වෙත එක් කරන ලදී</string>
     <string name="own_removed_from">%1$s වෙතින් ඉවත් කරන ලදී</string>
     <string name="own_hidden_playlists">සඟවන ලද</string>
-    <string name="own_show_playlist">මෙම ධාවන ලැයිස්තුව පෙන්වන්න</string>
     <string name="own_files_on_device">මෙම උපාංගයේ ගොනු</string>
     <string name="own_list_empty">තවම කිසිවක් නැත</string>
     <string name="own_list_empty_offline">මෙම ලැයිස්තුවේ කිසිවක් බාගෙන නැත</string>
@@ -694,9 +691,13 @@
     <string name="network_unavailable">ජාලය ලබා ගත නොහැක</string>
     <string name="history_recent">මෑත</string>
     <string name="history_most_played">වැඩියෙන් වාදනය කළ</string>
-    <string name="history_queues">පෝලිම්</string>
+    <string name="history_removed">ඉවත් කළ</string>
+    <string name="history_removed_empty">පසුගිය දින 30 තුළ කිසිවක් ඉවත් කර නැත</string>
+    <string name="history_playlists_empty">පසුගිය දින 30 තුළ කිසිදු ධාවන ලැයිස්තුවක් මකා නැත</string>
+    <string name="menu_hide">සඟවන්න</string>
+    <string name="menu_show">පෙන්වන්න</string>
+    <string name="bar_continue">දිගටම කරගෙන යන්න</string>
     <string name="history_empty">තවම කිසිවක් වාදනය කර නැත</string>
-    <string name="queue_save_as_playlist">පෝලිම ධාවන ලැයිස්තුවක් ලෙස සුරකින්න</string>
     <string name="shorts_empty">තවම Shorts නැත. ඒවා ඔබ අනුගමනය කරන නාලිකාවලින් හෝ ඔබ කැමති වූ වීඩියෝවලින් පැමිණේ.</string>
     <string name="account_connection">YouTube සහ YT Music</string>
     <string name="account_not_connected">නිර්දේශ බැලීමට සහ ඔබේ කැමති දේ හා ධාවන ලැයිස්තු ආයාත කිරීමට පිවිසෙන්න.</string>
@@ -731,4 +732,7 @@
         <item quantity="one">%1$d වීඩියෝ</item>
         <item quantity="other">%1$d වීඩියෝ</item>
     </plurals>
+    <string name="queue_save_as_playlist">පෝලිම ධාවන ලැයිස්තුවක් ලෙස සුරකින්න</string>
+    <string name="menu_search_lyrics">ගී පද සොයන්න</string>
+    <string name="yt_playlist_queue_empty">පෝලිමේ YouTube වීඩියෝ නැත</string>
 </resources>

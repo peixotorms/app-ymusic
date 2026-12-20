@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Pleylisti yadda saxla</string>
     <string name="playlist_saved">Kitabxananızda saxlandı</string>
     <string name="menu_add_to_playlist">Pleylistə əlavə et</string>
-    <string name="yt_playlist_queue_empty">Növbədə YouTube videosu yoxdur</string>
     <string name="cd_add_to_playlist">Pleylistə əlavə et</string>
     <string name="cd_share">Paylaş</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -499,10 +498,7 @@
     <string name="sound_eq_hint">Səsi formalaşdırmaq üçün sürgünü sürüşdürün</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Oxutduğunuz növbələr burada görünür ki, qaldığınız yerdən davam edə biləsiniz.</string>
     <string name="menu_play_from_beginning">Əvvəldən oxut</string>
-    <string name="play_again_resume">Davam et</string>
-    <string name="play_again_resume_at">%1$s-dən davam et</string>
     <string name="play_again_track_of">%1$d / %2$d</string>
     <string name="video_details">Video təfərrüatları və şərhlər</string>
     <string name="video_details_description">Təsvir</string>
@@ -546,7 +542,6 @@
     <string name="cookie_unlock_sign_out_title">Çıxış edilsin?</string>
     <string name="cookie_unlock_sign_out_body">Bu, saxlanılmış girişi bu kompüterdən silir. Yenidən daxil olmaq üçün QR kodu YMusic tətbiqi ilə skan edin.</string>
     <string name="menu_details_comments">Təfərrüatlar və şərhlər</string>
-    <string name="menu_search_lyrics">Mahnı sözlərini axtar</string>
     <string name="menu_speed_pitch">Sürət və ton</string>
     <string name="link_open_failed">Açmaq mümkün olmadı: %1$s</string>
     <string name="sort_manual">Əl ilə</string>
@@ -673,13 +668,15 @@
     <string name="mode_tab_downloads">Yükləmələr</string>
     <string name="mode_tab_history">Tarixçə</string>
     <string name="own_liked_music">Bəyənilən musiqi</string>
-    <string name="own_kids">Uşaqlar</string>
+    <string name="own_kids_music">Uşaq musiqisi</string>
+    <string name="own_kids_videos">Uşaq videoları</string>
+    <string name="own_add_to">%1$s-ə əlavə et</string>
+    <string name="own_remove_confirm">%1$s-dən silinsin?</string>
     <string name="own_add_to_kids">Uşaqlara əlavə et</string>
     <string name="own_remove_from_kids">Uşaqlardan sil</string>
     <string name="own_added_to">%1$s-ə əlavə edildi</string>
     <string name="own_removed_from">%1$s-dən silindi</string>
     <string name="own_hidden_playlists">Gizlədilmiş</string>
-    <string name="own_show_playlist">Bu pleylisti göstər</string>
     <string name="own_files_on_device">Bu cihazdakı fayllar</string>
     <string name="own_list_empty">Hələ burada heç nə yoxdur</string>
     <string name="own_list_empty_offline">Bu siyahıdan heç nə yüklənməyib</string>
@@ -694,9 +691,13 @@
     <string name="network_unavailable">Şəbəkə əlçatan deyil</string>
     <string name="history_recent">Son</string>
     <string name="history_most_played">Ən çox oxunan</string>
-    <string name="history_queues">Növbələr</string>
+    <string name="history_removed">Silinənlər</string>
+    <string name="history_removed_empty">Son 30 gündə heç nə silinməyib</string>
+    <string name="history_playlists_empty">Son 30 gündə heç bir pleylist silinməyib</string>
+    <string name="menu_hide">Gizlət</string>
+    <string name="menu_show">Göstər</string>
+    <string name="bar_continue">Davam et</string>
     <string name="history_empty">Hələ heç nə oxunmayıb</string>
-    <string name="queue_save_as_playlist">Növbəni pleylist kimi saxla</string>
     <string name="shorts_empty">Hələ Shorts yoxdur. Onlar izlədiyiniz kanallardan və bəyəndiyiniz videolardan gəlir.</string>
     <string name="account_connection">YouTube və YT Music</string>
     <string name="account_not_connected">Tövsiyələrinizi görmək və bəyənmələrinizi və pleylistlərinizi idxal etmək üçün daxil olun.</string>
@@ -731,4 +732,7 @@
         <item quantity="one">%1$d video</item>
         <item quantity="other">%1$d video</item>
     </plurals>
+    <string name="queue_save_as_playlist">Növbəni pleylist kimi saxla</string>
+    <string name="menu_search_lyrics">Mahnı sözlərini axtar</string>
+    <string name="yt_playlist_queue_empty">Növbədə YouTube videosu yoxdur</string>
 </resources>

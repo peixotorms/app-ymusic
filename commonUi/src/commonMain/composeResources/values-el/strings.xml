@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Αποθήκευση λίστας αναπαραγωγής</string>
     <string name="playlist_saved">Αποθηκεύτηκε στη βιβλιοθήκη σας</string>
     <string name="menu_add_to_playlist">Προσθήκη σε λίστα αναπαραγωγής</string>
-    <string name="yt_playlist_queue_empty">Η ουρά δεν περιέχει βίντεο του YouTube</string>
     <string name="cd_add_to_playlist">Προσθήκη σε λίστα αναπαραγωγής</string>
     <string name="cd_share">Κοινοποίηση</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -499,10 +498,7 @@
     <string name="sound_eq_hint">Σύρετε έναν ρυθμιστή για να διαμορφώσετε τον ήχο</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Οι ουρές που παίζετε εμφανίζονται εδώ, ώστε να συνεχίσετε από εκεί που σταματήσατε.</string>
     <string name="menu_play_from_beginning">Αναπαραγωγή από την αρχή</string>
-    <string name="play_again_resume">Συνέχεια</string>
-    <string name="play_again_resume_at">Συνέχεια από %1$s</string>
     <string name="play_again_track_of">%1$d από %2$d</string>
     <string name="video_details">Λεπτομέρειες βίντεο και σχόλια</string>
     <string name="video_details_description">Περιγραφή</string>
@@ -546,7 +542,6 @@
     <string name="cookie_unlock_sign_out_title">Αποσύνδεση;</string>
     <string name="cookie_unlock_sign_out_body">Η αποθηκευμένη σύνδεση θα αφαιρεθεί από αυτόν τον υπολογιστή. Για να συνδεθείτε ξανά, σαρώστε τον κωδικό QR με την εφαρμογή YMusic.</string>
     <string name="menu_details_comments">Λεπτομέρειες και σχόλια</string>
-    <string name="menu_search_lyrics">Αναζήτηση στίχων</string>
     <string name="menu_speed_pitch">Ταχύτητα και τονικότητα</string>
     <string name="link_open_failed">Δεν είναι δυνατό το άνοιγμα: %1$s</string>
     <string name="sort_manual">Χειροκίνητα</string>
@@ -673,13 +668,15 @@
     <string name="mode_tab_downloads">Λήψεις</string>
     <string name="mode_tab_history">Ιστορικό</string>
     <string name="own_liked_music">Μουσική με like</string>
-    <string name="own_kids">Παιδικά</string>
+    <string name="own_kids_music">Παιδική μουσική</string>
+    <string name="own_kids_videos">Παιδικά βίντεο</string>
+    <string name="own_add_to">Προσθήκη στο %1$s</string>
+    <string name="own_remove_confirm">Αφαίρεση από το %1$s;</string>
     <string name="own_add_to_kids">Προσθήκη στα Παιδικά</string>
     <string name="own_remove_from_kids">Αφαίρεση από τα Παιδικά</string>
     <string name="own_added_to">Προστέθηκε στο %1$s</string>
     <string name="own_removed_from">Αφαιρέθηκε από το %1$s</string>
     <string name="own_hidden_playlists">Κρυφές</string>
-    <string name="own_show_playlist">Εμφάνιση αυτής της λίστας</string>
     <string name="own_files_on_device">Αρχεία σε αυτή τη συσκευή</string>
     <string name="own_list_empty">Δεν υπάρχει τίποτα εδώ ακόμα</string>
     <string name="own_list_empty_offline">Δεν έχει ληφθεί κανένα στοιχείο από αυτή τη λίστα</string>
@@ -694,9 +691,13 @@
     <string name="network_unavailable">Το δίκτυο δεν είναι διαθέσιμο</string>
     <string name="history_recent">Πρόσφατα</string>
     <string name="history_most_played">Περισσότερο παιγμένα</string>
-    <string name="history_queues">Ουρές</string>
+    <string name="history_removed">Αφαιρεμένα</string>
+    <string name="history_removed_empty">Δεν αφαιρέθηκε τίποτα τις τελευταίες 30 ημέρες</string>
+    <string name="history_playlists_empty">Δεν διαγράφηκε καμία λίστα τις τελευταίες 30 ημέρες</string>
+    <string name="menu_hide">Απόκρυψη</string>
+    <string name="menu_show">Εμφάνιση</string>
+    <string name="bar_continue">Συνέχεια</string>
     <string name="history_empty">Δεν έχει παιχτεί τίποτα ακόμα</string>
-    <string name="queue_save_as_playlist">Αποθήκευση ουράς ως λίστα αναπαραγωγής</string>
     <string name="shorts_empty">Δεν υπάρχουν Shorts ακόμα. Προέρχονται από τα κανάλια που ακολουθείτε ή από βίντεο που έχετε κάνει like.</string>
     <string name="account_connection">YouTube και YT Music</string>
     <string name="account_not_connected">Συνδεθείτε για να δείτε τις προτάσεις σας και για να εισαγάγετε τα likes και τις λίστες αναπαραγωγής σας.</string>
@@ -731,4 +732,7 @@
         <item quantity="one">%1$d βίντεο</item>
         <item quantity="other">%1$d βίντεο</item>
     </plurals>
+    <string name="queue_save_as_playlist">Αποθήκευση ουράς ως λίστα αναπαραγωγής</string>
+    <string name="menu_search_lyrics">Αναζήτηση στίχων</string>
+    <string name="yt_playlist_queue_empty">Η ουρά δεν περιέχει βίντεο του YouTube</string>
 </resources>

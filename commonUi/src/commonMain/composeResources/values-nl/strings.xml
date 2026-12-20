@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Afspeellijst opslaan</string>
     <string name="playlist_saved">Opgeslagen in je bibliotheek</string>
     <string name="menu_add_to_playlist">Toevoegen aan afspeellijst</string>
-    <string name="yt_playlist_queue_empty">De wachtrij bevat geen YouTube-video's</string>
     <string name="cd_add_to_playlist">Toevoegen aan afspeellijst</string>
     <string name="cd_share">Delen</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -499,10 +498,7 @@
     <string name="sound_eq_hint">Versleep een schuif om het geluid te vormen</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Wachtrijen die je afspeelt verschijnen hier, zodat je verder kunt waar je gebleven was.</string>
     <string name="menu_play_from_beginning">Vanaf het begin afspelen</string>
-    <string name="play_again_resume">Hervatten</string>
-    <string name="play_again_resume_at">Hervatten vanaf %1$s</string>
     <string name="play_again_track_of">%1$d van %2$d</string>
     <string name="video_details">Videodetails en reacties</string>
     <string name="video_details_description">Beschrijving</string>
@@ -546,7 +542,6 @@
     <string name="cookie_unlock_sign_out_title">Uitloggen?</string>
     <string name="cookie_unlock_sign_out_body">Hiermee worden de opgeslagen inloggegevens van deze computer verwijderd. Scan de QR-code met de YMusic-app om opnieuw in te loggen.</string>
     <string name="menu_details_comments">Details en reacties</string>
-    <string name="menu_search_lyrics">Songtekst zoeken</string>
     <string name="menu_speed_pitch">Snelheid en toonhoogte</string>
     <string name="link_open_failed">Kan niet openen: %1$s</string>
     <string name="sort_manual">Handmatig</string>
@@ -673,13 +668,15 @@
     <string name="mode_tab_downloads">Downloads</string>
     <string name="mode_tab_history">Geschiedenis</string>
     <string name="own_liked_music">Gelikte muziek</string>
-    <string name="own_kids">Kinderen</string>
+    <string name="own_kids_music">Kindermuziek</string>
+    <string name="own_kids_videos">Kindervideo's</string>
+    <string name="own_add_to">Toevoegen aan %1$s</string>
+    <string name="own_remove_confirm">Verwijderen uit %1$s?</string>
     <string name="own_add_to_kids">Toevoegen aan Kinderen</string>
     <string name="own_remove_from_kids">Verwijderen uit Kinderen</string>
     <string name="own_added_to">Toegevoegd aan %1$s</string>
     <string name="own_removed_from">Verwijderd uit %1$s</string>
     <string name="own_hidden_playlists">Verborgen</string>
-    <string name="own_show_playlist">Deze afspeellijst tonen</string>
     <string name="own_files_on_device">Bestanden op dit apparaat</string>
     <string name="own_list_empty">Nog niets hier</string>
     <string name="own_list_empty_offline">Niets uit deze lijst is gedownload</string>
@@ -694,9 +691,13 @@
     <string name="network_unavailable">Geen netwerk beschikbaar</string>
     <string name="history_recent">Recent</string>
     <string name="history_most_played">Meest afgespeeld</string>
-    <string name="history_queues">Wachtrijen</string>
+    <string name="history_removed">Verwijderd</string>
+    <string name="history_removed_empty">In de afgelopen 30 dagen is er niets verwijderd</string>
+    <string name="history_playlists_empty">In de afgelopen 30 dagen is er geen playlist verwijderd</string>
+    <string name="menu_hide">Verbergen</string>
+    <string name="menu_show">Tonen</string>
+    <string name="bar_continue">Doorgaan</string>
     <string name="history_empty">Nog niets afgespeeld</string>
-    <string name="queue_save_as_playlist">Wachtrij opslaan als afspeellijst</string>
     <string name="shorts_empty">Nog geen Shorts. Ze komen van de kanalen die je volgt of van video's die je hebt geliket.</string>
     <string name="account_connection">YouTube en YT Music</string>
     <string name="account_not_connected">Log in om je aanbevelingen te zien en je likes en afspeellijsten te importeren.</string>
@@ -731,4 +732,7 @@
         <item quantity="one">%1$d video</item>
         <item quantity="other">%1$d video's</item>
     </plurals>
+    <string name="queue_save_as_playlist">Wachtrij opslaan als afspeellijst</string>
+    <string name="menu_search_lyrics">Songtekst zoeken</string>
+    <string name="yt_playlist_queue_empty">De wachtrij bevat geen YouTube-video's</string>
 </resources>

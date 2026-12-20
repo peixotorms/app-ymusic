@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Salva playlist</string>
     <string name="playlist_saved">Salvata nella tua libreria</string>
     <string name="menu_add_to_playlist">Aggiungi a playlist</string>
-    <string name="yt_playlist_queue_empty">La coda non contiene video di YouTube</string>
     <string name="cd_add_to_playlist">Aggiungi a playlist</string>
     <string name="cd_share">Condividi</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -508,10 +507,7 @@
     <string name="sound_eq_hint">Trascina un cursore per modellare il suono</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Le code che riproduci appaiono qui, così puoi riprendere da dove avevi lasciato.</string>
     <string name="menu_play_from_beginning">Riproduci dall'inizio</string>
-    <string name="play_again_resume">Riprendi</string>
-    <string name="play_again_resume_at">Riprendi da %1$s</string>
     <string name="play_again_track_of">%1$d di %2$d</string>
     <string name="video_details">Dettagli del video e commenti</string>
     <string name="video_details_description">Descrizione</string>
@@ -555,7 +551,6 @@
     <string name="cookie_unlock_sign_out_title">Uscire dall'account?</string>
     <string name="cookie_unlock_sign_out_body">L'accesso salvato verrà rimosso da questo computer. Per accedere di nuovo, scansiona il codice QR con l'app YMusic.</string>
     <string name="menu_details_comments">Dettagli e commenti</string>
-    <string name="menu_search_lyrics">Cerca il testo</string>
     <string name="menu_speed_pitch">Velocità e intonazione</string>
     <string name="link_open_failed">Impossibile aprire: %1$s</string>
     <string name="sort_manual">Manuale</string>
@@ -686,13 +681,15 @@
     <string name="mode_tab_downloads">Download</string>
     <string name="mode_tab_history">Cronologia</string>
     <string name="own_liked_music">Musica che ti piace</string>
-    <string name="own_kids">Bambini</string>
+    <string name="own_kids_music">Musica per bambini</string>
+    <string name="own_kids_videos">Video per bambini</string>
+    <string name="own_add_to">Aggiungi a %1$s</string>
+    <string name="own_remove_confirm">Rimuovere da %1$s?</string>
     <string name="own_add_to_kids">Aggiungi a Bambini</string>
     <string name="own_remove_from_kids">Rimuovi da Bambini</string>
     <string name="own_added_to">Aggiunto a %1$s</string>
     <string name="own_removed_from">Rimosso da %1$s</string>
     <string name="own_hidden_playlists">Nascoste</string>
-    <string name="own_show_playlist">Mostra questa playlist</string>
     <string name="own_files_on_device">File su questo dispositivo</string>
     <string name="own_list_empty">Non c'è ancora niente</string>
     <string name="own_list_empty_offline">Nessun elemento di questa lista è scaricato</string>
@@ -707,9 +704,13 @@
     <string name="network_unavailable">Rete non disponibile</string>
     <string name="history_recent">Recenti</string>
     <string name="history_most_played">Più riprodotti</string>
-    <string name="history_queues">Code</string>
+    <string name="history_removed">Rimossi</string>
+    <string name="history_removed_empty">Non è stato rimosso nulla negli ultimi 30 giorni</string>
+    <string name="history_playlists_empty">Nessuna playlist eliminata negli ultimi 30 giorni</string>
+    <string name="menu_hide">Nascondi</string>
+    <string name="menu_show">Mostra</string>
+    <string name="bar_continue">Continua</string>
     <string name="history_empty">Nessun brano riprodotto finora</string>
-    <string name="queue_save_as_playlist">Salva coda come playlist</string>
     <string name="shorts_empty">Nessuno Shorts per ora. Arrivano dai canali che segui o dai video che ti sono piaciuti.</string>
     <string name="account_connection">YouTube e YT Music</string>
     <string name="account_not_connected">Accedi per vedere i consigli e importare i tuoi mi piace e le playlist.</string>
@@ -745,4 +746,7 @@
         <item quantity="many">%1$d video</item>
         <item quantity="other">%1$d video</item>
     </plurals>
+    <string name="queue_save_as_playlist">Salva coda come playlist</string>
+    <string name="menu_search_lyrics">Cerca il testo</string>
+    <string name="yt_playlist_queue_empty">La coda non contiene video di YouTube</string>
 </resources>

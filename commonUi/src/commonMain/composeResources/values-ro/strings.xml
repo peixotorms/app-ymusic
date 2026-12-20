@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Salvează playlistul</string>
     <string name="playlist_saved">Salvat în biblioteca ta</string>
     <string name="menu_add_to_playlist">Adaugă în playlist</string>
-    <string name="yt_playlist_queue_empty">Coada nu conține videoclipuri YouTube</string>
     <string name="cd_add_to_playlist">Adaugă în playlist</string>
     <string name="cd_share">Distribuie</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -508,10 +507,7 @@
     <string name="sound_eq_hint">Trage un cursor pentru a modela sunetul</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Cozile pe care le redai apar aici, ca să poți continua de unde ai rămas.</string>
     <string name="menu_play_from_beginning">Redă de la început</string>
-    <string name="play_again_resume">Reia</string>
-    <string name="play_again_resume_at">Reia de la %1$s</string>
     <string name="play_again_track_of">%1$d din %2$d</string>
     <string name="video_details">Detalii videoclip și comentarii</string>
     <string name="video_details_description">Descriere</string>
@@ -555,7 +551,6 @@
     <string name="cookie_unlock_sign_out_title">Te deconectezi?</string>
     <string name="cookie_unlock_sign_out_body">Conectarea salvată va fi eliminată de pe acest computer. Pentru a te conecta din nou, scanează codul QR cu aplicația YMusic.</string>
     <string name="menu_details_comments">Detalii și comentarii</string>
-    <string name="menu_search_lyrics">Caută versurile</string>
     <string name="menu_speed_pitch">Viteză și tonalitate</string>
     <string name="link_open_failed">Nu se poate deschide: %1$s</string>
     <string name="sort_manual">Manual</string>
@@ -686,13 +681,15 @@
     <string name="mode_tab_downloads">Descărcări</string>
     <string name="mode_tab_history">Istoric</string>
     <string name="own_liked_music">Muzică apreciată</string>
-    <string name="own_kids">Copii</string>
+    <string name="own_kids_music">Muzică pentru copii</string>
+    <string name="own_kids_videos">Videoclipuri pentru copii</string>
+    <string name="own_add_to">Adaugă în %1$s</string>
+    <string name="own_remove_confirm">Elimini din %1$s?</string>
     <string name="own_add_to_kids">Adaugă la Copii</string>
     <string name="own_remove_from_kids">Elimină din Copii</string>
     <string name="own_added_to">Adăugat în %1$s</string>
     <string name="own_removed_from">Eliminat din %1$s</string>
     <string name="own_hidden_playlists">Ascunse</string>
-    <string name="own_show_playlist">Arată această playlist</string>
     <string name="own_files_on_device">Fișiere de pe acest dispozitiv</string>
     <string name="own_list_empty">Nimic aici încă</string>
     <string name="own_list_empty_offline">Nimic din această listă nu este descărcat</string>
@@ -707,9 +704,13 @@
     <string name="network_unavailable">Rețea indisponibilă</string>
     <string name="history_recent">Recente</string>
     <string name="history_most_played">Cele mai redate</string>
-    <string name="history_queues">Cozi</string>
+    <string name="history_removed">Eliminate</string>
+    <string name="history_removed_empty">Nu s-a eliminat nimic în ultimele 30 de zile</string>
+    <string name="history_playlists_empty">Niciun playlist nu a fost șters în ultimele 30 de zile</string>
+    <string name="menu_hide">Ascunde</string>
+    <string name="menu_show">Afișează</string>
+    <string name="bar_continue">Continuă</string>
     <string name="history_empty">Nimic redat încă</string>
-    <string name="queue_save_as_playlist">Salvează coada ca playlist</string>
     <string name="shorts_empty">Încă nu există Shorts. Apar de la canalele urmărite sau de la videoclipurile apreciate.</string>
     <string name="account_connection">YouTube și YT Music</string>
     <string name="account_not_connected">Conectează-te ca să vezi recomandările și să imporți aprecierile și playlisturile.</string>
@@ -745,4 +746,7 @@
         <item quantity="few">%1$d videoclipuri</item>
         <item quantity="other">%1$d de videoclipuri</item>
     </plurals>
+    <string name="queue_save_as_playlist">Salvează coada ca playlist</string>
+    <string name="menu_search_lyrics">Caută versurile</string>
+    <string name="yt_playlist_queue_empty">Coada nu conține videoclipuri YouTube</string>
 </resources>

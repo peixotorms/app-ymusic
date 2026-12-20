@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Playlist speichern</string>
     <string name="playlist_saved">In deiner Mediathek gespeichert</string>
     <string name="menu_add_to_playlist">Zu Playlist hinzufügen</string>
-    <string name="yt_playlist_queue_empty">Die Warteschlange enthält keine YouTube-Videos</string>
     <string name="cd_add_to_playlist">Zu Playlist hinzufügen</string>
     <string name="cd_share">Teilen</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -499,10 +498,7 @@
     <string name="sound_eq_hint">Ziehe einen Regler, um den Klang anzupassen</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Warteschlangen, die du abspielst, erscheinen hier, damit du dort weitermachen kannst, wo du aufgehört hast.</string>
     <string name="menu_play_from_beginning">Von vorne abspielen</string>
-    <string name="play_again_resume">Fortsetzen</string>
-    <string name="play_again_resume_at">Bei %1$s fortsetzen</string>
     <string name="play_again_track_of">%1$d von %2$d</string>
     <string name="video_details">Videodetails und Kommentare</string>
     <string name="video_details_description">Beschreibung</string>
@@ -546,7 +542,6 @@
     <string name="cookie_unlock_sign_out_title">Abmelden?</string>
     <string name="cookie_unlock_sign_out_body">Dadurch wird die gespeicherte Anmeldung von diesem Computer entfernt. Um dich wieder anzumelden, scanne den QR-Code mit der YMusic-App.</string>
     <string name="menu_details_comments">Details &amp; Kommentare</string>
-    <string name="menu_search_lyrics">Songtext suchen</string>
     <string name="menu_speed_pitch">Tempo &amp; Tonhöhe</string>
     <string name="link_open_failed">Kann nicht geöffnet werden: %1$s</string>
     <string name="sort_manual">Manuell</string>
@@ -673,13 +668,15 @@
     <string name="mode_tab_downloads">Downloads</string>
     <string name="mode_tab_history">Verlauf</string>
     <string name="own_liked_music">Gelikte Musik</string>
-    <string name="own_kids">Kinder</string>
+    <string name="own_kids_music">Kindermusik</string>
+    <string name="own_kids_videos">Kindervideos</string>
+    <string name="own_add_to">Zu %1$s hinzufügen</string>
+    <string name="own_remove_confirm">Aus %1$s entfernen?</string>
     <string name="own_add_to_kids">Zu Kinder hinzufügen</string>
     <string name="own_remove_from_kids">Aus Kinder entfernen</string>
     <string name="own_added_to">Zu %1$s hinzugefügt</string>
     <string name="own_removed_from">Aus %1$s entfernt</string>
     <string name="own_hidden_playlists">Ausgeblendet</string>
-    <string name="own_show_playlist">Diese Playlist anzeigen</string>
     <string name="own_files_on_device">Dateien auf diesem Gerät</string>
     <string name="own_list_empty">Hier ist noch nichts</string>
     <string name="own_list_empty_offline">Aus dieser Liste ist nichts heruntergeladen</string>
@@ -694,9 +691,13 @@
     <string name="network_unavailable">Netzwerk nicht verfügbar</string>
     <string name="history_recent">Zuletzt</string>
     <string name="history_most_played">Meistgespielt</string>
-    <string name="history_queues">Warteschlangen</string>
+    <string name="history_removed">Entfernt</string>
+    <string name="history_removed_empty">In den letzten 30 Tagen wurde nichts entfernt</string>
+    <string name="history_playlists_empty">In den letzten 30 Tagen wurde keine Playlist gelöscht</string>
+    <string name="menu_hide">Ausblenden</string>
+    <string name="menu_show">Einblenden</string>
+    <string name="bar_continue">Fortsetzen</string>
     <string name="history_empty">Noch nichts abgespielt</string>
-    <string name="queue_save_as_playlist">Warteschlange als Playlist speichern</string>
     <string name="shorts_empty">Noch keine Shorts. Sie stammen von Kanälen, denen du folgst, oder von Videos, die du geliked hast.</string>
     <string name="account_connection">YouTube und YT Music</string>
     <string name="account_not_connected">Melde dich an, um deine Empfehlungen zu sehen und deine Likes und Playlists zu importieren.</string>
@@ -731,4 +732,7 @@
         <item quantity="one">%1$d Video</item>
         <item quantity="other">%1$d Videos</item>
     </plurals>
+    <string name="queue_save_as_playlist">Warteschlange als Playlist speichern</string>
+    <string name="menu_search_lyrics">Songtext suchen</string>
+    <string name="yt_playlist_queue_empty">Die Warteschlange enthält keine YouTube-Videos</string>
 </resources>

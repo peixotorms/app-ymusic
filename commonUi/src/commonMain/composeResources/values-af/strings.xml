@@ -91,7 +91,6 @@
     <string name="cd_save_playlist">Stoor snitlys</string>
     <string name="playlist_saved">In jou biblioteek gestoor</string>
     <string name="menu_add_to_playlist">Voeg by snitlys</string>
-    <string name="yt_playlist_queue_empty">Die tou het geen YouTube-video's nie</string>
     <string name="cd_add_to_playlist">Voeg by snitlys</string>
     <string name="cd_share">Deel</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -499,10 +498,7 @@
     <string name="sound_eq_hint">Sleep 'n skuifknop om die klank te vorm</string>
 
     <!-- Play again -->
-    <string name="play_again_empty">Toue wat jy speel, verskyn hier sodat jy kan voortgaan waar jy opgehou het.</string>
     <string name="menu_play_from_beginning">Speel van die begin af</string>
-    <string name="play_again_resume">Hervat</string>
-    <string name="play_again_resume_at">Hervat by %1$s</string>
     <string name="play_again_track_of">%1$d van %2$d</string>
     <string name="video_details">Videobesonderhede en kommentaar</string>
     <string name="video_details_description">Beskrywing</string>
@@ -546,7 +542,6 @@
     <string name="cookie_unlock_sign_out_title">Meld af?</string>
     <string name="cookie_unlock_sign_out_body">Dit verwyder die gestoorde aanmelding van hierdie rekenaar. Skandeer die QR-kode met die YMusic-app om weer aan te meld.</string>
     <string name="menu_details_comments">Besonderhede en kommentaar</string>
-    <string name="menu_search_lyrics">Soek lirieke</string>
     <string name="menu_speed_pitch">Spoed en toonhoogte</string>
     <string name="link_open_failed">Kan nie oopmaak nie: %1$s</string>
     <string name="sort_manual">Handmatig</string>
@@ -673,13 +668,15 @@
     <string name="mode_tab_downloads">Aflaaie</string>
     <string name="mode_tab_history">Geskiedenis</string>
     <string name="own_liked_music">Musiek wat jy hou</string>
-    <string name="own_kids">Kinders</string>
+    <string name="own_kids_music">Kindermusiek</string>
+    <string name="own_kids_videos">Kindervideo's</string>
+    <string name="own_add_to">Voeg by %1$s</string>
+    <string name="own_remove_confirm">Verwyder uit %1$s?</string>
     <string name="own_add_to_kids">Voeg by Kinders</string>
     <string name="own_remove_from_kids">Verwyder uit Kinders</string>
     <string name="own_added_to">By %1$s gevoeg</string>
     <string name="own_removed_from">Uit %1$s verwyder</string>
     <string name="own_hidden_playlists">Versteek</string>
-    <string name="own_show_playlist">Wys hierdie snitlys</string>
     <string name="own_files_on_device">Lêers op hierdie toestel</string>
     <string name="own_list_empty">Niks hier nog nie</string>
     <string name="own_list_empty_offline">Niks uit hierdie lys is afgelaai nie</string>
@@ -694,9 +691,13 @@
     <string name="network_unavailable">Netwerk nie beskikbaar nie</string>
     <string name="history_recent">Onlangs</string>
     <string name="history_most_played">Mees gespeel</string>
-    <string name="history_queues">Toue</string>
+    <string name="history_removed">Verwyder</string>
+    <string name="history_removed_empty">Niks is in die afgelope 30 dae verwyder nie</string>
+    <string name="history_playlists_empty">Geen snitlys is in die afgelope 30 dae uitgevee nie</string>
+    <string name="menu_hide">Versteek</string>
+    <string name="menu_show">Wys</string>
+    <string name="bar_continue">Gaan voort</string>
     <string name="history_empty">Nog niks gespeel nie</string>
-    <string name="queue_save_as_playlist">Stoor tou as snitlys</string>
     <string name="shorts_empty">Nog geen Shorts nie. Hulle kom van die kanale wat jy volg of video’s waarvan jy gehou het.</string>
     <string name="account_connection">YouTube en YT Music</string>
     <string name="account_not_connected">Meld aan om jou aanbevelings te sien en om jou likes en snitlyste in te voer.</string>
@@ -731,4 +732,7 @@
         <item quantity="one">%1$d video</item>
         <item quantity="other">%1$d videos</item>
     </plurals>
+    <string name="queue_save_as_playlist">Stoor tou as snitlys</string>
+    <string name="menu_search_lyrics">Soek lirieke</string>
+    <string name="yt_playlist_queue_empty">Die tou het geen YouTube-video's nie</string>
 </resources>
