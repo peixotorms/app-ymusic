@@ -1,5 +1,17 @@
 # Changelog
 
+## 4.0.34
+
+### 2026-12-20
+
+Shorts get a screen of their own. A fork-only release: upstream is still at 4.0.29.
+
+- **Shorts screen.** A Short fills the screen instead of opening in Now Playing, with its own picture shown until the video starts. The next and the previous Short follow your finger; a flick is enough.
+- **Shorts actions.** Details and comments, Save to a playlist (existing or new), Share, and More with Download, Quality, Captions, Speed and Open channel. A line along the bottom shows the position and is dragged to seek; a tap pauses.
+- **Shorts playback.** A Short repeats until you swipe, starts at 480p when there is one, and the next Short is prepared while the current one plays. Leaving the screen ends it.
+- **Shorts bar** is Home, Search, Play, Shuffle for another Short at random, and Cast.
+- **Fixed:** in 4.0.33 a tapped Short started in the player strip instead of opening.
+
 ## 4.0.33
 
 ### 2026-12-20
