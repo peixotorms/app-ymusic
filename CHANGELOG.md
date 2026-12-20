@@ -1,5 +1,17 @@
 # Changelog
 
+## 4.0.35
+
+### 2026-12-20
+
+Shorts start at once, on their first frame. A fork-only release: upstream is still at 4.0.29.
+
+- **Shorts tab starts playing.** There is no list to pick from: the tab reads a fresh mix and starts the first Short. Leaving the Shorts screen goes to Home.
+- **First frame.** A Short is covered by its own first frame instead of a cropped landscape thumbnail, and the frame fades out when the video shows.
+- **Channel picture and name** show at the bottom of each Short; a tap opens the channel.
+- **Fixed:** an upright Short kept bars at its sides on screens wider than the video.
+- **Fixed:** a channel that could not be read put "Something went wrong" over Shorts that did load. It is left out now; an error shows only when no Short could be read.
+
 ## 4.0.34
 
 ### 2026-12-20
