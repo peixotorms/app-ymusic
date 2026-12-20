@@ -239,7 +239,10 @@ class OwnLibraryStore(private val driver: SqlDriver) {
         AppMode.of(mode)?.let { m -> lists(m).firstOrNull { it.id == listId } }
     }
 
-    /** The list's items, without the ones removed here: newest first for Liked and Kids, list order for a playlist. */
+    /**
+     * The list's items, without the ones removed here, in the order they were given. Items never placed tie:
+     * the newest first in Liked and Kids, the oldest first in a playlist.
+     */
     suspend fun items(listId: String): List<OwnItem> = withContext(io) {
         driver.executeQuery(
             null,
@@ -249,7 +252,7 @@ class OwnLibraryStore(private val driver: SqlDriver) {
             WHERE e.list_id = ? AND NOT EXISTS (
                 SELECT 1 FROM lib_removed r WHERE r.list_id = e.list_id AND r.item_id = e.item_id)
             GROUP BY e.item_id
-            ORDER BY CASE l.kind WHEN 'playlist' THEN pos ELSE -added END, added
+            ORDER BY pos, CASE l.kind WHEN 'playlist' THEN added ELSE -added END
             """.trimIndent(),
             ::readItems,
             1,
@@ -310,7 +313,7 @@ class OwnLibraryStore(private val driver: SqlDriver) {
 
     suspend fun createPlaylist(mode: AppMode, name: String): String = withContext(io) {
         val id = Uuid.random().toString()
-        insertList(id, mode, OwnListKind.Playlist, name, LibrarySource.APP, null)
+        insertList(id, mode, OwnListKind.Playlist, name, LibrarySource.APP, null, first = true)
         queue("list_create") {
             put("list", JsonPrimitive(id))
             put("mode", JsonPrimitive(mode.key))
@@ -482,7 +485,7 @@ class OwnLibraryStore(private val driver: SqlDriver) {
         changed()
     }
 
-    /** Rewrites a playlist's order to [videoIds]. */
+    /** Rewrites a list's order to [videoIds]. */
     suspend fun reorder(listId: String, videoIds: List<String>) = withContext(io) {
         tx.transaction {
             videoIds.forEachIndexed { index, videoId ->
@@ -552,9 +555,13 @@ class OwnLibraryStore(private val driver: SqlDriver) {
         val ts = now()
         val incoming = LinkedHashMap<String, OwnItem>()
         items.forEach { if (it.id !in songs) incoming.getOrPut(it.id) { it } }
+        // A playlist follows its source's order. Liked keeps the order given here: what the source adds goes on top.
+        val keepsOrder = remoteId == null
         tx.transaction {
             val known = sourceItemIds(listId, source)
-            if (announce || known != incoming.keys.toList()) {
+            val knownIds = known.toSet()
+            val unchanged = if (keepsOrder) knownIds == incoming.keys else known == incoming.keys.toList()
+            if (announce || !unchanged) {
                 queue("source_snapshot") {
                     put("mode", JsonPrimitive(mode.key))
                     put("source", JsonPrimitive(source))
@@ -565,28 +572,33 @@ class OwnLibraryStore(private val driver: SqlDriver) {
                 }
             }
             var index = 0L
+            val added = ArrayList<Pair<OwnItem, Long>>()
             incoming.values.forEach { item ->
                 upsertItem(item, ts)
-                if (item.id in known) {
+                val position = index
+                if (item.id !in knownIds) {
+                    added += item to position
+                } else if (!keepsOrder) {
                     driver.execute(null, "UPDATE lib_entry SET sort_key = ? WHERE list_id = ? AND item_id = ? AND source = ?", 4) {
-                        bindLong(0, index)
+                        bindLong(0, position)
                         bindString(1, listId)
                         bindString(2, item.id)
                         bindString(3, source)
                     }
-                } else {
-                    val position = index
-                    driver.execute(null, "INSERT INTO lib_entry(list_id, item_id, source, sort_key, added_at, mode) VALUES (?, ?, ?, ?, ?, ?)", 6) {
-                        bindString(0, listId)
-                        bindString(1, item.id)
-                        bindString(2, source)
-                        bindLong(3, position)
-                        // The source lists its newest first: earlier positions get later times.
-                        bindLong(4, ts - position)
-                        bindString(5, mode.key)
-                    }
                 }
                 index++
+            }
+            // The source lists its newest first: earlier positions get later times, and are placed last to end on top.
+            added.asReversed().forEach { (item, position) ->
+                val place = if (keepsOrder) newPlace(listId, item.id) else position
+                driver.execute(null, "INSERT INTO lib_entry(list_id, item_id, source, sort_key, added_at, mode) VALUES (?, ?, ?, ?, ?, ?)", 6) {
+                    bindString(0, listId)
+                    bindString(1, item.id)
+                    bindString(2, source)
+                    bindLong(3, place)
+                    bindLong(4, ts - position)
+                    bindString(5, mode.key)
+                }
             }
             (known.toSet() - incoming.keys).forEach { gone ->
                 driver.execute(null, "DELETE FROM lib_entry WHERE list_id = ? AND item_id = ? AND source = ?", 3) {
@@ -976,22 +988,41 @@ class OwnLibraryStore(private val driver: SqlDriver) {
     }
 
     private fun insertAppEntry(listId: String, itemId: String, ts: Long) {
+        val place = newPlace(listId, itemId)
         driver.execute(
             null,
             """
             INSERT OR IGNORE INTO lib_entry(list_id, item_id, source, sort_key, added_at, mode)
-            VALUES (?, ?, ?, (SELECT COALESCE(MAX(sort_key), -1) + 1 FROM lib_entry WHERE list_id = ?), ?,
-                COALESCE((SELECT mode FROM lib_list WHERE id = ?), 'music'))
+            VALUES (?, ?, ?, ?, ?, COALESCE((SELECT mode FROM lib_list WHERE id = ?), 'music'))
             """.trimIndent(),
             6,
         ) {
             bindString(0, listId)
             bindString(1, itemId)
             bindString(2, LibrarySource.APP)
-            bindString(3, listId)
+            bindLong(3, place)
             bindLong(4, ts)
             bindString(5, listId)
         }
+    }
+
+    /**
+     * Where a new entry of [itemId] goes in [listId]: the place the item already has there from another source,
+     * else the top of Liked or Kids, else the end of a playlist.
+     */
+    private fun newPlace(listId: String, itemId: String): Long {
+        val fixed = listId.startsWith(OwnListKind.Liked.key + ":") || listId.startsWith(OwnListKind.Kids.key + ":")
+        val edge = if (fixed) "COALESCE(MIN(sort_key), 1) - 1" else "COALESCE(MAX(sort_key), -1) + 1"
+        return driver.executeQuery(
+            null,
+            "SELECT COALESCE((SELECT MIN(sort_key) FROM lib_entry WHERE list_id = ? AND item_id = ?), (SELECT $edge FROM lib_entry WHERE list_id = ?))",
+            { c -> QueryResult.Value(if (c.next().value) c.getLong(0) ?: 0L else 0L) },
+            3,
+        ) {
+            bindString(0, listId)
+            bindString(1, itemId)
+            bindString(2, listId)
+        }.value
     }
 
     private fun forgetRemoval(listId: String, itemId: String) {
@@ -1108,13 +1139,15 @@ class OwnLibraryStore(private val driver: SqlDriver) {
         }
     }
 
-    private fun insertList(id: String, mode: AppMode, kind: OwnListKind, name: String, source: String, remoteId: String?) {
+    /** [first] lists it before the mode's other playlists, as a playlist just made is; else it goes after them. */
+    private fun insertList(id: String, mode: AppMode, kind: OwnListKind, name: String, source: String, remoteId: String?, first: Boolean = false) {
         val ts = now()
+        val place = if (first) "COALESCE(MIN(sort_key), 1) - 1" else "COALESCE(MAX(sort_key), -1) + 1"
         driver.execute(
             null,
             """
             INSERT OR IGNORE INTO lib_list(id, mode, kind, name, source, remote_id, hidden, sort_key, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, 0, (SELECT COALESCE(MAX(sort_key), -1) + 1 FROM lib_list WHERE mode = ?), ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, 0, (SELECT $place FROM lib_list WHERE mode = ?), ?, ?)
             """.trimIndent(),
             9,
         ) {

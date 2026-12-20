@@ -116,6 +116,9 @@ object AppSettings {
     /** The server revision the library was last brought up to; blank = never. */
     val syncRevision = StringSetting("sync.revision", "")
 
+    /** "1" once the library was read whole since Liked and Kids keep an order of their own; until then the next sync reads it all. */
+    val syncItemOrder = StringSetting("sync.itemOrder", "")
+
     /** Names this install to the sync server, which numbers each device's changes. */
     val syncDeviceId = StringSetting("sync.deviceId", "")
 

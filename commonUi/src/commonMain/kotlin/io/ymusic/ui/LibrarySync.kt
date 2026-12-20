@@ -204,7 +204,8 @@ class LibrarySync(
         }
         repeat(MAX_ROUNDS) {
             push(server)
-            val since = settings.flow(AppSettings.syncRevision).value.toLongOrNull() ?: 0L
+            val whole = settings.flow(AppSettings.syncItemOrder).value != "1"
+            val since = if (whole) 0L else settings.flow(AppSettings.syncRevision).value.toLongOrNull() ?: 0L
             val url = server.url("v1", "library").newBuilder().addQueryParameter("since", since.toString()).build()
             val library = read(server.request(url).get().build())
             val revision = library.long("rev") ?: 0L
@@ -233,6 +234,7 @@ class LibrarySync(
             }
             if (store.applyRemote(lists, gone, trash, deleted)) {
                 settings.put(AppSettings.syncRevision, revision.toString())
+                settings.put(AppSettings.syncItemOrder, "1")
                 settings.put(AppSettings.lastSyncAt, Clock.System.now().toEpochMilliseconds().toString())
                 return
             }

@@ -14,7 +14,7 @@ import app.cash.sqldelight.db.SqlSchema
  * account shares has that account's handle in `owner`.
  */
 object OwnLibrarySchema : SqlSchema<QueryResult.Value<Unit>> {
-    override val version: Long get() = 4
+    override val version: Long get() = 5
 
     override fun create(driver: SqlDriver): QueryResult.Value<Unit> {
         driver.exec(
@@ -144,6 +144,11 @@ object OwnLibrarySchema : SqlSchema<QueryResult.Value<Unit>> {
             val songs = "(SELECT COUNT(*) FROM lib_entry e WHERE e.list_id = lib_list.id AND e.mode = 'music')"
             driver.exec("UPDATE lib_list SET mode = CASE WHEN $videos > $songs THEN 'video' ELSE 'music' END WHERE mode = ''")
             driver.exec("UPDATE lib_entry SET mode = (SELECT l.mode FROM lib_list l WHERE l.id = list_id) WHERE list_id IN (SELECT id FROM lib_list)")
+        }
+        if (oldVersion < 5) {
+            // Liked and Kids were shown newest first whatever place their items held. They give those places up,
+            // so that order stays as it is until the user changes it.
+            driver.exec("UPDATE lib_entry SET sort_key = 0 WHERE list_id IN (SELECT id FROM lib_list WHERE kind IN ('liked', 'kids'))")
         }
         return QueryResult.Unit
     }
