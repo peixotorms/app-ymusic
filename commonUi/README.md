@@ -10,7 +10,8 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   (`ModeScreen.kt`), search, play history and shuffle, and a five-button bar under the mini player (Home, Search,
   Play, Shuffle, History; `ModeBottomBar`, `BarPlayButton`). Choosing the other mode lands on its Home tab. A list
   started from its page keeps that page and shows the mini player (`PipCoordinator.miniPutAway` is its swipe-left
-  dismissal); Now Playing opens from the mini player or the bar's play button. Feeds and search run over `:dynamic-engine`'s `yt` task methods; local files (LibraryScreen over
+  dismissal); Now Playing opens from the mini player or the bar's play button. A queue started from the Shorts tab
+  opens in `ShortsViewer` instead: full-bleed pages that follow the finger, with the next Short prepared ahead. Feeds and search run over `:dynamic-engine`'s `yt` task methods; local files (LibraryScreen over
   `:media-store` flows) open from YT Music's Library tab; the persistent mini-player + full Now Playing (transport,
   sleep timer, capability selectors, queue).
 
