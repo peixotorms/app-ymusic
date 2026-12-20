@@ -107,12 +107,12 @@ Commit every change before the session ends. One logical change per commit.
 Never leave a working tree of mixed experiments uncommitted: later we cannot
 tell what used to work, what broke it, or why (engine-js vs native MSE vs player vs UI).
 
-- **Work on `main` only.** This fork uses one branch. Do not create feature branches or open pull requests unless the user asks for one (user rule, 2026-12-19). A temporary local branch for an upstream sync is fine while the work is in progress; merge it into `main` and delete it when done, and never push it.
+- **Work on `master` only.** This fork uses one branch. Do not create feature branches or open pull requests unless the user asks for one (user rule, 2026-12-19). A temporary local branch for an upstream sync is fine while the work is in progress; merge it into `master` and delete it when done, and never push it.
 - Message: what changed and why, not a diary of tool calls.
 - Do not mix unrelated work (engine-js vs `:mse` host vs player vs UI) in one commit.
 - Do not commit secrets or session dumps (`log*.txt`, cookies, captured `base.js`, mitm traffic).
 - **This is a public repository — every commit is publicly visible.** Never commit personal data (recorded fixtures carrying a real account's history or identity — fixtures must hold mock data only), credentials or tokens, machine-local paths/infra notes, or private working notes. When pushing, push ONLY the current public branch — never `git push --all` / `--mirror`: other local branches may hold unpublished history.
-- **Push only when the user asks**, and then push `main` only. No force-push.
+- **Push only when the user asks**, and then push `master` only. No force-push.
 - **Never make one big commit that bundles everything.** Split a batch into the smallest still-meaningful units and commit them separately, in dependency order — e.g. a toolchain/dependency bump (Kotlin/Gradle/AGP) is its own commit, separate from standalone refactors, feature work, and tests. Use path-scoped `git add <paths>` (or `git add -p` when one file's hunks belong to different units). Keep each commit building. When asked to "commit", default to this rather than a single sweep.
 
 ### Release flow

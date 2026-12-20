@@ -10,7 +10,7 @@ The fork started from upstream 4.0.16 (release commit `834802d116913150c7e660361
 
 The bundles use upstream's revisions as of the last sync, engine 107 and player 156, in `buildSrc/src/main/kotlin/Dependencies.kt` (user decision, 2026-12-18: follow upstream's numbers at each sync). The bundles still contain this fork's JavaScript changes, so they are not identical to upstream's bundles with the same numbers. Build without upstream's bundle signing key (`bundle.signing.public.key` empty) so that a remotely published upstream bundle cannot replace them.
 
-Keep `origin` pointing to this fork and `upstream` pointing to the original. Preserve fork commits by merging upstream into a temporary local branch; only `main` is ever pushed, and the temporary branch is deleted afterwards. A clean merge does not establish that the behaviors below still work.
+Keep `origin` pointing to this fork and `upstream` pointing to the original. Preserve fork commits by merging upstream into a temporary local branch; only `master` is ever pushed, and the temporary branch is deleted afterwards. A clean merge does not establish that the behaviors below still work.
 
 Current user decisions:
 
@@ -113,8 +113,8 @@ Paths in this table are repository-relative. They identify ownership and likely 
 Read the fork's full diff against the recorded base, then compare upstream's changes in each affected area:
 
 ```sh
-git diff --stat 80956c5c45ad09def58bb2f50c12329cdbba092d..main
-git log --oneline 80956c5c45ad09def58bb2f50c12329cdbba092d..main
+git diff --stat 80956c5c45ad09def58bb2f50c12329cdbba092d..master
+git log --oneline 80956c5c45ad09def58bb2f50c12329cdbba092d..master
 git log --oneline master..upstream/master
 ```
 
@@ -135,13 +135,13 @@ Create the integration checkout under `/tmp`, leaving the main source checkout c
 
 ```sh
 git fetch upstream
-git worktree add -b merge/upstream-review /tmp/ymusic-upstream-review main
+git worktree add -b merge/upstream-review /tmp/ymusic-upstream-review master
 git -C /tmp/ymusic-upstream-review merge --no-commit --no-ff upstream/master
 ```
 
 Use a fresh branch/path if those already exist. Resolve conflicts in the integration checkout, review the preservation table, run checks there, and inspect the final diff before committing. Follow [AGENTS.md](AGENTS.md) and module docs. Keep commits logical. Publishing and version changes follow the user's explicit release instructions; a merge itself is not permission to change the release policy.
 
-After validation, merge the temporary branch into `main` and delete it. No pull request and no pushed side branches unless the user asks. Update the recorded upstream SHA, this guide, module contracts, and CHANGELOG in the same work. Do not store machine-specific paths, credentials, generated binaries, or diagnostic account data in the commit.
+After validation, merge the temporary branch into `master` and delete it. No pull request and no pushed side branches unless the user asks. Update the recorded upstream SHA, this guide, module contracts, and CHANGELOG in the same work. Do not store machine-specific paths, credentials, generated binaries, or diagnostic account data in the commit.
 
 ## Required verification after an upstream merge
 
