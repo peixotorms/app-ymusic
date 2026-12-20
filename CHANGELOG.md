@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 4.0.30
 
-Library sync. Not in a release yet.
+### 2026-12-20
+
+Library sync. A fork-only release: upstream is still at 4.0.29.
 
 - **Sync server.** With a server address and key in Account, likes, Kids lists and playlists are kept on your own sync server and follow you to every device that uses the same key. The phone keeps a copy for offline use and sends changes when it is back online. Account shows who you are connected as, when the last sync was, and how many changes are waiting.
 - **First connection.** The library already on the phone is sent to the server and merged with what is there. Entering another account's key replaces the phone's library with that account's.
@@ -10,6 +12,7 @@ Library sync. Not in a release yet.
 - **Hidden playlists.** Whether a playlist is hidden is stored on the server, per account.
 - **Import timing.** YouTube and YT Music are re-read when the app opens or comes back, at most once an hour, and when you pull down on Home or Library (at most every two minutes). Import now always runs.
 - **Pull down to refresh** on a mode's Home and Library tabs re-reads YouTube and syncs.
+- **In the browser.** The sync server has pages where you sign in with your handle and manage the same library: playlists, items and sharing. Changes show in the app after the next sync.
 
 ## 4.0.29
 

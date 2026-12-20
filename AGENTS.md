@@ -117,7 +117,7 @@ tell what used to work, what broke it, or why (engine-js vs native MSE vs player
 
 ### Release flow
 On the current working branch:
-1. Bump `ymusic.versionName` and `ymusic.versionCode` +1 in `gradle.properties` — the app version. In this fork it follows the upstream release last synced with.
+1. Bump `ymusic.versionName` and `ymusic.versionCode` +1 in `gradle.properties` — the app version. In this fork it follows the upstream release last synced with; a fork-only release between syncs raises the last number by one (see `UPSTREAM_MERGING.md`).
 2. In `CHANGELOG.md`, rename `## Unreleased` to the version. Sections go NEW, FIXED, IMPROVED. Each entry is one short user-readable line saying what is new or what was fixed — never why it broke or how it was fixed (advanced readers follow the link) — followed by its link: the branch's merge commit, plus single commits only for work that didn't come through its own branch.
 3. In `error-codes.txt`, flip shipped `-` rows to `D`.
 4. Tag the commit: `hotfix-v<version>` for a hotfix, `release-v<version>` for a release, `prerelease-v<version>` for a test build (same full artifact set in a draft GitHub prerelease, no CHANGELOG section, Sentry environment `beta`; steps 1–3 don't apply). The tag message is the update dialog's release notes, **per platform**: each platform's lines go under its `[android]` / `[macos]` / `[windows]` / `[linux]` header (repeat a line under each header it applies to); a message without headers goes to every platform, and an unknown header fails the release job. Each platform's notes: at most 7 lines of ≤40 chars (the dialog cuts off the rest), no title (the dialog shows the version); when there is more, the last line says so and points to the full changelog:

@@ -14,7 +14,7 @@ Keep `origin` pointing to this fork and `upstream` pointing to the original. Pre
 
 Current user decisions:
 
-- The app version follows the upstream release last synced with: currently **4.0.29**, version code **39** in `gradle.properties` (user decision, 2026-12-18, replacing the earlier rule to stay on 4.0.17). The built APK reports version code 39 (checked with `aapt2 dump badging`); the fork's 4.0.17 release used 22, so 4.0.29 installs as an upgrade. Raise the version only when syncing with a newer upstream release.
+- The app version follows the upstream release last synced with (user decision, 2026-12-18, replacing the earlier rule to stay on 4.0.17). A fork-only release between syncs raises the last number by one (user decision, 2026-12-19): the sync release was **4.0.29**, version code 39, and the library-sync release is **4.0.30**, version code **40**. The version code goes up by one with every release. At the next sync, use the upstream version if it is higher than the fork's last release, otherwise the fork's last release plus one.
 - This fork is Android only (user decision, 2026-12-18). Publish exactly one Android ARM64 APK. No desktop or iOS release, extra architectures, standalone JS assets, or checksum files. GitHub's automatic source archives are separate platform-provided links.
 - App updates are manual. Do not restore app update checking or installer downloads from upstream.
 - Temporary checkouts, probes, caches, emulator files, and build output belong under `/tmp`; keep the working source checkout clean.
