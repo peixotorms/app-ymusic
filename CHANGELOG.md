@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Account and Settings** are plain pages: the player strip and the Home, Search, Shuffle and History buttons are hidden there and come back when you return to a mode.
+
 ## 4.0.31
 
 ### 2026-12-20

@@ -1351,16 +1351,17 @@ private fun AppRoot(
                                         }
                                     }
                                 }
+                                // Account and Settings are pages of their own: no player strip, no mode buttons.
+                                val miniVisible = !railWindow && section != AppSection.Account && section != AppSection.Settings
                                 if (desktopLayoutHole) {
                                     Column(Modifier.fillMaxSize()) {
                                         Column(
                                             Modifier.weight(1f).fillMaxWidth().padding(padding)
                                                 .background(DesignColors.Surface),
                                         ) { CompositionLocalProvider(LocalNestedBack provides nestedBack) { screens() } }
-                                        if (!railWindow) mini(Modifier.fillMaxWidth())
+                                        if (miniVisible) mini(Modifier.fillMaxWidth())
                                     }
                                 } else {
-                                    val miniVisible = !railWindow
                                     val miniInset = if (miniVisible) with(LocalDensity.current) { miniHeightPx.toDp() } else 0.dp
                                     // A screen reader takes a row painted over by the bar as visible, focusing it without
                                     // scrolling and skipping its ⋮; with one on, the content ends above the bar instead.
@@ -1375,7 +1376,7 @@ private fun AppRoot(
                                                 LocalNestedBack provides nestedBack,
                                             ) { screens() }
                                         }
-                                        if (!railWindow) mini(
+                                        if (miniVisible) mini(
                                             Modifier.align(Alignment.BottomCenter)
                                                 .fillMaxWidth()
                                                 .navigationBarsPadding(),
