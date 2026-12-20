@@ -803,7 +803,7 @@ internal fun OwnListScreen(coordinator: PlaybackCoordinator, session: OwnListSes
         )
     }
     ArtworkTheme(art, gradient = false) {
-        CompositionLocalProvider(LocalOwnListRow provides rowActions, LocalCompactMusicRows provides true) {
+        CompositionLocalProvider(LocalOwnListRow provides rowActions, LocalCompactMusicRows provides true, LocalRowPlayer provides coordinator.player) {
             FeedList(
                 session.feed.pager,
                 coordinator,

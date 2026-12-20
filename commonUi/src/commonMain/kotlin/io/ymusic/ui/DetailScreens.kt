@@ -126,7 +126,7 @@ fun PlaylistDetailScreen(
     val videos = ready?.sections.orEmpty().flatMap { it.items }.filter { it.kind == YtFeedItem.KIND_VIDEO }
     val art = ready?.pageHeader?.thumbs?.largestThumbUrl() ?: item.thumbs.largestThumbUrl() ?: videos.firstOrNull()?.thumbs?.largestThumbUrl()
     ArtworkTheme(art, gradient = false) {
-        CompositionLocalProvider(LocalCompactMusicRows provides true) {
+        CompositionLocalProvider(LocalCompactMusicRows provides true, LocalRowPlayer provides coordinator.player) {
             FeedList(
                 s.feed.pager,
                 coordinator,

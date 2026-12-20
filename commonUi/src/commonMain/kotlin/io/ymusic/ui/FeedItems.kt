@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.ymusic.dynamicengine.yt.YtFeedItem
 import io.ymusic.dynamicengine.yt.YtSectionHeader
 import io.ymusic.ui.resources.Res
@@ -255,6 +256,15 @@ private val SectionCtaPaddingV = 6.dp
  *  160×90 when [wide] (the [FeedLayout.WideList] band). [compactTitle] on narrow screens ([feedCompactTitleFor]). */
 internal val LocalCompactMusicRows = staticCompositionLocalOf { false }
 
+/** On a playlist's page: the player, so the row of the item it is on shows how far that has played. */
+internal val LocalRowPlayer = staticCompositionLocalOf<io.ymusic.player.Player?> { null }
+
+@Composable
+private fun RowProgress(player: io.ymusic.player.Player, modifier: Modifier) {
+    val progress by player.progress.collectAsStateWithLifecycle()
+    MiniProgress({ progress }, modifier)
+}
+
 @Composable
 fun FeedListItem(
     item: YtFeedItem,
@@ -265,52 +275,57 @@ fun FeedListItem(
     compactTitle: Boolean = false,
 ) {
     val music = LocalCompactMusicRows.current && item.kind == YtFeedItem.KIND_VIDEO
-    Row(
-        modifier
-            .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .a11yRowLabel(feedItemLabel(item))
-            // The trailing inset is the ⋮ button's own touch padding, so the row stops 4dp short of
-            // the edge — same as the Library song row, so the two lists' dots align.
-            .padding(
-                start = DesignSpacing.MarginCompact,
-                end = DesignSpacing.Space4,
-                top = DesignSpacing.ListRowVertical,
-                bottom = DesignSpacing.ListRowVertical,
-            ),
-        verticalAlignment = if (music) Alignment.CenterVertically else Alignment.Top,
-    ) {
-        when {
-            music -> Box(Modifier.size(52.dp).clip(RoundedCornerShape(8.dp))) {
-                ThumbImage(item.thumbs, RoundedCornerShape(8.dp)) { ThumbPlaceholder(Icons.Outlined.Image, 22.dp) }
-                if (isAvailableOffline(item)) AvailableOfflineMark(Modifier.align(Alignment.BottomEnd))
+    val player = if (music) LocalRowPlayer.current else null
+    val current = player != null && player.queue.collectAsStateWithLifecycle().value.currentItem?.videoId == item.id
+    Box(modifier) {
+        if (player != null && current) RowProgress(player, Modifier.align(Alignment.BottomStart).fillMaxWidth().height(2.dp))
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+                .a11yRowLabel(feedItemLabel(item))
+                // The trailing inset is the ⋮ button's own touch padding, so the row stops 4dp short of
+                // the edge — same as the Library song row, so the two lists' dots align.
+                .padding(
+                    start = DesignSpacing.MarginCompact,
+                    end = DesignSpacing.Space4,
+                    top = DesignSpacing.ListRowVertical,
+                    bottom = DesignSpacing.ListRowVertical,
+                ),
+            verticalAlignment = if (music) Alignment.CenterVertically else Alignment.Top,
+        ) {
+            when {
+                music -> Box(Modifier.size(52.dp).clip(RoundedCornerShape(8.dp))) {
+                    ThumbImage(item.thumbs, RoundedCornerShape(8.dp)) { ThumbPlaceholder(Icons.Outlined.Image, 22.dp) }
+                    if (isAvailableOffline(item)) AvailableOfflineMark(Modifier.align(Alignment.BottomEnd))
+                }
+                item.kind == YtFeedItem.KIND_CHANNEL -> CircleThumb(item, 74.dp, Modifier.clearAndSetSemantics {})
+                wide -> RectThumb(item, width = 160.dp, height = 90.dp, Modifier.clearAndSetSemantics {})
+                else -> RectThumb(item, width = 92.dp, height = 92.dp, Modifier.clearAndSetSemantics {})
             }
-            item.kind == YtFeedItem.KIND_CHANNEL -> CircleThumb(item, 74.dp, Modifier.clearAndSetSemantics {})
-            wide -> RectThumb(item, width = 160.dp, height = 90.dp, Modifier.clearAndSetSemantics {})
-            else -> RectThumb(item, width = 92.dp, height = 92.dp, Modifier.clearAndSetSemantics {})
-        }
-        Spacer(Modifier.width(DesignSpacing.Space16))
-        // A row with no ⋮ has nothing to absorb that inset, so the text restores the full 16dp itself.
-        val bare = actions.entries.isEmpty()
-        Column(Modifier.weight(1f).padding(end = if (bare) 12.dp else 0.dp).clearAndSetSemantics {}) {
-            Text(
-                item.title,
-                style = if (music || compactTitle) ListTitleCompactStyle else ListTitleStyle,
-                maxLines = if (music) 1 else if (wide) 3 else 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            val sub = (if (music) listOfNotNull(item.subtitleLine1) else listOfNotNull(item.subtitleLine1, item.subtitleLine2)).joinToString(" · ")
-            if (sub.isNotEmpty()) {
-                Text(sub, style = ListSubStyle, maxLines = if (music) 1 else 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+            Spacer(Modifier.width(DesignSpacing.Space16))
+            // A row with no ⋮ has nothing to absorb that inset, so the text restores the full 16dp itself.
+            val bare = actions.entries.isEmpty()
+            Column(Modifier.weight(1f).padding(end = if (bare) 12.dp else 0.dp).clearAndSetSemantics {}) {
+                Text(
+                    item.title,
+                    style = (if (music || compactTitle) ListTitleCompactStyle else ListTitleStyle).let { if (current) it.copy(color = DesignColors.Accent) else it },
+                    maxLines = if (music) 1 else if (wide) 3 else 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                val sub = (if (music) listOfNotNull(item.subtitleLine1) else listOfNotNull(item.subtitleLine1, item.subtitleLine2)).joinToString(" · ")
+                if (sub.isNotEmpty()) {
+                    Text(sub, style = ListSubStyle, maxLines = if (music) 1 else 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+                }
             }
-        }
-        if (music) item.duration?.let { Text(it, style = ListSubStyle, modifier = Modifier.padding(start = 8.dp)) }
-        if (actions.entries.isNotEmpty()) {
-            MoreMenu(
-                actions,
-                Modifier.align(if (music) Alignment.CenterVertically else Alignment.Top).padding(top = 2.dp),
-                inFocusableItem = onClick != null,
-            )
+            if (music) item.duration?.let { Text(it, style = ListSubStyle, modifier = Modifier.padding(start = 8.dp)) }
+            if (actions.entries.isNotEmpty()) {
+                MoreMenu(
+                    actions,
+                    Modifier.align(if (music) Alignment.CenterVertically else Alignment.Top).padding(top = 2.dp),
+                    inFocusableItem = onClick != null,
+                )
+            }
         }
     }
 }

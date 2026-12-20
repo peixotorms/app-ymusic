@@ -105,7 +105,7 @@ fun MusicDetailScreen(
 
     val art = ready?.pageHeader?.thumbs?.largestThumbUrl() ?: session.item.thumbs.largestThumbUrl() ?: videos.firstOrNull()?.thumbs?.largestThumbUrl()
     val content: @Composable () -> Unit = {
-        CompositionLocalProvider(LocalCompactMusicRows provides !isFeed) {
+        CompositionLocalProvider(LocalCompactMusicRows provides !isFeed, LocalRowPlayer provides coordinator.player.takeIf { !isFeed }) {
             Column(Modifier.fillMaxSize()) {
                 if (isFeed) DetailAppBar(
                     if (isFeed) (ready?.pageHeader?.title ?: session.item.title) else stringResource(Res.string.detail_playlist),
