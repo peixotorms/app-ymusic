@@ -1080,6 +1080,12 @@ private fun AppRoot(
                 ) {
                     val selectSection: (AppSection) -> Unit = { selected ->
                         if (selected.available) {
+                            // Changing to the other mode always lands on its Home.
+                            val entered = selected.mode
+                            if (entered != null && entered != mode) {
+                                closeLayers(selected)
+                                if (entered == AppMode.Music) musicTab = ModeTab.Home else videoTab = ModeTab.Home
+                            }
                             openSection(selected)
                             scope.launch { drawer.close() }
                         }
