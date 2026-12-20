@@ -905,7 +905,7 @@ private fun PlayerBar(content: @Composable RowScope.() -> Unit) {
 
 /**
  * Now Playing's bottom bar: out to the mode's Home or its search, the queue, the equalizer in YT Music or
- * the video's details and comments in YouTube, and Cast.
+ * the video's details and comments in YouTube (greyed out for an item that has none), and Cast.
  */
 @Composable
 private fun PlayerFooter(coordinator: PlaybackCoordinator, onQueue: () -> Unit) {
@@ -917,10 +917,17 @@ private fun PlayerFooter(coordinator: PlaybackCoordinator, onQueue: () -> Unit) 
         ActionIcon(Icons.Outlined.Home, stringResource(Res.string.tab_home), hitSize = 48.dp, tint = DesignColors.Ink, onClick = navigation.home)
         ActionIcon(Icons.Outlined.Search, stringResource(Res.string.cd_search), hitSize = 48.dp, tint = DesignColors.Ink, onClick = navigation.search)
         ActionIcon(Icons.AutoMirrored.Outlined.QueueMusic, stringResource(Res.string.up_next), hitSize = 48.dp, tint = DesignColors.Ink, onClick = onQueue)
-        if (mode == AppMode.Video && videoId != null) {
-            var detailsOpen by remember { mutableStateOf(false) }
-            ActionIcon(Icons.Outlined.Info, stringResource(Res.string.video_details), hitSize = 48.dp, tint = DesignColors.Ink, onClick = { detailsOpen = true })
-            if (detailsOpen) {
+        if (mode == AppMode.Video) {
+            var detailsOpen by remember(videoId) { mutableStateOf(false) }
+            ActionIcon(
+                Icons.Outlined.Info,
+                stringResource(Res.string.video_details),
+                hitSize = 48.dp,
+                enabled = videoId != null,
+                tint = if (videoId != null) DesignColors.Ink else DesignColors.Ink.copy(alpha = 0.3f),
+                onClick = { detailsOpen = true },
+            )
+            if (detailsOpen && videoId != null) {
                 val openChannel = LocalOpenChannel.current
                 VideoDetailsDialog(
                     coordinator.graph,
