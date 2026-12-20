@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 4.0.31
+
+### 2026-12-20
+
+Playlists without a mode. A fork-only release: upstream is still at 4.0.29.
 
 - **Playlists hold everything.** A playlist no longer belongs to YT Music or YouTube. Every playlist shows in both modes, "Add to playlist" offers all of them, and one playlist can hold songs and videos together; its line counts both, such as "3 songs · 2 videos".
 - **One playlist per YouTube playlist.** A playlist of your account that both YouTube and YT Music list is imported once, not once per mode. Playlists already imported twice are merged.
