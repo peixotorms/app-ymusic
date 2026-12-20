@@ -1,5 +1,19 @@
 # Changelog
 
+## 4.0.33
+
+### 2026-12-20
+
+Lists play without leaving their page, every bar has five buttons, and the player strip is swiped away. A fork-only release: upstream is still at 4.0.29.
+
+- **Playing a list keeps its page.** Play, Shuffle or a tap on an item starts it and shows the player strip; Now Playing opens from the strip or the bar's play button. The item that plays is marked in the list with its progress.
+- **Player strip.** It stays when you leave Now Playing paused. Swipe it to the left to put it away while playback goes on; it is back when you start something or open Now Playing.
+- **Play button.** The bar's middle button has no ring: green when something waits, a Pause while it plays, grey with nothing to play. A tap opens Now Playing and resumes.
+- **Now Playing bar** is a bar of its own with five buttons: Home, Search, Queue, then the equalizer in YT Music or the video's details and comments in YouTube, and Cast.
+- **Queue bar** is Home, Search, Play, Repeat, Shuffle; Cast is at the top right of Up next.
+- **Liked and Kids** show the picture of one of their items, with a red heart or a white face over it.
+- **Changing mode** always opens the mode's Home tab.
+
 ## 4.0.32
 
 ### 2026-12-20
