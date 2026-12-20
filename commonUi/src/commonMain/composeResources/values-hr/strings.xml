@@ -746,7 +746,4 @@
         <item quantity="few">%1$d videozapisa</item>
         <item quantity="other">%1$d videozapisa</item>
     </plurals>
-    <string name="queue_save_as_playlist">Spremi red kao popis za reprodukciju</string>
-    <string name="menu_search_lyrics">Traži tekst pjesme</string>
-    <string name="yt_playlist_queue_empty">U redu nema YouTube videozapisa</string>
 </resources>

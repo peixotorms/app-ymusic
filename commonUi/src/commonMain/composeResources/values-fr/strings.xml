@@ -746,7 +746,4 @@
         <item quantity="many">%1$d vidéos</item>
         <item quantity="other">%1$d vidéos</item>
     </plurals>
-    <string name="queue_save_as_playlist">Enregistrer la file comme playlist</string>
-    <string name="menu_search_lyrics">Rechercher les paroles</string>
-    <string name="yt_playlist_queue_empty">La file d'attente ne contient aucune vidéo YouTube</string>
 </resources>

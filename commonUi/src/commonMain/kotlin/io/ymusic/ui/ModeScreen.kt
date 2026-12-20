@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material3.HorizontalDivider
@@ -53,6 +54,7 @@ import io.ymusic.dynamicengine.yt.getRecommendedFeed
 import io.ymusic.ui.ownlibrary.OwnList
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.account_subscriptions
+import io.ymusic.ui.resources.bar_continue
 import io.ymusic.ui.resources.cd_search
 import io.ymusic.ui.resources.cd_shuffle
 import io.ymusic.ui.resources.discover_no_anonymous_home
@@ -188,6 +190,7 @@ internal fun ModeScreen(
 private fun playShorts(graph: AppGraph, coordinator: PlaybackCoordinator, pager: Pager, tapped: YtFeedItem) {
     val shorts = (pager.state.value as? Pager.State.Ready)?.sections.orEmpty().flatMap { it.items }.filter { it.kind == YtFeedItem.KIND_VIDEO }
     graph.modes.pendingUntracked = true
+    graph.pip.fullscreenRequested.value = true
     coordinator.playAll(shorts, startIndex = shorts.indexOfFirst { it.id == tapped.id }.coerceAtLeast(0))
 }
 
@@ -345,6 +348,8 @@ internal fun ModeBottomBar(
     historySelected: Boolean,
     onHome: () -> Unit,
     onSearch: () -> Unit,
+    /** Null while there is nothing to resume: the button is then greyed out. */
+    onContinue: (() -> Unit)?,
     onShuffle: () -> Unit,
     onHistory: () -> Unit,
 ) {
@@ -353,6 +358,14 @@ internal fun ModeBottomBar(
         Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically) {
             BottomBarItem(Icons.Outlined.Home, stringResource(Res.string.tab_home), homeSelected, onHome)
             BottomBarItem(Icons.Outlined.Search, stringResource(Res.string.cd_search), false, onSearch)
+            ActionIcon(
+                Icons.Outlined.PlayCircle,
+                stringResource(Res.string.bar_continue),
+                hitSize = 48.dp,
+                enabled = onContinue != null,
+                tint = if (onContinue != null) DesignColors.Ink else DesignColors.Ink.copy(alpha = 0.3f),
+                onClick = { onContinue?.invoke() },
+            )
             BottomBarItem(Icons.Outlined.Shuffle, stringResource(Res.string.cd_shuffle), false, onShuffle)
             BottomBarItem(Icons.Outlined.History, stringResource(Res.string.mode_tab_history), historySelected, onHistory)
         }
@@ -360,6 +373,6 @@ internal fun ModeBottomBar(
 }
 
 @Composable
-private fun BottomBarItem(icon: ImageVector, label: String, selected: Boolean, onClick: () -> Unit) {
+internal fun BottomBarItem(icon: ImageVector, label: String, selected: Boolean, onClick: () -> Unit) {
     ActionIcon(icon, label, hitSize = 48.dp, tint = if (selected) DesignColors.Accent else DesignColors.Ink, onClick = onClick)
 }

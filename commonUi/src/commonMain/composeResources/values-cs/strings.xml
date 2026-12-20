@@ -760,7 +760,4 @@
         <item quantity="many">%1$d videa</item>
         <item quantity="other">%1$d videí</item>
     </plurals>
-    <string name="queue_save_as_playlist">Uložit frontu jako playlist</string>
-    <string name="menu_search_lyrics">Vyhledat text písně</string>
-    <string name="yt_playlist_queue_empty">Ve frontě nejsou žádná videa z YouTube</string>
 </resources>

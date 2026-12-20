@@ -732,7 +732,4 @@
         <item quantity="one">%1$d տեսանյութ</item>
         <item quantity="other">%1$d տեսանյութ</item>
     </plurals>
-    <string name="queue_save_as_playlist">Պահել հերթը որպես երգացանկ</string>
-    <string name="menu_search_lyrics">Որոնել երգի բառերը</string>
-    <string name="yt_playlist_queue_empty">Հերթում YouTube տեսանյութեր չկան</string>
 </resources>

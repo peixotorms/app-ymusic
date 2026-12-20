@@ -732,7 +732,4 @@
         <item quantity="one">%1$d वीडियो</item>
         <item quantity="other">%1$d वीडियो</item>
     </plurals>
-    <string name="queue_save_as_playlist">क्यू को प्लेलिस्ट के रूप में सेव करें</string>
-    <string name="menu_search_lyrics">गाने के बोल खोजें</string>
-    <string name="yt_playlist_queue_empty">कतार में कोई YouTube वीडियो नहीं है</string>
 </resources>

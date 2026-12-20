@@ -61,10 +61,12 @@ internal fun BoxScope.ThumbImage(
 internal fun BoxScope.ArtImage(
     url: String?,
     shape: Shape,
+    /** Shows the whole picture inside the box instead of filling it. */
+    fit: Boolean = false,
     placeholder: (@Composable BoxScope.() -> Unit)? = null,
 ) {
     val request = url?.let(::artRequestSources)
-    ImageLayer(request?.first, request?.second.orEmpty(), shape, placeholder)
+    ImageLayer(request?.first, request?.second.orEmpty(), shape, placeholder, fit)
 }
 
 @Composable
@@ -73,6 +75,7 @@ private fun BoxScope.ImageLayer(
     sources: List<ImageSource>,
     shape: Shape,
     placeholder: (@Composable BoxScope.() -> Unit)?,
+    fit: Boolean = false,
 ) {
     val loader = LocalImageLoader.current
     if (key == null || sources.isEmpty() || loader == null) {
@@ -89,7 +92,7 @@ private fun BoxScope.ImageLayer(
         sources,
         contentDescription = null,
         modifier = Modifier.matchParentSize().clip(shape),
-        contentScale = ContentScale.Crop,
+        contentScale = if (fit) ContentScale.Fit else ContentScale.Crop,
         placeholder = placeholder,
     )
 }

@@ -921,7 +921,4 @@
         <item quantity="many">%1$d فيديو</item>
         <item quantity="other">%1$d فيديو</item>
     </plurals>
-    <string name="queue_save_as_playlist">حفظ قائمة الانتظار كقائمة تشغيل</string>
-    <string name="menu_search_lyrics">البحث عن الكلمات</string>
-    <string name="yt_playlist_queue_empty">لا تحتوي قائمة الانتظار على فيديوهات YouTube</string>
 </resources>

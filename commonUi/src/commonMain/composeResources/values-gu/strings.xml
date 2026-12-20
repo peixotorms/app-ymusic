@@ -732,7 +732,4 @@
         <item quantity="one">%1$d વીડિયો</item>
         <item quantity="other">%1$d વીડિયો</item>
     </plurals>
-    <string name="queue_save_as_playlist">કતારને પ્લેલિસ્ટ તરીકે સાચવો</string>
-    <string name="menu_search_lyrics">ગીતના શબ્દો શોધો</string>
-    <string name="yt_playlist_queue_empty">કતારમાં કોઈ YouTube વીડિયો નથી</string>
 </resources>

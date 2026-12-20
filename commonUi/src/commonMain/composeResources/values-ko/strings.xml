@@ -718,7 +718,4 @@
     <plurals name="n_videos">
         <item quantity="other">동영상 %1$d개</item>
     </plurals>
-    <string name="queue_save_as_playlist">큐를 재생목록으로 저장</string>
-    <string name="menu_search_lyrics">가사 검색</string>
-    <string name="yt_playlist_queue_empty">대기열에 YouTube 동영상이 없습니다</string>
 </resources>

@@ -887,7 +887,4 @@
     <string name="own_share_stop">Stop sharing</string>
     <string name="own_share_unknown">No account has that handle.</string>
     <string name="own_share_needs_sync">Set up the sync server in Account first.</string>
-    <string name="queue_save_as_playlist">Save queue as playlist</string>
-    <string name="menu_search_lyrics">Search lyrics</string>
-    <string name="yt_playlist_queue_empty">The queue has no YouTube videos</string>
 </resources>

@@ -732,7 +732,4 @@
         <item quantity="one">%1$d bideo</item>
         <item quantity="other">%1$d bideo</item>
     </plurals>
-    <string name="queue_save_as_playlist">Gorde ilara erreprodukzio-zerrenda gisa</string>
-    <string name="menu_search_lyrics">Bilatu letra</string>
-    <string name="yt_playlist_queue_empty">Ilaran ez dago YouTube bideorik</string>
 </resources>

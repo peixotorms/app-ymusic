@@ -732,7 +732,4 @@
         <item quantity="one">%1$d fiidiyo</item>
         <item quantity="other">%1$d fiidiyo</item>
     </plurals>
-    <string name="queue_save_as_playlist">Safka u keydi xul ahaan</string>
-    <string name="menu_search_lyrics">Raadi erayada heesta</string>
-    <string name="yt_playlist_queue_empty">Hormadu ma laha muuqaalo YouTube ah</string>
 </resources>

@@ -840,7 +840,4 @@
     <plurals name="n_videos">
         <item quantity="other">%1$d video</item>
     </plurals>
-    <string name="queue_save_as_playlist">Lưu hàng chờ thành danh sách phát</string>
-    <string name="menu_search_lyrics">Tìm lời bài hát</string>
-    <string name="yt_playlist_queue_empty">Hàng đợi không có video YouTube nào</string>
 </resources>

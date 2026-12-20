@@ -732,7 +732,4 @@
         <item quantity="one">%1$d വീഡിയോ</item>
         <item quantity="other">%1$d വീഡിയോകൾ</item>
     </plurals>
-    <string name="queue_save_as_playlist">ക്യൂ പ്ലേലിസ്റ്റായി സേവ് ചെയ്യുക</string>
-    <string name="menu_search_lyrics">വരികൾ തിരയുക</string>
-    <string name="yt_playlist_queue_empty">ക്യൂവിൽ YouTube വീഡിയോകളൊന്നുമില്ല</string>
 </resources>

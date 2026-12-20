@@ -732,7 +732,4 @@
         <item quantity="one">%1$d ویدیو</item>
         <item quantity="other">%1$d ویدیو</item>
     </plurals>
-    <string name="queue_save_as_playlist">ذخیره صف به‌عنوان لیست پخش</string>
-    <string name="menu_search_lyrics">جستجوی متن آهنگ</string>
-    <string name="yt_playlist_queue_empty">صف هیچ ویدیوی YouTube ندارد</string>
 </resources>

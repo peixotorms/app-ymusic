@@ -732,7 +732,4 @@
         <item quantity="one">%1$d видео</item>
         <item quantity="other">%1$d видеа</item>
     </plurals>
-    <string name="queue_save_as_playlist">Зачувај ја редицата како плејлиста</string>
-    <string name="menu_search_lyrics">Пребарај текст на песната</string>
-    <string name="yt_playlist_queue_empty">Редицата нема видеа од YouTube</string>
 </resources>

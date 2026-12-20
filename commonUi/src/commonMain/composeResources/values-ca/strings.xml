@@ -746,7 +746,4 @@
         <item quantity="many">%1$d de vídeos</item>
         <item quantity="other">%1$d vídeos</item>
     </plurals>
-    <string name="queue_save_as_playlist">Desa la cua com a llista</string>
-    <string name="menu_search_lyrics">Cerca la lletra</string>
-    <string name="yt_playlist_queue_empty">La cua no té vídeos de YouTube</string>
 </resources>

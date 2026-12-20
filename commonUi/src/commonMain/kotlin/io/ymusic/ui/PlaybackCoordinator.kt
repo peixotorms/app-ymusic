@@ -15,6 +15,7 @@ import io.ymusic.player.PlayerError
 import io.ymusic.player.QueueOrigin
 import io.ymusic.player.QueueSource
 import io.ymusic.player.QueueState
+import io.ymusic.player.VideoQualityState
 import io.ymusic.player.isEnded
 import io.ymusic.ui.playhistory.PlayAgainSession
 import kmpcommon.log.Logger
@@ -316,18 +317,20 @@ class PlaybackCoordinator(
     /**
      * Resume a "Play again" queue as the same queue (its session keeps updating), its playlist
      * continuing from where the queue had loaded to. Mid-item only for long content
-     * ([PlayAgainSession.resumesMidItem]) unless [fromBeginning]. False when the session is gone.
+     * ([PlayAgainSession.resumesMidItem]) unless [fromBeginning], or wherever it stopped with [whereItStopped].
+     * False when the session is gone.
      */
-    suspend fun playAgain(session: PlayAgainSession, fromBeginning: Boolean = false): Boolean {
+    suspend fun playAgain(session: PlayAgainSession, fromBeginning: Boolean = false, whereItStopped: Boolean = false): Boolean {
         val store = playHistory?.playAgain ?: return false
         val (saved, items) = store.load(session.queueId) ?: return false
         if (items.isEmpty()) return false
         val index = saved.queueIndex.coerceIn(0, items.lastIndex)
-        startOnce(queueRequest(QueueOrigin.Resume, items, index, "resume:${saved.queueId}:$fromBeginning")) {
+        val midItem = !fromBeginning && (saved.resumesMidItem || (whereItStopped && saved.positionMs < saved.durationMs))
+        startOnce(queueRequest(QueueOrigin.Resume, items, index, "resume:${saved.queueId}:$fromBeginning:$whereItStopped")) {
             player.setQueue(
                 items,
                 playIndex = index,
-                startPositionMs = if (fromBeginning || !saved.resumesMidItem) 0L else saved.positionMs,
+                startPositionMs = if (midItem) saved.positionMs else 0L,
                 origin = QueueOrigin.Resume,
                 queueId = saved.queueId,
                 source = saved.sourceToken?.let { NextQueueSource.resume(it, graph.engines, items, log?.fork("queue-source")) },
@@ -340,6 +343,9 @@ class PlaybackCoordinator(
      * Child-proofing: runs [start] unless [request] repeats the last one while the queue it made is
      * still on its item. A repeat tap then reloads nothing; a paused item resumes. An ended or failed
      * item, a different item or a queue replaced since all start again.
+     *
+     * A queue started on the app's own screen opens Now Playing, and starts in the mode's format: sound only
+     * in YT Music, the picture at automatic quality in YouTube. The user changes either from there.
      */
     private inline fun startOnce(request: QueueRequest, start: () -> Unit) {
         // A TV goes straight to the full-screen video, as TV apps do.
@@ -348,6 +354,8 @@ class PlaybackCoordinator(
             graph.pip.fullscreenRequested.value = true
             graph.pip.nowPlayingOpen.value = true
         }
+        val onScreen = graph.modes.pendingOverride == null
+        if (onScreen && request.origin in OpensNowPlaying) graph.pip.nowPlayingOpen.value = true
         val queue = player.queue.value
         val status = player.status.value
         val repeat = request == lastRequest &&
@@ -359,6 +367,14 @@ class PlaybackCoordinator(
         if (repeat) {
             if (!status.playWhenReady) player.play()
             return
+        }
+        if (onScreen) {
+            val config = player.config.value
+            if (graph.modes.current.value == AppMode.Music) {
+                if (!config.audioOnly) player.setAudioOnly(true)
+            } else if (config.audioOnly || config.preferVideoQuality.first != VideoQualityState.AUTO) {
+                player.selectVideoQuality(VideoQualityState.AUTO)
+            }
         }
         start()
         lastRequest = request
@@ -417,6 +433,9 @@ class PlaybackCoordinator(
 }
 
 /** What a play tap asked for, compared by value to spot a repeat tap ([PlaybackCoordinator.startOnce]). */
+/** A whole list or queue set playing, against one item picked from a page. */
+private val OpensNowPlaying = setOf(QueueOrigin.Playlist, QueueOrigin.Library, QueueOrigin.Downloads)
+
 private data class QueueRequest(
     val origin: QueueOrigin,
     val itemIds: List<String>,

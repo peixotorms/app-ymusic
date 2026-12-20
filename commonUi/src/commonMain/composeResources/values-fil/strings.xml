@@ -732,7 +732,4 @@
         <item quantity="one">%1$d video</item>
         <item quantity="other">%1$d na video</item>
     </plurals>
-    <string name="queue_save_as_playlist">I-save ang queue bilang playlist</string>
-    <string name="menu_search_lyrics">Hanapin ang lyrics</string>
-    <string name="yt_playlist_queue_empty">Walang YouTube video sa queue</string>
 </resources>

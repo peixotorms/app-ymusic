@@ -8,6 +8,7 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -53,7 +54,6 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardDoubleArrowUp
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -74,10 +74,11 @@ import androidx.compose.material.icons.outlined.Equalizer
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.GraphicEq
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Lyrics
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Speed
@@ -123,6 +124,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -138,7 +140,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.heading
@@ -173,6 +174,7 @@ import io.ymusic.settings.AppSettings
 import io.ymusic.settings.SettingsStore
 import io.ymusic.settings.flow
 import io.ymusic.settings.put
+import io.ymusic.ui.ownlibrary.OwnListKind
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.a11y_behind_live
 import io.ymusic.ui.resources.a11y_downloaded
@@ -201,6 +203,7 @@ import io.ymusic.ui.resources.cd_repeat_off
 import io.ymusic.ui.resources.cd_repeat_one
 import io.ymusic.ui.resources.cd_rewind10
 import io.ymusic.ui.resources.cd_screen_rotation
+import io.ymusic.ui.resources.cd_search
 import io.ymusic.ui.resources.cd_share
 import io.ymusic.ui.resources.cd_show_queue
 import io.ymusic.ui.resources.cd_shuffle
@@ -217,9 +220,9 @@ import io.ymusic.ui.resources.menu_details_comments
 import io.ymusic.ui.resources.menu_go_to_album
 import io.ymusic.ui.resources.menu_go_to_artist
 import io.ymusic.ui.resources.menu_reload_player
-import io.ymusic.ui.resources.menu_search_lyrics
 import io.ymusic.ui.resources.menu_speed_pitch
 import io.ymusic.ui.resources.menu_start_radio
+import io.ymusic.ui.resources.own_add_to
 import io.ymusic.ui.resources.own_add_to_kids
 import io.ymusic.ui.resources.play_again_track_of
 import io.ymusic.ui.resources.playback_add_folder_again
@@ -236,7 +239,6 @@ import io.ymusic.ui.resources.queue_load_failed
 import io.ymusic.ui.resources.queue_load_more
 import io.ymusic.ui.resources.queue_loading_more
 import io.ymusic.ui.resources.queue_next
-import io.ymusic.ui.resources.queue_save_as_playlist
 import io.ymusic.ui.resources.remove_from_queue
 import io.ymusic.ui.resources.retry
 import io.ymusic.ui.resources.rotation_free
@@ -246,10 +248,10 @@ import io.ymusic.ui.resources.signin_button
 import io.ymusic.ui.resources.sound_eq
 import io.ymusic.ui.resources.sponsor_block_excluded
 import io.ymusic.ui.resources.sponsor_block_included
+import io.ymusic.ui.resources.tab_home
 import io.ymusic.ui.resources.up_next
 import io.ymusic.ui.resources.video_details_like
 import io.ymusic.ui.resources.video_quality_auto
-import io.ymusic.ui.resources.yt_playlist_queue_empty
 import io.ymusic.ui.sponsorblock.SponsorBlockState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -306,7 +308,7 @@ fun MiniPlayer(
             coordinator.player.stop()
             coordinator.player.clearQueue()
         },
-        modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).clip(RoundedCornerShape(18.dp)),
+        modifier = modifier.fillMaxWidth(),
         commitFractionOfHeight = 1f / 3f,
         restingShadow = true,
         enabled = platformUsesTouch && !desktopLayoutHole,
@@ -429,8 +431,11 @@ fun NowPlayingScreen(
     onPeek: (Float) -> Unit = {},
     onOpenChannel: (url: String, title: String) -> Unit = { _, _ -> },
     onLogin: () -> Unit = {},
+    onHome: () -> Unit = {},
+    onSearch: () -> Unit = {},
 ) {
     val queue by coordinator.player.queue.collectAsStateWithLifecycle()
+    val shorts = graph.modes.isUntracked(queue.queueId)
     val videoId = (queue.currentItem as? PlayableItem.YtMedia)?.videoId
     val scope = rememberCoroutineScope()
     val videoDetails = remember(graph, videoId) {
@@ -446,8 +451,17 @@ fun NowPlayingScreen(
         graph.pip.fullscreenRequested.value = false
     }
     var queueOpen by rememberSaveable { mutableStateOf(false) }
+    // Leaving a Short ends it, as leaving the viewer does in the apps Shorts come from.
+    val leaveFullscreen = {
+        if (shorts) {
+            coordinator.player.pause()
+            onClose()
+        } else {
+            fullscreen = false
+        }
+    }
     PlatformBackHandler(queueOpen || fullscreen) {
-        if (queueOpen) queueOpen = false else fullscreen = false
+        if (queueOpen) queueOpen = false else leaveFullscreen()
     }
     if (fullscreen) SyncImmersiveSystemBars(immersive = true)
     DisposableEffect(fullscreen) {
@@ -480,10 +494,11 @@ fun NowPlayingScreen(
         LocalOpenChannel provides onOpenChannel,
         LocalOpenLogin provides onLogin,
         LocalNowPlayingDetails provides videoDetails,
+        LocalPlayerNavigation provides PlayerNavigation(onHome, onSearch),
     ) {
         Box(Modifier.fillMaxSize().onPreviewKeyEvent { event ->
             if (event.type == KeyEventType.KeyDown && event.key == Key.Escape && (queueOpen || fullscreen)) {
-                if (queueOpen) queueOpen = false else fullscreen = false
+                if (queueOpen) queueOpen = false else leaveFullscreen()
                 true
             } else {
                 if (event.type == KeyEventType.KeyDown && VideoOverlayNative.armed) VideoOverlayNative.show()
@@ -519,6 +534,7 @@ fun NowPlayingScreen(
                                             onToggleFullscreen = { fullscreen = false },
                                             onShowQueue = null,
                                             onClose = null,
+                                            shorts = shorts,
                                         )
                                         maxWidth >= 600.dp && maxWidth > maxHeight -> LandscapeNowPlaying(graph, coordinator, onQueue = { queueOpen = true }, onFullscreen = { fullscreen = true })
                                         else -> PortraitNowPlaying(graph, coordinator, onQueue = { queueOpen = true }, onFullscreen = { fullscreen = true })
@@ -546,13 +562,65 @@ private val PlayerControlColors = DarkDesignColors.copy(
 
 private val LocalNowPlayingDetails = staticCompositionLocalOf<VideoDetailsState?> { null }
 
-/** The current item's heart and Kids buttons: the mode's own Liked and Kids lists, one tap each. */
+/** Where Now Playing's bottom bar leads out of the player. */
+private class PlayerNavigation(val home: () -> Unit, val search: () -> Unit)
+
+private val LocalPlayerNavigation = staticCompositionLocalOf { PlayerNavigation({}, {}) }
+
+/**
+ * True once the picture on the shared surface belongs to [current]: it was seen playing here. Until then
+ * the surface holds nothing, or the last frame of the item before, in the new item's shape.
+ */
+@Composable
+private fun rememberPictureReady(player: Player, current: PlayableItem?, audioOnly: Boolean): Boolean {
+    val status by player.status.collectAsState()
+    val progress by player.progress.collectAsState()
+    val openedOn = remember { current }
+    // An item that became current while this was on screen still reports the old one's position for a moment.
+    var fresh by remember(current, audioOnly) { mutableStateOf(current == openedOn) }
+    LaunchedEffect(current, audioOnly) {
+        delay(STALE_PICTURE_MS)
+        fresh = true
+    }
+    if (!fresh && (progress.positionMs == 0L || status.isBufferingOrLoading())) SideEffect { fresh = true }
+    val prepared = status.state as? PlaybackState.Prepared
+    val playing = fresh && !audioOnly && prepared != null && prepared.playWhenReady && !prepared.buffering && progress.positionMs > 0
+    var ready by remember(current, audioOnly) { mutableStateOf(playing) }
+    if (playing && !ready) SideEffect { ready = true }
+    return ready || playing
+}
+
+private const val STALE_PICTURE_MS = 4_000L
+
+/** The item's own image over the surface, whole and undistorted, while its picture is not there yet. */
+@Composable
+private fun PictureCover(url: String?, modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxSize().background(Color.Black)) { ArtImage(url, RectangleShape, fit = true) }
+}
+
+/** Shorts move as their own apps do: swipe up for the next one, down for the one before. */
+private fun Modifier.shortsSwipe(player: Player): Modifier = pointerInput(player) {
+    val threshold = 72.dp.toPx()
+    var dragged = 0f
+    detectVerticalDragGestures(
+        onDragStart = { dragged = 0f },
+        onDragEnd = {
+            if (dragged <= -threshold) player.skipNext() else if (dragged >= threshold) player.skipPrev()
+        },
+        onVerticalDrag = { change, amount ->
+            change.consume()
+            dragged += amount
+        },
+    )
+}
+
+/** The current item's heart and Kids buttons: the Liked and Kids lists of the mode it plays in. Taking it out asks first. */
 @Composable
 private fun NowPlayingRating(coordinator: PlaybackCoordinator) {
     val own = LocalOwnLibrary.current ?: return
-    val mode = LocalAppMode.current
-    val current = coordinator.player.queue.collectAsStateWithLifecycle().value.currentItem
-    val item = coordinator.downloadable(current) ?: return
+    val queue = coordinator.player.queue.collectAsStateWithLifecycle().value
+    val mode = coordinator.graph.modes.ofQueue(queue.queueId)
+    val item = coordinator.downloadable(queue.currentItem) ?: return
     val liked = own.store.likedIds(mode).collectAsStateWithLifecycle().value.contains(item.id)
     val inKids = own.store.kidsIds(mode).collectAsStateWithLifecycle().value.contains(item.id)
     ToggleActionIcon(
@@ -561,7 +629,7 @@ private fun NowPlayingRating(coordinator: PlaybackCoordinator) {
         checked = inKids,
         tint = if (inKids) DesignColors.Accent else DesignColors.InkSoft,
         hitSize = 48.dp,
-        onCheckedChange = { own.toggleKids(mode, item) },
+        onCheckedChange = { own.toggleKids(mode, item, confirmRemoval = true) },
     )
     ToggleActionIcon(
         if (liked) Icons.Default.Favorite else Icons.Outlined.FavoriteBorder,
@@ -569,7 +637,7 @@ private fun NowPlayingRating(coordinator: PlaybackCoordinator) {
         checked = liked,
         tint = if (liked) DesignColors.Accent else DesignColors.InkSoft,
         hitSize = 48.dp,
-        onCheckedChange = { own.toggleLiked(mode, item) },
+        onCheckedChange = { own.toggleLiked(mode, item, confirmRemoval = true) },
     )
 }
 
@@ -686,12 +754,22 @@ private fun VideoOnlyNowPlaying(
     onToggleFullscreen: () -> Unit,
     onShowQueue: (() -> Unit)?,
     onClose: (() -> Unit)?,
+    shorts: Boolean = false,
 ) {
     val player = coordinator.player
     val status by player.status.collectAsStateWithLifecycle()
     val progress by player.progress.collectAsStateWithLifecycle()
     val queue by player.queue.collectAsStateWithLifecycle()
     val current = queue.currentItem
+    val audioOnly = showsAudioOnly(player)
+    val pictureReady = rememberPictureReady(player, current, audioOnly)
+    if (shorts) {
+        DisposableEffect(Unit) {
+            val before = graph.videoRotation.value
+            graph.videoRotation.value = VideoRotation.Portrait
+            onDispose { graph.videoRotation.value = before }
+        }
+    }
 
     SideEffect { VideoOverlayNative.armed = true }
     LaunchedEffect(Unit) { VideoOverlayNative.show() }
@@ -699,7 +777,7 @@ private fun VideoOnlyNowPlaying(
     var controlsStrip by remember { mutableStateOf<Dp?>(null) }
     // Out here: the overlay leaves composition while hidden, and a reload on every show pops the button in late.
     val sponsorBlock = rememberSponsorBlockState(coordinator)
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().then(if (shorts) Modifier.shortsSwipe(player) else Modifier)) {
         PlayerSurfaceHole(
             player,
             graph.playerSurface,
@@ -707,6 +785,7 @@ private fun VideoOnlyNowPlaying(
             Modifier.fillMaxSize(),
             settings = graph.settings,
         )
+        if (!audioOnly && !pictureReady) PictureCover(current?.displayThumbnailUrl)
         VideoOverlayHost(
             Modifier.fillMaxSize().then(if (fullscreen) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBars)),
         ) {
@@ -716,8 +795,9 @@ private fun VideoOnlyNowPlaying(
                     coordinator, status, { progress }, current,
                     sponsorBlock = sponsorBlock,
                     fullscreen = fullscreen,
+                    shorts = shorts,
                     rotation = rotation,
-                    onSelectRotation = if (fullscreen && rotationLockSupported) {
+                    onSelectRotation = if (fullscreen && rotationLockSupported && !shorts) {
                         { graph.videoRotation.value = it }
                     } else {
                         null
@@ -764,35 +844,41 @@ private fun PortraitNowPlaying(
     }
 }
 
+/** Now Playing's bottom bar: out to the mode's Home or its search, the queue, and Cast. */
 @Composable
 private fun PlayerFooter(coordinator: PlaybackCoordinator, onQueue: () -> Unit) {
-    val player = coordinator.player
-    val config by player.config.collectAsState()
-    val sleepMs by player.sleepTimerMs.collectAsState()
-    val afterCurrent by player.sleepAfterCurrent.collectAsState()
-    val settings = coordinator.graph.settings
-    val lastMinutes by remember(settings) { settings.flow(AppSettings.sleepTimerMinutes) }.collectAsState()
-    val scope = rememberCoroutineScope()
-    var sleepOpen by remember { mutableStateOf(false) }
-    var speedOpen by remember { mutableStateOf(false) }
-    var eqOpen by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        ActionIcon(Icons.Outlined.Bedtime, stringResource(Res.string.cd_sleep_timer), hitSize = 48.dp, tint = if (sleepMs != null || afterCurrent) DesignColors.Accent else DesignColors.Ink, onClick = { sleepOpen = true })
-        ActionIcon(Icons.Outlined.Speed, stringResource(Res.string.menu_speed_pitch), hitSize = 48.dp, tint = if (config.speed != 1f || config.pitchFactor != 1f) DesignColors.Accent else DesignColors.Ink, onClick = { speedOpen = true })
-        ActionIcon(Icons.Default.KeyboardDoubleArrowUp, stringResource(Res.string.up_next), hitSize = 48.dp, onClick = onQueue)
-        ActionIcon(Icons.Outlined.Equalizer, stringResource(Res.string.sound_eq), hitSize = 48.dp, tint = if (config.inAppAudioFx) DesignColors.Accent else DesignColors.Ink, onClick = { eqOpen = true })
-        coordinator.graph.castButton?.invoke(Modifier.size(48.dp)) ?: Spacer(Modifier.size(48.dp))
+    val navigation = LocalPlayerNavigation.current
+    Row(Modifier.fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically) {
+        ActionIcon(Icons.Outlined.Home, stringResource(Res.string.tab_home), hitSize = 48.dp, tint = DesignColors.Ink, onClick = navigation.home)
+        ActionIcon(Icons.Outlined.Search, stringResource(Res.string.cd_search), hitSize = 48.dp, tint = DesignColors.Ink, onClick = navigation.search)
+        ActionIcon(Icons.AutoMirrored.Outlined.QueueMusic, stringResource(Res.string.up_next), hitSize = 48.dp, tint = DesignColors.Ink, onClick = onQueue)
+        coordinator.graph.castButton?.invoke(Modifier.size(48.dp))
     }
-    if (sleepOpen) SleepTimerDialog(sleepMs, afterCurrent, lastMinutes, onDismiss = { sleepOpen = false }) { choice ->
-        sleepOpen = false
-        when (choice) {
-            is SleepChoice.Timer -> { player.setSleepTimer(choice.minutes * 60_000L); scope.launch { settings.put(AppSettings.sleepTimerMinutes, choice.minutes) } }
-            SleepChoice.EndOfTrack -> player.setSleepAfterCurrent(true)
-            SleepChoice.Off -> player.setSleepTimer(null)
+}
+
+/** The queue's bottom bar: back to the player, repeat, a fresh shuffle on every tap, and Cast. */
+@Composable
+private fun QueueFooter(coordinator: PlaybackCoordinator, onPlayer: () -> Unit) {
+    val player = coordinator.player
+    val queue by player.queue.collectAsState()
+    Column(Modifier.fillMaxWidth()) {
+        HorizontalDivider(color = DesignColors.Divider)
+        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically) {
+            ActionIcon(Icons.Default.PlayArrow, stringResource(Res.string.cd_play), hitSize = 48.dp, tint = DesignColors.Ink, onClick = onPlayer)
+            RepeatButton(player)
+            ActionIcon(
+                Icons.Default.Shuffle,
+                stringResource(Res.string.cd_shuffle),
+                hitSize = 48.dp,
+                tint = if (queue.shuffle) DesignColors.Accent else DesignColors.InkSoft,
+                onClick = {
+                    player.setShuffle(false)
+                    player.setShuffle(true)
+                },
+            )
+            coordinator.graph.castButton?.invoke(Modifier.size(48.dp))
         }
     }
-    if (speedOpen) PlaybackFxSheet(player, onDismiss = { speedOpen = false })
-    if (eqOpen) EqualizerFxSheet(coordinator.graph, onDismiss = { eqOpen = false })
 }
 
 @Composable
@@ -808,11 +894,12 @@ private fun QueuePanel(coordinator: PlaybackCoordinator, onClose: () -> Unit) {
     val queueMoreFocus = remember { LoadMoreFocus() }
     QueueMoreSettle(queueMoreFocus, queue)
     Column(Modifier.fillMaxSize().background(DesignColors.Surface).safeDrawingPadding()) {
-        QueueHeader(coordinator, queue.currentIndex, queue.displayTotal, locateCurrent, onClose)
+        QueueHeader(queue.currentIndex, queue.displayTotal, locateCurrent, onClose)
         LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth().listKeyboardNavigation(), overscrollEffect = null) {
             itemsIndexed(queue.items) { index, item -> QueueRow(coordinator, index, item, index == queue.currentIndex, dragState, large = true, modifier = queueMoreFocus.item(index)) }
             queue.more?.let { more -> item { QueueMoreRow(player, more, queue.items.size, queueMoreFocus) } }
         }
+        QueueFooter(coordinator, onPlayer = onClose)
     }
 }
 
@@ -844,16 +931,12 @@ private fun PlayerArtwork(graph: AppGraph, coordinator: PlaybackCoordinator, onF
     val progress by player.progress.collectAsState()
     val current = queue.currentItem
     LaunchedEffect(current, audioOnly) { if (!audioOnly) VideoOverlayNative.show() }
-    var pictureReady by remember(current, audioOnly) { mutableStateOf(false) }
-    val prepared = status.state as? PlaybackState.Prepared
-    if (!audioOnly && prepared != null && !prepared.buffering && progress.positionMs > 0) {
-        SideEffect { pictureReady = true }
-    }
+    val pictureReady = rememberPictureReady(player, current, audioOnly)
     val cutout = LocalArtworkCutout.current
     DisposableEffect(cutout) { onDispose { cutout?.invoke(null) } }
     Box(modifier.aspectRatio(1f).onGloballyPositioned { cutout?.invoke(it.boundsInWindow()) }.clip(RoundedCornerShape(22.dp))) {
         PlayerSurfaceHole(player, graph.playerSurface, current?.displayThumbnailUrl, Modifier.fillMaxSize(), wave = false, settings = graph.settings)
-        if (!audioOnly && !pictureReady) Box(Modifier.fillMaxSize().background(Color.Black))
+        if (!audioOnly && !pictureReady) PictureCover(current?.displayThumbnailUrl)
         VideoOverlayHost(Modifier.fillMaxSize()) {
             if (audioOnly) BufferingIndicator(status)
             PlayerCaptionOverlay(graph, player, !audioOnly && VideoOverlayNative.showing)
@@ -1066,6 +1149,7 @@ private fun BoxScope.VideoOnlyControls(
     current: PlayableItem?,
     sponsorBlock: SponsorBlockState,
     fullscreen: Boolean,
+    shorts: Boolean,
     rotation: VideoRotation,
     onSelectRotation: ((VideoRotation) -> Unit)?,
     onToggleFullscreen: () -> Unit,
@@ -1078,7 +1162,7 @@ private fun BoxScope.VideoOnlyControls(
     val iconSize = 24.dp * scale
     val hitSize = 40.dp * scale
     val density = LocalDensity.current
-    VideoOverlayChrome(coordinator, status, current, isFullscreen = fullscreen, onClose = onClose)
+    VideoOverlayChrome(coordinator, status, current, isFullscreen = fullscreen, onClose = onClose, transport = !shorts)
 
     var scrubMs by remember { mutableStateOf<Long?>(null) }
     Column(
@@ -1112,7 +1196,24 @@ private fun BoxScope.VideoOnlyControls(
             onScrubMs = { scrubMs = it },
             modifier = Modifier.padding(horizontal = DesignSpacing.Space8 * scale),
         )
-        Row(
+        if (shorts) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) {
+                    TransportRow(
+                        coordinator,
+                        status.showsPause(),
+                        iconTint = Color.White,
+                        playBackground = Color.Black.copy(alpha = 0.42f),
+                        playForeground = Color.White,
+                        playSize = 48.dp * scale,
+                        scale = scale,
+                    )
+                }
+                ShareAction(current, OverlayInk, iconSize, hitSize)
+            }
+        }
+        // With touch these all sit in Now Playing's menu; a remote has no other way to them.
+        if (!shorts && !platformUsesTouch) Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -1127,8 +1228,8 @@ private fun BoxScope.VideoOnlyControls(
     }
 }
 
-/** Scrim, title and artist, and the transport: what every video overlay layout shares. [onClose] puts a close
- *  button before the title, for a layout without the top bar. */
+/** Scrim, title and artist, and the [transport] in the middle: what every video overlay layout shares. [onClose]
+ *  puts a close button before the title, for a layout without the top bar. */
 @Composable
 private fun BoxScope.VideoOverlayChrome(
     coordinator: PlaybackCoordinator,
@@ -1136,6 +1237,7 @@ private fun BoxScope.VideoOverlayChrome(
     current: PlayableItem?,
     isFullscreen: Boolean,
     onClose: (() -> Unit)? = null,
+    transport: Boolean = true,
 ) {
     val scale = LocalVideoOverlayScale.current
     Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.24f)))
@@ -1172,16 +1274,18 @@ private fun BoxScope.VideoOverlayChrome(
         }
     }
 
-    Box(Modifier.align(Alignment.Center)) {
-        TransportRow(
-            coordinator,
-            status.showsPause(),
-            iconTint = Color.White,
-            playBackground = Color.Black.copy(alpha = 0.42f),
-            playForeground = Color.White,
-            playSize = 58.dp * scale,
-            scale = scale,
-        )
+    if (transport) {
+        Box(Modifier.align(Alignment.Center)) {
+            TransportRow(
+                coordinator,
+                status.showsPause(),
+                iconTint = Color.White,
+                playBackground = Color.Black.copy(alpha = 0.42f),
+                playForeground = Color.White,
+                playSize = 58.dp * scale,
+                scale = scale,
+            )
+        }
     }
 }
 
@@ -1950,12 +2054,10 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator, iconOffset: Dp = 0.
     val current = player.queue.collectAsStateWithLifecycle().value.currentItem
     val video = current as? PlayableItem.YtMedia
     val shareVideoId = current?.videoId
-    val uriHandler = LocalUriHandler.current
     val own = LocalOwnLibrary.current
-    val mode = LocalAppMode.current
+    val mode = coordinator.graph.modes.ofQueue(player.queue.collectAsStateWithLifecycle().value.queueId)
     val shareYoutube = LocalShareYoutube.current
     val snackbar = LocalSnackbar.current
-    val noVideos = stringResource(Res.string.yt_playlist_queue_empty)
     val scope = rememberCoroutineScope()
     var tracksOpen by remember { mutableStateOf(false) }
     var captionsOpen by remember { mutableStateOf(false) }
@@ -2008,6 +2110,18 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator, iconOffset: Dp = 0.
                         own.addToPlaylist(mode, listOf(saveable))
                         open = false
                     }
+                    // The heart and Kids buttons keep to the mode on screen; these reach the other one too.
+                    listOf(OwnListKind.Liked, OwnListKind.Kids).forEach { kind ->
+                        AppMode.entries.forEach { target ->
+                            MoreMenuItem(
+                                if (kind == OwnListKind.Liked) Icons.Outlined.FavoriteBorder else Icons.Outlined.ChildCare,
+                                stringResource(Res.string.own_add_to, stringResource(fixedListName(target, kind))),
+                            ) {
+                                own.addToFixed(target, kind, saveable)
+                                open = false
+                            }
+                        }
+                    }
                 }
             }
             val shareId = shareVideoId
@@ -2017,20 +2131,7 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator, iconOffset: Dp = 0.
                     open = false
                 }
             }
-            if (own != null) {
-                MoreMenuItem(Icons.AutoMirrored.Outlined.QueueMusic, stringResource(Res.string.queue_save_as_playlist)) {
-                    open = false
-                    val videos = player.queue.value.items.mapNotNull { coordinator.downloadable(it) }.distinctBy { it.id }
-                    if (videos.isEmpty()) snackbar(noVideos) else own.addToPlaylist(mode, videos)
-                }
-            }
-            if (current != null) {
-                MoreMenuItem(Icons.Outlined.Lyrics, stringResource(Res.string.menu_search_lyrics)) {
-                    uriHandler.openUri(lyricsSearchUrl(current))
-                    open = false
-                }
-            }
-            if (own != null || current != null) MoreMenuDivider()
+            if (video != null || shareId != null) MoreMenuDivider()
             MoreMenuItem(
                 Icons.Outlined.Speed,
                 stringResource(Res.string.menu_speed_pitch),
@@ -2060,8 +2161,6 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator, iconOffset: Dp = 0.
                 }
             }
             MoreMenuDivider()
-            MoreMenuItem(Icons.Default.FastRewind, stringResource(Res.string.cd_rewind10)) { player.seekTo((player.progress.value.positionMs - 10_000).coerceAtLeast(0)); open = false }
-            MoreMenuItem(Icons.Default.FastForward, stringResource(Res.string.cd_forward10)) { player.seekTo(player.progress.value.positionMs + 10_000); open = false }
             MoreMenuItem(Icons.Outlined.Refresh, stringResource(Res.string.menu_reload_player)) {
                 player.reload()
                 open = false
@@ -2112,13 +2211,6 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator, iconOffset: Dp = 0.
     if (eqOpen) {
         EqualizerFxSheet(coordinator.graph, onDismiss = { eqOpen = false })
     }
-}
-
-/** A YouTube item's artist is the uploading channel, which only muddies the search. */
-private fun lyricsSearchUrl(item: PlayableItem): String {
-    val artist = (item as? PlayableItem.LocalMedia)?.artist
-    val query = listOfNotNull(artist, item.displayTitle, "lyrics").joinToString(" ")
-    return "https://www.google.com/search?q=${percentEncode(query)}"
 }
 
 @Composable
@@ -2321,7 +2413,6 @@ private fun TransportButtons(
     }
 }
 
-/** "Up next" · "n / total" · [right:] repeat · shuffle. */
 /** The playlist's length while its queue is still loading, else the queue's own size. */
 private val QueueState.displayTotal: Int
     get() = more?.totalCount?.coerceAtLeast(items.size) ?: items.size
@@ -2403,7 +2494,6 @@ private fun ShuffleButton(player: Player) {
 
 @Composable
 private fun QueueHeader(
-    coordinator: PlaybackCoordinator,
     currentIndex: Int,
     total: Int,
     onLocateCurrent: (() -> Unit)?,
@@ -2415,9 +2505,6 @@ private fun QueueHeader(
             Text(stringResource(Res.string.up_next), style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold, color = DesignColors.Ink), modifier = Modifier.semantics { heading() })
             Text("${currentIndex + 1} / $total", style = TextStyle(fontSize = 12.sp, color = DesignColors.InkSecondary), modifier = Modifier.spokenAs(stringResource(Res.string.play_again_track_of, currentIndex + 1, total)))
         }
-        CompositionLocalProvider(LocalActionGlyphOffset provides 12.dp) { RepeatButton(coordinator.player) }
-        CompositionLocalProvider(LocalActionGlyphOffset provides (-1.5).dp) { ShuffleButton(coordinator.player) }
-        CompositionLocalProvider(LocalActionGlyphOffset provides (-12).dp) { coordinator.graph.castButton?.invoke(Modifier.size(48.dp)) }
     }
 }
 

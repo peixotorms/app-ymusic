@@ -732,7 +732,4 @@
         <item quantity="one">%1$d βίντεο</item>
         <item quantity="other">%1$d βίντεο</item>
     </plurals>
-    <string name="queue_save_as_playlist">Αποθήκευση ουράς ως λίστα αναπαραγωγής</string>
-    <string name="menu_search_lyrics">Αναζήτηση στίχων</string>
-    <string name="yt_playlist_queue_empty">Η ουρά δεν περιέχει βίντεο του YouTube</string>
 </resources>

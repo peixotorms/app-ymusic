@@ -760,7 +760,4 @@
         <item quantity="many">%1$d видео</item>
         <item quantity="other">%1$d видео</item>
     </plurals>
-    <string name="queue_save_as_playlist">Сохранить очередь как плейлист</string>
-    <string name="menu_search_lyrics">Найти текст песни</string>
-    <string name="yt_playlist_queue_empty">В очереди нет видео с YouTube</string>
 </resources>

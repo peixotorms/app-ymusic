@@ -760,7 +760,4 @@
         <item quantity="many">%1$d videa</item>
         <item quantity="other">%1$d videí</item>
     </plurals>
-    <string name="queue_save_as_playlist">Uložiť rad ako playlist</string>
-    <string name="menu_search_lyrics">Vyhľadať text piesne</string>
-    <string name="yt_playlist_queue_empty">V rade nie sú žiadne videá z YouTube</string>
 </resources>

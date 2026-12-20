@@ -718,7 +718,4 @@
     <plurals name="n_videos">
         <item quantity="other">%1$d 个视频</item>
     </plurals>
-    <string name="queue_save_as_playlist">将队列保存为播放列表</string>
-    <string name="menu_search_lyrics">搜索歌词</string>
-    <string name="yt_playlist_queue_empty">队列中没有 YouTube 视频</string>
 </resources>

@@ -184,7 +184,7 @@ private fun CatalogueList() {
             var tab by remember { mutableStateOf(ModeTab.Home) }
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 UnderlineTabRow(tab, ModeTab.of(AppMode.Video), { 0f }, { tab = it }) { t, active -> TabLabel(stringResource(t.label), active) }
-                ModeBottomBar(homeSelected = tab == ModeTab.Home, historySelected = tab == ModeTab.History, onHome = { tab = ModeTab.Home }, onSearch = {}, onShuffle = {}, onHistory = { tab = ModeTab.History })
+                ModeBottomBar(homeSelected = tab == ModeTab.Home, historySelected = tab == ModeTab.History, onHome = { tab = ModeTab.Home }, onSearch = {}, onContinue = {}, onShuffle = {}, onHistory = { tab = ModeTab.History })
             }
         }
 

@@ -732,7 +732,4 @@
         <item quantity="one">%1$d வீடியோ</item>
         <item quantity="other">%1$d வீடியோக்கள்</item>
     </plurals>
-    <string name="queue_save_as_playlist">வரிசையைப் பிளேலிஸ்ட்டாகச் சேமி</string>
-    <string name="menu_search_lyrics">பாடல் வரிகளைத் தேடு</string>
-    <string name="yt_playlist_queue_empty">வரிசையில் YouTube வீடியோக்கள் இல்லை</string>
 </resources>

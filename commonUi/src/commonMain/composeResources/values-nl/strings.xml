@@ -732,7 +732,4 @@
         <item quantity="one">%1$d video</item>
         <item quantity="other">%1$d video's</item>
     </plurals>
-    <string name="queue_save_as_playlist">Wachtrij opslaan als afspeellijst</string>
-    <string name="menu_search_lyrics">Songtekst zoeken</string>
-    <string name="yt_playlist_queue_empty">De wachtrij bevat geen YouTube-video's</string>
 </resources>

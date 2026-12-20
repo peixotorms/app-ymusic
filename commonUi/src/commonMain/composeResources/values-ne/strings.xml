@@ -732,7 +732,4 @@
         <item quantity="one">%1$d भिडियो</item>
         <item quantity="other">%1$d भिडियोहरू</item>
     </plurals>
-    <string name="queue_save_as_playlist">कतार प्लेलिस्टको रूपमा सेभ गर्नुहोस्</string>
-    <string name="menu_search_lyrics">गीतका शब्द खोज्नुहोस्</string>
-    <string name="yt_playlist_queue_empty">क्युमा कुनै YouTube भिडियो छैन</string>
 </resources>

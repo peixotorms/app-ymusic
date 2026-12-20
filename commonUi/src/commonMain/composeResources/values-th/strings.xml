@@ -718,7 +718,4 @@
     <plurals name="n_videos">
         <item quantity="other">%1$d วิดีโอ</item>
     </plurals>
-    <string name="queue_save_as_playlist">บันทึกคิวเป็นเพลย์ลิสต์</string>
-    <string name="menu_search_lyrics">ค้นหาเนื้อเพลง</string>
-    <string name="yt_playlist_queue_empty">ไม่มีวิดีโอ YouTube ในคิว</string>
 </resources>

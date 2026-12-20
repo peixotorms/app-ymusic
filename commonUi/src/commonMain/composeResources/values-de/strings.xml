@@ -732,7 +732,4 @@
         <item quantity="one">%1$d Video</item>
         <item quantity="other">%1$d Videos</item>
     </plurals>
-    <string name="queue_save_as_playlist">Warteschlange als Playlist speichern</string>
-    <string name="menu_search_lyrics">Songtext suchen</string>
-    <string name="yt_playlist_queue_empty">Die Warteschlange enthält keine YouTube-Videos</string>
 </resources>

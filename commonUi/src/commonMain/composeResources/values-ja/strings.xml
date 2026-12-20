@@ -718,7 +718,4 @@
     <plurals name="n_videos">
         <item quantity="other">%1$d 本の動画</item>
     </plurals>
-    <string name="queue_save_as_playlist">キューを再生リストに保存</string>
-    <string name="menu_search_lyrics">歌詞を検索</string>
-    <string name="yt_playlist_queue_empty">キューに YouTube 動画がありません</string>
 </resources>

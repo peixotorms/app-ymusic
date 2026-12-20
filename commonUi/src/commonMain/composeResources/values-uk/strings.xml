@@ -916,7 +916,4 @@
         <item quantity="many">%1$d відео</item>
         <item quantity="other">%1$d відео</item>
     </plurals>
-    <string name="queue_save_as_playlist">Зберегти чергу як плейлист</string>
-    <string name="menu_search_lyrics">Шукати текст пісні</string>
-    <string name="yt_playlist_queue_empty">У черзі немає відео з YouTube</string>
 </resources>

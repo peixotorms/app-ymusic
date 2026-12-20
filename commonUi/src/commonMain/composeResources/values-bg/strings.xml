@@ -732,7 +732,4 @@
         <item quantity="one">%1$d видеоклип</item>
         <item quantity="other">%1$d видеоклипа</item>
     </plurals>
-    <string name="queue_save_as_playlist">Запази опашката като плейлист</string>
-    <string name="menu_search_lyrics">Търсене на текста</string>
-    <string name="yt_playlist_queue_empty">В опашката няма видеоклипове от YouTube</string>
 </resources>

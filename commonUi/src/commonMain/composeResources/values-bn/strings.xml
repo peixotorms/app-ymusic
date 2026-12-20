@@ -732,7 +732,4 @@
         <item quantity="one">%1$d টি ভিডিও</item>
         <item quantity="other">%1$d টি ভিডিও</item>
     </plurals>
-    <string name="queue_save_as_playlist">সারিটি প্লেলিস্ট হিসেবে সেভ করুন</string>
-    <string name="menu_search_lyrics">গানের কথা খুঁজুন</string>
-    <string name="yt_playlist_queue_empty">সারিতে কোনো YouTube ভিডিও নেই</string>
 </resources>

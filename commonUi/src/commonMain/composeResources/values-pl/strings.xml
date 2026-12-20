@@ -760,7 +760,4 @@
         <item quantity="many">%1$d filmów</item>
         <item quantity="other">%1$d filmu</item>
     </plurals>
-    <string name="queue_save_as_playlist">Zapisz kolejkę jako playlistę</string>
-    <string name="menu_search_lyrics">Szukaj tekstu piosenki</string>
-    <string name="yt_playlist_queue_empty">W kolejce nie ma filmów z YouTube</string>
 </resources>

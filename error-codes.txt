@@ -219,6 +219,7 @@ E28016 D syncing the own library with its server failed with an uncoded error (c
 E28017 D the sync server answered the key check without a handle (commonUi LibrarySync.kt)
 E28018 D the sync server's revision went backwards; the library links to it again (commonUi LibrarySync.kt)
 E28019 D the sync server took fewer changes than it was sent (commonUi LibrarySync.kt)
+E28020 - continuing the last queue from the bottom bar failed with an uncoded error (commonUi App.kt)
 E91016 D android update install failed after the hand-off: PackageInstaller reported a failure, or no screen could confirm it (AndroidAppUpdates.onInstallEnded)
 E91017 D android update APK download refused: the server answered a non-2xx HTTP status (AndroidAppUpdates.download)
 E92001 D data dir: the data dir is a symlink to a folder that was gone; the folder was made again where the link points, empty (desktopApp prepareDataDir, logged; Rust R90405)

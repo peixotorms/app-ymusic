@@ -66,6 +66,7 @@ import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -109,9 +110,11 @@ import io.ymusic.player.showsVideo
 import io.ymusic.settings.AppSettings
 import io.ymusic.settings.flow
 import io.ymusic.settings.put
+import io.ymusic.ui.playhistory.PlayAgainSession
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.captcha_verify
 import io.ymusic.ui.resources.coming_soon
+import io.ymusic.ui.resources.error_generic
 import io.ymusic.ui.resources.link_open_failed
 import io.ymusic.ui.resources.link_queued_last
 import io.ymusic.ui.resources.link_queued_next
@@ -132,6 +135,7 @@ import kmpcommon.log.Logger
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
@@ -921,6 +925,62 @@ private fun AppRoot(
                 if (!started) showSnackbar(shuffleEmpty)
             }
         }
+        val barHome: () -> Unit = { openModeTab(ModeTab.Home) }
+        val barSearch: () -> Unit = {
+            graph.pip.nowPlayingOpen.value = false
+            nowPlayingPeeking = false
+            if (section.mode == null) openSection(AppSection.of(mode))
+            val stack = sectionLayers.getOrPut(AppSection.of(mode)) { mutableStateListOf() }
+            openModeSearch(stack, mode, offline.chosen)
+        }
+        val playerStatus by coordinator.player.status.collectAsStateWithLifecycle()
+        val playing = playerStatus.showsPause()
+        val queued = coordinator.player.queue.collectAsStateWithLifecycle().value.currentItem != null
+        // Leaving Now Playing paused puts the strip away; it is back as soon as something plays.
+        var stripPutAway by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(playing) { if (playing) stripPutAway = false }
+        LaunchedEffect(nowPlayingOpen) {
+            if (!nowPlayingOpen && !coordinator.player.status.value.showsPause()) stripPutAway = true
+        }
+        val lastQueue by produceState<PlayAgainSession?>(null, graph) {
+            val store = graph.playHistory?.playAgain ?: return@produceState
+            store.changes.onStart { emit(Unit) }.collect {
+                value = try {
+                    store.sessions().firstOrNull()
+                } catch (c: kotlinx.coroutines.CancellationException) {
+                    throw c
+                } catch (e: Exception) {
+                    graph.logger?.fork("continue")?.log(Logger.Level.WARN, "last queue could not be read", e)
+                    null
+                }
+            }
+        }
+        val continueFailed = stringResource(Res.string.error_generic, "E28020")
+        // Continue: back into what is playing, on with what was paused, or the last queue from where it stopped.
+        val continuePlaying: (() -> Unit)? = when {
+            queued -> {
+                {
+                    if (!playing) coordinator.player.play()
+                    graph.pip.nowPlayingOpen.value = true
+                }
+            }
+            lastQueue != null -> {
+                {
+                    val session = lastQueue
+                    scope.launch {
+                        try {
+                            if (session != null && coordinator.playAgain(session, whereItStopped = true)) graph.pip.nowPlayingOpen.value = true
+                        } catch (c: kotlinx.coroutines.CancellationException) {
+                            throw c
+                        } catch (e: Exception) {
+                            graph.logger?.fork("continue")?.captureError(e, "continuing the last queue failed")
+                            showSnackbar(e.errorCode()?.let { getString(Res.string.error_generic, it) } ?: continueFailed)
+                        }
+                    }
+                }
+            }
+            else -> null
+        }
         val openOwnList: (io.ymusic.ui.ownlibrary.OwnList) -> Unit = { list ->
             layers.add(AppLayer.OwnList(OwnListSession(graph, scope, list.id, parentLog())))
         }
@@ -1329,22 +1389,21 @@ private fun AppRoot(
                                 val mini: @Composable (Modifier) -> Unit = { mod ->
                                     DisposableEffect(Unit) { onDispose { miniHeightPx = 0 } }
                                     Column(mod.onSizeChanged { miniHeightPx = it.height }) {
-                                        MiniPlayer(
-                                            coordinator,
-                                            surface = if (needsSurface && !nowPlayingOpen) graph.playerSurface else null,
-                                            onExpand = { graph.pip.nowPlayingOpen.value = true },
-                                            modifier = Modifier.fillMaxWidth(),
-                                        )
+                                        if (!stripPutAway) {
+                                            MiniPlayer(
+                                                coordinator,
+                                                surface = if (needsSurface && !nowPlayingOpen) graph.playerSurface else null,
+                                                onExpand = { graph.pip.nowPlayingOpen.value = true },
+                                                modifier = Modifier.fillMaxWidth(),
+                                            )
+                                        }
                                         if (bottomBar) {
                                             ModeBottomBar(
                                                 homeSelected = section.mode != null && layers.isEmpty() && modeTab == ModeTab.Home,
                                                 historySelected = section.mode != null && layers.isEmpty() && modeTab == ModeTab.History,
-                                                onHome = { openModeTab(ModeTab.Home) },
-                                                onSearch = {
-                                                    if (section.mode == null) openSection(AppSection.of(mode))
-                                                    val stack = sectionLayers.getOrPut(AppSection.of(mode)) { mutableStateListOf() }
-                                                    openModeSearch(stack, mode, offline.chosen)
-                                                },
+                                                onHome = barHome,
+                                                onSearch = barSearch,
+                                                onContinue = continuePlaying,
                                                 onShuffle = shuffleMode,
                                                 onHistory = { openModeTab(ModeTab.History) },
                                             )
@@ -1422,6 +1481,8 @@ private fun AppRoot(
                             nowPlayingPeeking = false
                         },
                         onPeek = { nowPlayingPeeking = it > 0.5f },
+                        onHome = barHome,
+                        onSearch = barSearch,
                         onLogin = {
                             graph.pip.nowPlayingOpen.value = false
                             nowPlayingPeeking = false

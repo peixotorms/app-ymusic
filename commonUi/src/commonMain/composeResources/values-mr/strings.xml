@@ -732,7 +732,4 @@
         <item quantity="one">%1$d व्हिडिओ</item>
         <item quantity="other">%1$d व्हिडिओ</item>
     </plurals>
-    <string name="queue_save_as_playlist">रांग प्लेलिस्ट म्हणून सेव्ह करा</string>
-    <string name="menu_search_lyrics">गाण्याचे बोल शोधा</string>
-    <string name="yt_playlist_queue_empty">रांगेत कोणतेही YouTube व्हिडिओ नाहीत</string>
 </resources>

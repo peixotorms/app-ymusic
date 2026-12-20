@@ -732,7 +732,4 @@
         <item quantity="one">%1$d වීඩියෝ</item>
         <item quantity="other">%1$d වීඩියෝ</item>
     </plurals>
-    <string name="queue_save_as_playlist">පෝලිම ධාවන ලැයිස්තුවක් ලෙස සුරකින්න</string>
-    <string name="menu_search_lyrics">ගී පද සොයන්න</string>
-    <string name="yt_playlist_queue_empty">පෝලිමේ YouTube වීඩියෝ නැත</string>
 </resources>

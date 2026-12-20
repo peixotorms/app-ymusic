@@ -718,7 +718,4 @@
     <plurals name="n_videos">
         <item quantity="other">%1$d video</item>
     </plurals>
-    <string name="queue_save_as_playlist">Simpan antrean sebagai daftar putar</string>
-    <string name="menu_search_lyrics">Cari lirik</string>
-    <string name="yt_playlist_queue_empty">Tidak ada video YouTube di antrean</string>
 </resources>

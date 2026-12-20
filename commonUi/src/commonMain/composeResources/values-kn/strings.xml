@@ -732,7 +732,4 @@
         <item quantity="one">%1$d ವೀಡಿಯೊ</item>
         <item quantity="other">%1$d ವೀಡಿಯೊಗಳು</item>
     </plurals>
-    <string name="queue_save_as_playlist">ಕ್ಯೂ ಅನ್ನು ಪ್ಲೇಲಿಸ್ಟ್ ಆಗಿ ಉಳಿಸಿ</string>
-    <string name="menu_search_lyrics">ಹಾಡಿನ ಸಾಹಿತ್ಯ ಹುಡುಕಿ</string>
-    <string name="yt_playlist_queue_empty">ಸರದಿಯಲ್ಲಿ ಯಾವುದೇ YouTube ವೀಡಿಯೊಗಳಿಲ್ಲ</string>
 </resources>

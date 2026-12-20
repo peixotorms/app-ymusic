@@ -746,7 +746,4 @@
         <item quantity="few">%1$d videoclipuri</item>
         <item quantity="other">%1$d de videoclipuri</item>
     </plurals>
-    <string name="queue_save_as_playlist">Salvează coada ca playlist</string>
-    <string name="menu_search_lyrics">Caută versurile</string>
-    <string name="yt_playlist_queue_empty">Coada nu conține videoclipuri YouTube</string>
 </resources>

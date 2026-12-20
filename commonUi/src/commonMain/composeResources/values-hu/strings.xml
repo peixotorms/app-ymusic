@@ -732,7 +732,4 @@
         <item quantity="one">%1$d videó</item>
         <item quantity="other">%1$d videó</item>
     </plurals>
-    <string name="queue_save_as_playlist">Sor mentése lejátszási listaként</string>
-    <string name="menu_search_lyrics">Dalszöveg keresése</string>
-    <string name="yt_playlist_queue_empty">A sorban nincsenek YouTube-videók</string>
 </resources>
