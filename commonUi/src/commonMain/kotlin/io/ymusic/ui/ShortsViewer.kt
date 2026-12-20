@@ -2,7 +2,10 @@ package io.ymusic.ui
 
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -61,10 +64,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
@@ -74,6 +78,8 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.ScaleFactor
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -84,6 +90,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.ymusic.dynamicengine.yt.YtFeedItem
+import io.ymusic.imageloader.AsyncImage
 import io.ymusic.player.LoopMode
 import io.ymusic.player.PlayableItem
 import io.ymusic.player.Player
@@ -111,6 +118,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+
+private const val FrameFadeMs = 180
 
 /** What a Short starts in: 480p. */
 internal const val ShortsQuality = "large"
@@ -219,6 +228,7 @@ internal fun ShortsViewer(graph: AppGraph, coordinator: PlaybackCoordinator, onC
     }
     val current = queue.currentItem
     val pictureReady = rememberPictureReady(player, current, showsAudioOnly(player))
+    val avatars by graph.shortsAvatars.collectAsStateWithLifecycle()
     Column(
         Modifier.fillMaxSize().background(Color.Black).onPreviewKeyEvent { event ->
             if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
@@ -269,6 +279,7 @@ internal fun ShortsViewer(graph: AppGraph, coordinator: PlaybackCoordinator, onC
                     ShortPage(
                         coordinator,
                         item,
+                        avatar = avatars[item.videoId],
                         picture = index == queue.currentIndex && pictureReady,
                         onOpenChannel = { url, title -> leave { openChannel(url, title) } },
                         onQuality = { pickedQuality = it },
@@ -318,11 +329,29 @@ internal fun ShortsViewer(graph: AppGraph, coordinator: PlaybackCoordinator, onC
     }
 }
 
-/** One Short's page: its own picture until the video shows, then what belongs to it over the video. */
+/** The whole of an upright picture's place is filled and its sides are lost; any other picture shows whole. */
+private val CoverUpright = object : ContentScale {
+    override fun computeScaleFactor(srcSize: Size, dstSize: Size): ScaleFactor =
+        (if (srcSize.width < srcSize.height) ContentScale.Crop else ContentScale.Fit).computeScaleFactor(srcSize, dstSize)
+}
+
+/** A Short's first frame, laid out as its video will be, on black while it loads or when there is none. */
+@Composable
+private fun FirstFrame(videoId: String?, modifier: Modifier) {
+    val loader = LocalImageLoader.current
+    Box(modifier.background(Color.Black)) {
+        if (loader != null && videoId != null) {
+            AsyncImage(loader, "https://i.ytimg.com/vi/$videoId/frame0.jpg", null, Modifier.fillMaxSize(), contentScale = CoverUpright)
+        }
+    }
+}
+
+/** One Short's page: its first frame until the video shows, then what belongs to it over the video. */
 @Composable
 private fun ShortPage(
     coordinator: PlaybackCoordinator,
     item: PlayableItem,
+    avatar: String?,
     picture: Boolean,
     onOpenChannel: (url: String, title: String) -> Unit,
     onQuality: (String) -> Unit,
@@ -334,9 +363,8 @@ private fun ShortPage(
     val channelUrl = (item as? PlayableItem.YtMedia)?.channelUrl
     var detailsOpen by remember { mutableStateOf(false) }
     Box(modifier) {
-        if (!picture) {
-            Box(Modifier.fillMaxSize().background(Color.Black)) { ArtImage(item.displayThumbnailUrl, RectangleShape) }
-        }
+        val frame by animateFloatAsState(if (picture) 0f else 1f, if (picture) tween(FrameFadeMs) else snap())
+        if (frame > 0f) FirstFrame(item.videoId, Modifier.fillMaxSize().graphicsLayer { alpha = frame })
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.4f).background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f)))))
         Column(
             Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 16.dp, end = 76.dp, bottom = 26.dp),
@@ -348,8 +376,10 @@ private fun ShortPage(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Box(Modifier.size(36.dp).background(Color.White.copy(alpha = 0.24f), CircleShape), contentAlignment = Alignment.Center) {
-                        Text(channel.take(1).uppercase(), style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White))
+                    Box(Modifier.size(36.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.24f)), contentAlignment = Alignment.Center) {
+                        ArtImage(avatar, CircleShape) {
+                            Text(channel.take(1).uppercase(), style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White))
+                        }
                     }
                     Text(channel, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }

@@ -62,8 +62,12 @@ internal fun VideoHole(
         val unbounded = maxHeight == Dp.Infinity || maxHeight == Dp.Unspecified
         val hole = if (fill) {
             Modifier.fillMaxSize()
-        } else if (cover && !unbounded && ratio < 1f && maxWidth / maxHeight < ratio) {
-            Modifier.requiredHeight(maxHeight).requiredWidth(maxHeight * ratio)
+        } else if (cover && !unbounded && ratio < 1f) {
+            if (maxWidth / maxHeight < ratio) {
+                Modifier.requiredHeight(maxHeight).requiredWidth(maxHeight * ratio)
+            } else {
+                Modifier.requiredWidth(maxWidth).requiredHeight(maxWidth / ratio)
+            }
         } else {
             val parentRatio =
                 if (!unbounded && maxHeight > 0.dp) maxWidth / maxHeight else ratio

@@ -73,7 +73,6 @@ import io.ymusic.ui.resources.mode_tab_shorts
 import io.ymusic.ui.resources.offline_message
 import io.ymusic.ui.resources.offline_open_downloads
 import io.ymusic.ui.resources.offline_title
-import io.ymusic.ui.resources.shorts_empty
 import io.ymusic.ui.resources.tab_home
 import io.ymusic.ui.resources.ytmusic_explore_empty
 import io.ymusic.ui.resources.ytmusic_home_empty
@@ -156,6 +155,7 @@ internal fun ModeScreen(
                     DownloadsScreen(graph, coordinator, kind = if (mode == AppMode.Music) DownloadKind.AUDIO else DownloadKind.VIDEO)
                 current == ModeTab.History -> HistoryTab(graph, coordinator, mode)
                 current == ModeTab.Subscriptions && !signedIn -> LoginPreface(onLogin)
+                current == ModeTab.Shorts -> ShortsTab(graph, coordinator) { onTab(ModeTab.Home) }
                 current.online -> {
                     val session = remember(mode, current, epoch) {
                         sessions.getOrPut(mode.key + ":" + current.key) { modeFeed(graph, scope, mode, current).also { it.pager.refresh() } }
@@ -165,7 +165,6 @@ internal fun ModeScreen(
                         coordinator,
                         emptyMessage = stringResource(
                             when {
-                                current == ModeTab.Shorts -> Res.string.shorts_empty
                                 current == ModeTab.Explore && mode == AppMode.Music -> Res.string.ytmusic_explore_empty
                                 current == ModeTab.Explore -> Res.string.discover_no_anonymous_home
                                 mode == AppMode.Music -> Res.string.ytmusic_home_empty
@@ -173,11 +172,6 @@ internal fun ModeScreen(
                             },
                         ),
                         onOpen = onOpen,
-                        onPlayItem = if (current == ModeTab.Shorts) {
-                            { tapped -> playShorts(graph, coordinator, session.pager, tapped) }
-                        } else {
-                            null
-                        },
                         listState = session.listState,
                         onDeeplink = onDeeplink,
                         showFilters = false,
@@ -187,13 +181,6 @@ internal fun ModeScreen(
             }
         }
     }
-}
-
-private fun playShorts(graph: AppGraph, coordinator: PlaybackCoordinator, pager: Pager, tapped: YtFeedItem) {
-    val shorts = (pager.state.value as? Pager.State.Ready)?.sections.orEmpty().flatMap { it.items }.filter { it.kind == YtFeedItem.KIND_VIDEO }
-    graph.modes.pendingUntracked = true
-    coordinator.playAll(shorts, startIndex = shorts.indexOfFirst { it.id == tapped.id }.coerceAtLeast(0))
-    graph.pip.nowPlayingOpen.value = true
 }
 
 private fun modeFeed(graph: AppGraph, scope: CoroutineScope, mode: AppMode, tab: ModeTab): FeedSession {
@@ -224,7 +211,6 @@ private fun modeFeed(graph: AppGraph, scope: CoroutineScope, mode: AppMode, tab:
         }
         mode == AppMode.Music -> FeedSession(scope, log) { engines.extractMusicNewReleases(it, log) }
         tab == ModeTab.Subscriptions -> FeedSession(scope, log) { engines.extractChannelDetail("/feed/subscriptions", continuation = it, logger = log) }
-        tab == ModeTab.Shorts -> FeedSession(scope, log) { shortsFeed(graph, it, log) }
         else -> {
             val fetch: suspend (String?, Boolean) -> YtFeedPage = { continuation, refresh ->
                 val page = engines.extractHomeFeed(continuation = continuation, logger = log, refresh = refresh)

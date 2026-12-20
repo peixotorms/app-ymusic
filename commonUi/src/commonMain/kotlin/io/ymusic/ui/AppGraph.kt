@@ -270,6 +270,9 @@ class AppGraph(
     /** The mode on screen and the mode each queue was started in. */
     val modes = ModeTracker(if (settings.flow(AppSettings.lastSection).value == "discover") AppMode.Video else AppMode.Music)
 
+    /** The channel picture of each Short in the Shorts queue, by video id: the queue's items carry no picture of the channel. */
+    val shortsAvatars = MutableStateFlow<Map<String, String>>(emptyMap())
+
     /** Uris readable only through a temporary grant ("Open with" a file), kept out of Play again, which outlives the grant. */
     val temporaryUris = MutableStateFlow<Set<String>>(emptySet())
 
