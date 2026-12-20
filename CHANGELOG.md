@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 4.0.32
+
+### 2026-12-20
+
+Playlists per service, a Continue button, new player bars, English only. A fork-only release: upstream is still at 4.0.29.
 
 - **Playlists per service.** YT Music and YouTube each show their own playlists again. "Add to playlist" lists both, the current mode's first. Playlists imported before are dropped and imported again, one per service; YouTube and YT Music list the same playlists of an account, so hide or delete the copy you do not want.
 - **Your library decides.** A playlist you delete stays deleted and one you rename keeps its name, whatever YouTube still lists. Songs liked in YT Music no longer show among YouTube's liked videos.
