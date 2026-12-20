@@ -93,7 +93,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -232,7 +231,6 @@ fun App(
 ) {
     val fullscreen by graph.pip.videoFullscreen.collectAsStateWithLifecycle()
     SyncAppOrientation(graph.videoRotation.value.takeIf { fullscreen })
-    val tag by graph.uiLanguage.collectAsStateWithLifecycle()
     val themePref by remember(graph) { graph.settings.flow(AppSettings.theme) }.collectAsStateWithLifecycle()
     val accentPref by remember(graph) { graph.settings.flow(AppSettings.themeAccent) }.collectAsStateWithLifecycle()
     val palette = designPaletteFor(themePref, androidx.compose.foundation.isSystemInDarkTheme(), accentPref)
@@ -242,19 +240,17 @@ fun App(
             .filter { it in ResumableSections }
             .collect { graph.settings.put(AppSettings.lastSection, it.key) }
     }
-    key(tag) {
-        val direction = if (isRtlLanguage(Locale.current.language)) LayoutDirection.Rtl else LayoutDirection.Ltr
-        CompositionLocalProvider(LocalLayoutDirection provides direction) {
-            YMusicTheme(palette) {
-                val platformUriHandler = LocalUriHandler.current
-                val uriHandler = remember(platformUriHandler) { SafeUriHandler(platformUriHandler, graph.logger?.fork("uri-handler")) }
-                CompositionLocalProvider(
-                    LocalImageLoader provides graph.imageLoader,
-                    LocalRefreshRequests provides graph.refreshRequests,
-                    LocalUriHandler provides uriHandler,
-                ) {
-                    AppRoot(graph, section, catalogue, uriFailures = uriHandler.failures, onSection = { section = it })
-                }
+    // English only: left to right, whatever the device's language.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        YMusicTheme(palette) {
+            val platformUriHandler = LocalUriHandler.current
+            val uriHandler = remember(platformUriHandler) { SafeUriHandler(platformUriHandler, graph.logger?.fork("uri-handler")) }
+            CompositionLocalProvider(
+                LocalImageLoader provides graph.imageLoader,
+                LocalRefreshRequests provides graph.refreshRequests,
+                LocalUriHandler provides uriHandler,
+            ) {
+                AppRoot(graph, section, catalogue, uriFailures = uriHandler.failures, onSection = { section = it })
             }
         }
     }

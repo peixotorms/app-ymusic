@@ -60,19 +60,6 @@ suspend fun SettingsStore.put(
     value: Float,
 ) = putString(setting.key, value.toString())
 
-/**
- * The app language, seeded on first ask: a blank read resolves [default], PERSISTS it, and returns
- * it — from then on the key is never blank and is the single source of truth for every reader (the
- * UI and the engine's settings pull alike). Shells call this once before starting the engine.
- */
-suspend fun SettingsStore.ensureUiLanguage(default: () -> String): String {
-    val held = string(AppSettings.uiLanguage.key, "").value
-    if (held.isNotBlank()) return held
-    val resolved = default()
-    putString(AppSettings.uiLanguage.key, resolved)
-    return resolved
-}
-
 object AppSettings {
     // The CONTENT locale (YouTube hl/gl) is deliberately absent: it lives in the engine
     // (yt/locale/apply + the engine's own ladder), not in app settings.
@@ -104,7 +91,7 @@ object AppSettings {
 
     val playerCacheMaxMb = IntSetting("playerCache.maxMb", 2048)
 
-    /** UI language override (BCP-47); empty = follow the system locale. */
+    /** The app's language, always English. Kept in the settings because the engine reads this key as the language to ask YouTube for. */
     val uiLanguage = StringSetting("app.uiLanguage", "")
 
     /** The mode (YT Music / YouTube) the app reopens on: an AppSection key, blank = none yet. */

@@ -320,13 +320,8 @@ class AppGraph(
         }
     }
 
-    private val appliedUiLanguage = MutableStateFlow(uiLanguageTag(settings).also(::applyUiLocale))
-
-    /** The UI language in effect; the composition rebuilds on it (the platform locale is not snapshot state). */
-    val uiLanguage: StateFlow<String> = appliedUiLanguage
-
-    /** Puts [uiLanguage] back as the platform locale after the system reset it (an Android system language change). */
-    fun reapplyUiLanguage() = applyUiLocale(appliedUiLanguage.value)
+    /** Puts English back as the platform locale after the system reset it (an Android system language change). */
+    fun reapplyAppLocale() = applyAppLocale()
 
     val modeTabRequests = ModeTabRequests()
 
@@ -337,12 +332,7 @@ class AppGraph(
         // Settings reach the player, cache and locale here, not in App: the process also runs without the UI
         // (Android Auto, media buttons, the playback service).
         val bindings = processScope
-        bindings.launch {
-            settings.flow(AppSettings.uiLanguage).map { uiLanguageTag(settings) }.distinctUntilChanged().collect { tag ->
-                applyUiLocale(tag)
-                appliedUiLanguage.value = tag
-            }
-        }
+        applyAppLocale()
         bindings.launch { AppSettings.retiredKeys.forEach { settings.remove(it) } }
         ownLibrary?.let { library ->
             bindings.launch {

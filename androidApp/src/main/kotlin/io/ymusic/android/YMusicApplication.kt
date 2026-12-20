@@ -250,7 +250,7 @@ class YMusicApplication : Application() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         // A system language change resets the default locale before the Activity is recreated.
-        builtGraph?.takeIf { it.isCompleted && !it.isCancelled }?.getCompleted()?.reapplyUiLanguage()
+        builtGraph?.takeIf { it.isCompleted && !it.isCancelled }?.getCompleted()?.reapplyAppLocale()
     }
 
     /** Device facts every engine sees in `versions`: the real display for YouTube's quality cap, the
@@ -729,10 +729,7 @@ class YMusicApplication : Application() {
             exportSessionCookies = { shared.cookies.exportSessionCookies() },
             scanQrCode = { qrScanner?.invoke() },
             speechToText = if (speechRecognitionAvailable()) {
-                {
-                    val appLanguage = shared.settings.string(AppSettings.uiLanguage.key, "").value
-                    speechInput?.listen(appLanguage) ?: emptyFlow()
-                }
+                { speechInput?.listen() ?: emptyFlow() }
             } else {
                 null
             },

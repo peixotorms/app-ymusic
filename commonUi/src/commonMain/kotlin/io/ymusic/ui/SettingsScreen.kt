@@ -60,7 +60,6 @@ import io.ymusic.ui.resources.settings_debug
 import io.ymusic.ui.resources.settings_enable_pip
 import io.ymusic.ui.resources.settings_enable_pip_hint
 import io.ymusic.ui.resources.settings_eq_hint
-import io.ymusic.ui.resources.settings_language
 import io.ymusic.ui.resources.settings_licenses
 import io.ymusic.ui.resources.settings_licenses_intro
 import io.ymusic.ui.resources.settings_section_about
@@ -90,11 +89,9 @@ import io.ymusic.ui.resources.settings_versions_player
 import io.ymusic.ui.resources.sound_eq
 import io.ymusic.ui.resources.sound_speed
 import kmpcommon.log.Logger
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.runSuspendCatching
@@ -103,7 +100,6 @@ import projectcommon.log.captureUnlessEnvironmental
 @Composable
 fun SettingsScreen(graph: AppGraph, signedIn: Boolean = false, onLogin: () -> Unit = {}) {
     val scope = rememberCoroutineScope()
-    val uiLanguage by remember(graph) { graph.settings.flow(AppSettings.uiLanguage) }.collectAsStateWithLifecycle()
     val theme by remember(graph) { graph.settings.flow(AppSettings.theme) }.collectAsStateWithLifecycle()
     val accent by remember(graph) { graph.settings.flow(AppSettings.themeAccent) }.collectAsStateWithLifecycle()
     // The content locale LIVES in the engine; this screen has exactly two jobs: ask the engine for
@@ -147,20 +143,6 @@ fun SettingsScreen(graph: AppGraph, signedIn: Boolean = false, onLogin: () -> Un
                 onPick = { color ->
                     val hex = accentHexOf(color).takeIf { it != accentHexOf(DefaultAccent) }.orEmpty()
                     scope.launch { graph.settings.put(AppSettings.themeAccent, hex) }
-                },
-            )
-            LanguageRow(
-                current = uiLanguage.ifBlank { defaultUiLanguageTag() },
-                onSelect = { tag ->
-                    scope.launch {
-                        // The put rebuilds the app under key(tag), cancelling this screen's scope —
-                        // the engine notify must outlive it.
-                        withContext(NonCancellable) {
-                            // Persist FIRST: apply is only the notify — the engine re-pulls this setting.
-                            graph.settings.put(AppSettings.uiLanguage, tag)
-                            applyLocale(gl = null)
-                        }
-                    }
                 },
             )
         }
@@ -584,40 +566,5 @@ private fun ThemeRow(current: String, onSelect: (String) -> Unit) {
                 }
             }
         }
-    }
-}
-
-/** ONE language, always a concrete pick (the first launch seeded it) — no "system" entry. */
-@Composable
-private fun LanguageRow(current: String, onSelect: (String) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clickable { open = true }
-            .padding(horizontal = DesignSpacing.SettingsRowHorizontal, vertical = DesignSpacing.SettingsRowVertical),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            stringResource(Res.string.settings_language),
-            style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.Ink),
-            modifier = Modifier.weight(1f),
-        )
-        Text(
-            UiLanguages.firstOrNull { it.tag == current }?.nativeName ?: current,
-            style = TextStyle(fontSize = 13.sp, color = DesignColors.InkSecondary),
-        )
-    }
-    if (open) {
-        val entries = remember { UiLanguages.map { YtLocaleOption(it.tag, it.nativeName) } }
-        LocalePickerDialog(
-            title = stringResource(Res.string.settings_language),
-            entries = entries,
-            current = current,
-            loading = false,
-            onSelect = { tag -> onSelect(tag); open = false },
-            onDismiss = { open = false },
-        )
     }
 }

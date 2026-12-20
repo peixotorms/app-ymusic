@@ -271,7 +271,6 @@
     <string name="menu_reload_player">Reload player</string>
 
     <!-- Settings -->
-    <string name="settings_language">Language</string>
     <string name="settings_content_language">Content language</string>
     <string name="settings_content_region">Content region</string>
     <string name="settings_content_locale_hint">What YouTube serves: search, charts and feed text.</string>

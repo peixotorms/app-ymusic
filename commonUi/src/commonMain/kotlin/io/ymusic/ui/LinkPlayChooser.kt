@@ -24,12 +24,11 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * How to play a video shared to the app (Android's "Play" share target): play it with its radio,
  * alone, or queue it next / last. [onPick] gets null on cancel. Self-contained for a shell activity
- * that has no [App] around it: language and theme come from [settings].
+ * that has no [App] around it: the theme comes from [settings].
  */
 @Composable
 fun LinkPlayChooser(settings: SettingsStore, onPick: (LinkAction?) -> Unit) {
-    val tag = settings.flow(AppSettings.uiLanguage).value.ifBlank { defaultUiLanguageTag() }
-    remember(tag) { applyUiLocale(tag) }
+    remember { applyAppLocale() }
     val palette = designPaletteFor(
         settings.flow(AppSettings.theme).value,
         androidx.compose.foundation.isSystemInDarkTheme(),
