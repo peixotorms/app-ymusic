@@ -176,6 +176,12 @@ class OwnLibraryStore(private val driver: SqlDriver) {
         refreshMembership()
     }
 
+    /**
+     * Liked and Kids show one of their items, another each time the app starts: their entries are ranked by
+     * the item id read from this place on, which mixes them without the picture changing at every write.
+     */
+    private val previewFrom = (5..12).random()
+
     suspend fun lists(mode: AppMode): List<OwnList> = withContext(io) {
         ensureFixedLists()
         driver.executeQuery(
@@ -186,10 +192,17 @@ class OwnLibraryStore(private val driver: SqlDriver) {
                     WHERE e.list_id = l.id AND NOT EXISTS (
                         SELECT 1 FROM lib_removed r WHERE r.list_id = e.list_id AND r.item_id = e.item_id)),
                 (SELECT GROUP_CONCAT(DISTINCT e.source) FROM lib_entry e WHERE e.list_id = l.id),
-                (SELECT i.thumbnail_url FROM lib_entry e JOIN lib_item i ON i.id = e.item_id
-                    WHERE e.list_id = l.id AND NOT EXISTS (
-                        SELECT 1 FROM lib_removed r WHERE r.list_id = e.list_id AND r.item_id = e.item_id)
-                    ORDER BY e.sort_key, e.added_at LIMIT 1),
+                CASE l.kind WHEN 'playlist' THEN
+                    (SELECT i.thumbnail_url FROM lib_entry e JOIN lib_item i ON i.id = e.item_id
+                        WHERE e.list_id = l.id AND i.thumbnail_url IS NOT NULL AND NOT EXISTS (
+                            SELECT 1 FROM lib_removed r WHERE r.list_id = e.list_id AND r.item_id = e.item_id)
+                        ORDER BY e.sort_key, e.added_at LIMIT 1)
+                ELSE
+                    (SELECT i.thumbnail_url FROM lib_entry e JOIN lib_item i ON i.id = e.item_id
+                        WHERE e.list_id = l.id AND i.thumbnail_url IS NOT NULL AND NOT EXISTS (
+                            SELECT 1 FROM lib_removed r WHERE r.list_id = e.list_id AND r.item_id = e.item_id)
+                        ORDER BY substr(e.item_id, $previewFrom), e.item_id LIMIT 1)
+                END,
                 l.owner, l.access, l.shares
             FROM lib_list l WHERE l.mode = ?
             ORDER BY l.hidden, CASE l.kind WHEN 'liked' THEN 0 WHEN 'kids' THEN 1 ELSE 2 END, l.sort_key, l.created_at

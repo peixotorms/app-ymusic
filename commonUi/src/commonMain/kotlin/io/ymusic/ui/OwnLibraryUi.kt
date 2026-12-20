@@ -1,5 +1,6 @@
 package io.ymusic.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -696,6 +698,8 @@ private fun OwnSectionTitle(text: String) {
     )
 }
 
+private val LikedHeart = Color(0xFFE53935)
+
 /** One list: art, name, count and where it comes from; dimmed unless [shown]. */
 @Composable
 private fun OwnListRow(
@@ -717,10 +721,19 @@ private fun OwnListRow(
                 OwnListKind.Kids -> Icons.Outlined.ChildCare
                 OwnListKind.Playlist -> Icons.AutoMirrored.Filled.PlaylistPlay
             }
-            if (list.kind == OwnListKind.Playlist && list.thumbnailUrl != null) {
-                ArtImage(list.thumbnailUrl, RoundedCornerShape(8.dp)) { ThumbPlaceholder(icon, 24.dp) }
-            } else {
-                ThumbPlaceholder(icon, 24.dp)
+            when {
+                list.kind == OwnListKind.Playlist && list.thumbnailUrl != null ->
+                    ArtImage(list.thumbnailUrl, RoundedCornerShape(8.dp)) { ThumbPlaceholder(icon, 24.dp) }
+                list.kind == OwnListKind.Playlist -> ThumbPlaceholder(icon, 24.dp)
+                else -> {
+                    // Liked and Kids: one of their items behind a shade, so the mark reads on any picture.
+                    Box(Modifier.matchParentSize().background(DesignColors.Placeholder))
+                    if (list.thumbnailUrl != null) {
+                        ArtImage(list.thumbnailUrl, RoundedCornerShape(8.dp)) {}
+                        Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.45f)))
+                    }
+                    Icon(icon, null, Modifier.size(24.dp), tint = if (list.kind == OwnListKind.Liked) LikedHeart else Color.White)
+                }
             }
         }
         Column(Modifier.weight(1f)) {
