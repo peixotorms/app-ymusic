@@ -1,5 +1,17 @@
 # Changelog
 
+## 4.0.36
+
+### 2026-12-20
+
+The Shorts list is back, Liked and Kids keep the order you give them, and the captions menu is short. A fork-only release: upstream is still at 4.0.29.
+
+- **Shorts tab lists its Shorts again.** A tap opens one on the Shorts screen; nothing starts by itself.
+- **Liked and Kids keep an order.** They show the newest first until you reorder them on the sync server's pages; then that order holds, and what you like later lands on top.
+- **New playlists are listed first.**
+- **Captions menu.** It offers Turn off and English, Portuguese (Portugal), Turkish, Spanish, French, Japanese and Chinese, when the video has them; the same for auto-translate.
+- **Fixed:** closing the app during a Short could leave Repeat one switched on for everything else.
+
 ## 4.0.35
 
 ### 2026-12-20
