@@ -557,22 +557,22 @@ internal fun containerChoices(state: DownloadOptionsState): List<Choice> =
         Choice(container.displayName(), state.format == container) { state.container = container }
     }
 
-/** Off, the selected track, the tracks in the recent caption languages (the video's own, uploaded before
- *  auto-generated, else its auto-translation), then the rest. Picking a track records its language, as Now
- *  Playing does. */
+/** Off, the selected track, then the tracks in the offered caption languages: the recent ones first (the video's
+ *  own, uploaded before auto-generated, else its auto-translation), then the rest. Picking a track records its
+ *  language, as Now Playing does. */
 @Composable
 internal fun captionChoices(state: DownloadOptionsState): List<Choice> {
     val recent = rememberRecentCaptionLanguages(state.settings)
     val scope = rememberCoroutineScope()
     val tracks = state.options?.captions.orEmpty()
     val selected = tracks.firstOrNull { it.key == state.caption }
-    val own = tracks.filter { !it.isTranslated }.sortedBy { it.isAsr }
-    val translated = tracks.filter { it.isTranslated }
+    val own = tracks.filter { !it.isTranslated }.inOfferedCaptionLanguages { it.languageCode }.sortedBy { it.isAsr }
+    val translated = tracks.filter { it.isTranslated }.inOfferedCaptionLanguages { it.languageCode }
     val recentTracks = recent.mapNotNull { code ->
         own.inRecentCaptionLanguages(listOf(code)) { it.languageCode }.firstOrNull()
             ?: translated.inRecentCaptionLanguages(listOf(code)) { it.languageCode }.firstOrNull()
     }
-    val ordered = (listOfNotNull(selected) + recentTracks + tracks).distinct()
+    val ordered = (listOfNotNull(selected) + recentTracks + own + translated).distinct()
     return listOf(Choice(stringResource(Res.string.download_captions_off), state.caption == null) { state.caption = null }) +
         ordered.map { track ->
             Choice(track.displayName(), track.key == state.caption) {

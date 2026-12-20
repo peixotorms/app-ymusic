@@ -57,6 +57,21 @@ val CaptionLanguages: List<CaptionLanguage> = listOf(
     CaptionLanguage("fil", "Filipino"),
 )
 
+/** The caption languages the app's menus offer, of the many YouTube has: by the language part of a code. */
+private val OfferedCaptionLanguages = setOf("en", "pt", "tr", "es", "fr", "ja", "zh")
+
+/**
+ * The entries in the offered caption languages. Portuguese is the one of Portugal: Brazil's is left out, and
+ * plain Portuguese stands in only when there is no entry for Portugal.
+ */
+internal fun <T> List<T>.inOfferedCaptionLanguages(languageOf: (T) -> String): List<T> {
+    val portugal = any { languageOf(it).equals("pt-PT", ignoreCase = true) }
+    return filter { entry ->
+        val code = languageOf(entry).lowercase()
+        code.substringBefore('-') in OfferedCaptionLanguages && code != "pt-br" && !(code == "pt" && portugal)
+    }
+}
+
 /** Display name for a stored caption code, falling back to the raw code for anything off-catalogue. */
 internal fun captionLanguageName(code: String): String =
     CaptionLanguages.firstOrNull { it.code == code }?.name ?: code

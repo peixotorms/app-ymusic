@@ -94,8 +94,9 @@ internal fun QuickPresetFields(
             scope.launch { settings.recordRecentCaptionLanguage(code) }
         }
         OptionLine(stringResource(Res.string.download_captions), languageName(selected, languages) ?: off) { close ->
-            val recentLanguages = languages.inRecentCaptionLanguages(recent) { it.code }.filter { it.code != selected }
-            val rest = languages.filter { it.code != selected && it !in recentLanguages }
+            val offered = languages.inOfferedCaptionLanguages { it.code }
+            val recentLanguages = offered.inRecentCaptionLanguages(recent) { it.code }.filter { it.code != selected }
+            val rest = offered.filter { it.code != selected && it !in recentLanguages }
             ChoiceMenuItems(
                 listOfNotNull(
                     Choice(off, selected == null) { onChange(preset.copy(captionLanguage = null)) },

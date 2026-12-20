@@ -1634,20 +1634,8 @@ internal fun CaptionToggle(
 /** Engine track kind for YouTube auto-translate languages (clones of a source track, one per language). */
 private const val AUTO_TRANSLATE_KIND = "asrt"
 
-/** The caption languages the menus offer, of the many a video can have: by the language part of a track's code. */
-private val MenuCaptionLanguages = setOf("en", "pt", "tr", "es", "fr", "ja", "zh")
-
-/**
- * The tracks in the offered languages. Portuguese is the one of Portugal: Brazil's is left out, and plain
- * Portuguese stands in only when a video has no track for Portugal.
- */
-internal fun List<io.ymusic.player.CaptionTrack>.offeredCaptions(): List<io.ymusic.player.CaptionTrack> {
-    val portugal = any { it.languageCode.equals("pt-PT", ignoreCase = true) }
-    return filter { track ->
-        val code = track.languageCode.lowercase()
-        code.substringBefore('-') in MenuCaptionLanguages && code != "pt-br" && !(code == "pt" && portugal)
-    }
-}
+/** The tracks in the languages the captions menus offer. */
+internal fun List<io.ymusic.player.CaptionTrack>.offeredCaptions(): List<io.ymusic.player.CaptionTrack> = inOfferedCaptionLanguages { it.languageCode }
 
 /** Whether the captions menu has anything to show: a language it offers, or captions that are on and can be turned off. */
 internal fun io.ymusic.player.CaptionState.offersCaptions(visible: Boolean): Boolean = visible && tracks.isNotEmpty() || tracks.offeredCaptions().isNotEmpty()
