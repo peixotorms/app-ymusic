@@ -1552,7 +1552,7 @@ private fun SwipeableSnackbar(data: SnackbarData) {
 
 private fun savedModeTab(graph: AppGraph, mode: AppMode): ModeTab {
     val saved = graph.settings.flow(if (mode == AppMode.Music) AppSettings.lastYtMusicTab else AppSettings.lastDiscoverTab).value
-    return ModeTab.of(mode).firstOrNull { it.key == saved && it != ModeTab.Shorts } ?: ModeTab.Home
+    return ModeTab.of(mode).firstOrNull { it.key == saved } ?: ModeTab.Home
 }
 
 private val NetworkNoticeHeight = 44.dp

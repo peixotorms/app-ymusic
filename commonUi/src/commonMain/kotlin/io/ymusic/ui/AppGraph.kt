@@ -43,6 +43,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -382,7 +383,8 @@ class AppGraph(
             val savedLoop = settings.string(PlaybackLoopModeKey, "").value
             player.setLoopMode(LoopMode.entries.firstOrNull { it.name == savedLoop } ?: LoopMode.None)
             player.setShuffle(settings.string(PlaybackShuffleKey, "0").value == "1")
-            player.queue.map { it.shuffle to it.loopMode }.distinctUntilChanged().collect { (shuffle, loop) ->
+            // Shorts repeat each Short for as long as their screen is up: that is theirs, not the user's setting.
+            player.queue.filter { !modes.isUntracked(it.queueId) }.map { it.shuffle to it.loopMode }.distinctUntilChanged().collect { (shuffle, loop) ->
                 settings.putString(PlaybackShuffleKey, if (shuffle) "1" else "0")
                 settings.putString(PlaybackLoopModeKey, loop.name)
             }

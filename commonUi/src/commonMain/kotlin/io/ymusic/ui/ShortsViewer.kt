@@ -188,8 +188,10 @@ internal fun ShortsViewer(graph: AppGraph, coordinator: PlaybackCoordinator, onC
     val pages = remember { ShortsPages(queue.currentIndex.coerceAtLeast(0), scope) }
     val items by rememberUpdatedState(queue.items)
     var pickedQuality by rememberSaveable { mutableStateOf<String?>(null) }
+    val loopBefore = remember { player.queue.value.loopMode }
     val leave: (then: () -> Unit) -> Unit = { then ->
         then()
+        player.setLoopMode(loopBefore)
         player.stop()
         player.clearQueue()
     }
@@ -200,14 +202,13 @@ internal fun ShortsViewer(graph: AppGraph, coordinator: PlaybackCoordinator, onC
     SideEffect { VideoOverlayNative.armed = false }
     PlatformBackHandler(true) { leave(onClose) }
     DisposableEffect(player) {
-        val loop = player.queue.value.loopMode
         val rotation = graph.videoRotation.value
         player.setLoopMode(LoopMode.One)
         player.setPreloadAhead(true)
         graph.videoRotation.value = VideoRotation.Portrait
         onDispose {
             player.setPreloadAhead(false)
-            player.setLoopMode(loop)
+            player.setLoopMode(loopBefore)
             graph.videoRotation.value = rotation
         }
     }
