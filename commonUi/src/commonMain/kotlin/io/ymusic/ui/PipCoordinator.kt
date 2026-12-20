@@ -18,6 +18,9 @@ class PipCoordinator(
     private val settings: SettingsStore,
 ) {
     val nowPlayingOpen = MutableStateFlow(false)
+
+    /** The mini player swiped away while its item goes on; starting something or opening Now Playing brings it back. */
+    val miniPutAway = MutableStateFlow(false)
     val videoFullscreen = MutableStateFlow(false)
 
     /** Opens Now Playing straight in full screen; Now Playing clears it. */

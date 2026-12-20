@@ -932,12 +932,8 @@ private fun AppRoot(
         val playerStatus by coordinator.player.status.collectAsStateWithLifecycle()
         val playing = playerStatus.showsPause()
         val queued = coordinator.player.queue.collectAsStateWithLifecycle().value.currentItem != null
-        // Leaving Now Playing paused puts the strip away; it is back as soon as something plays.
-        var stripPutAway by rememberSaveable { mutableStateOf(false) }
-        LaunchedEffect(playing) { if (playing) stripPutAway = false }
-        LaunchedEffect(nowPlayingOpen) {
-            if (!nowPlayingOpen && !coordinator.player.status.value.showsPause()) stripPutAway = true
-        }
+        val miniPutAway by graph.pip.miniPutAway.collectAsStateWithLifecycle()
+        LaunchedEffect(nowPlayingOpen) { if (nowPlayingOpen) graph.pip.miniPutAway.value = false }
         val lastQueue by produceState<PlayAgainSession?>(null, graph) {
             val store = graph.playHistory?.playAgain ?: return@produceState
             store.changes.onStart { emit(Unit) }.collect {
@@ -952,7 +948,12 @@ private fun AppRoot(
             }
         }
         val continueFailed = stringResource(Res.string.error_generic, "E28020")
-        // Continue: back into what is playing, on with what was paused, or the last queue from where it stopped.
+        val barPlay = when {
+            playing -> BarPlayState.Playing
+            queued || lastQueue != null -> BarPlayState.Waiting
+            else -> BarPlayState.Nothing
+        }
+        // The bar's play button: into what is playing, on with what was paused, or the last queue from where it stopped.
         val continuePlaying: (() -> Unit)? = when {
             queued -> {
                 {
@@ -1385,11 +1386,12 @@ private fun AppRoot(
                                 val mini: @Composable (Modifier) -> Unit = { mod ->
                                     DisposableEffect(Unit) { onDispose { miniHeightPx = 0 } }
                                     Column(mod.onSizeChanged { miniHeightPx = it.height }) {
-                                        if (!stripPutAway) {
+                                        if (!miniPutAway) {
                                             MiniPlayer(
                                                 coordinator,
                                                 surface = if (needsSurface && !nowPlayingOpen) graph.playerSurface else null,
                                                 onExpand = { graph.pip.nowPlayingOpen.value = true },
+                                                onPutAway = { graph.pip.miniPutAway.value = true },
                                                 modifier = Modifier.fillMaxWidth(),
                                             )
                                         }
@@ -1399,7 +1401,8 @@ private fun AppRoot(
                                                 historySelected = section.mode != null && layers.isEmpty() && modeTab == ModeTab.History,
                                                 onHome = barHome,
                                                 onSearch = barSearch,
-                                                onContinue = continuePlaying,
+                                                play = barPlay,
+                                                onPlay = { continuePlaying?.invoke() },
                                                 onShuffle = shuffleMode,
                                                 onHistory = { openModeTab(ModeTab.History) },
                                             )

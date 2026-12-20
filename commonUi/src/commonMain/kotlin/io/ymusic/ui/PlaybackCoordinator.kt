@@ -344,8 +344,9 @@ class PlaybackCoordinator(
      * still on its item. A repeat tap then reloads nothing; a paused item resumes. An ended or failed
      * item, a different item or a queue replaced since all start again.
      *
-     * A queue started on the app's own screen opens Now Playing, and starts in the mode's format: sound only
-     * in YT Music, the picture at automatic quality in YouTube. The user changes either from there.
+     * A queue started on the app's own screen stays on that screen with the mini player shown, and starts in
+     * the mode's format: sound only in YT Music, the picture at automatic quality in YouTube. The user changes
+     * either from Now Playing.
      */
     private inline fun startOnce(request: QueueRequest, start: () -> Unit) {
         // A TV goes straight to the full-screen video, as TV apps do.
@@ -355,7 +356,7 @@ class PlaybackCoordinator(
             graph.pip.nowPlayingOpen.value = true
         }
         val onScreen = graph.modes.pendingOverride == null
-        if (onScreen && request.origin in OpensNowPlaying) graph.pip.nowPlayingOpen.value = true
+        if (onScreen) graph.pip.miniPutAway.value = false
         val queue = player.queue.value
         val status = player.status.value
         val repeat = request == lastRequest &&
@@ -433,9 +434,6 @@ class PlaybackCoordinator(
 }
 
 /** What a play tap asked for, compared by value to spot a repeat tap ([PlaybackCoordinator.startOnce]). */
-/** A whole list or queue set playing, against one item picked from a page. */
-private val OpensNowPlaying = setOf(QueueOrigin.Playlist, QueueOrigin.Library, QueueOrigin.Downloads)
-
 private data class QueueRequest(
     val origin: QueueOrigin,
     val itemIds: List<String>,

@@ -1,5 +1,6 @@
 package io.ymusic.ui
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
@@ -7,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.horizontalScroll
@@ -17,8 +19,10 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,8 +30,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -250,6 +255,7 @@ import io.ymusic.ui.resources.sponsor_block_excluded
 import io.ymusic.ui.resources.sponsor_block_included
 import io.ymusic.ui.resources.tab_home
 import io.ymusic.ui.resources.up_next
+import io.ymusic.ui.resources.video_details
 import io.ymusic.ui.resources.video_details_like
 import io.ymusic.ui.resources.video_quality_auto
 import io.ymusic.ui.sponsorblock.SponsorBlockState
@@ -296,12 +302,17 @@ fun MiniPlayer(
     coordinator: PlaybackCoordinator,
     surface: (@Composable (Modifier) -> Unit)? = null,
     onExpand: () -> Unit,
+    /** A swipe to the left: the strip goes, what plays goes on. */
+    onPutAway: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val status by coordinator.player.status.collectAsStateWithLifecycle()
     val progress by coordinator.player.progress.collectAsStateWithLifecycle()
     val queue by coordinator.player.queue.collectAsStateWithLifecycle()
     val item = queue.currentItem ?: return
+    val slide = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    val putAway by rememberUpdatedState(onPutAway)
 
     SwipeDownDismissBox(
         onDismiss = {
@@ -316,6 +327,32 @@ fun MiniPlayer(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .then(
+                    if (platformUsesTouch && !desktopLayoutHole) {
+                        Modifier.pointerInput(Unit) {
+                            detectHorizontalDragGestures(
+                                onHorizontalDrag = { change, amount ->
+                                    change.consume()
+                                    scope.launch { slide.snapTo((slide.value + amount).coerceAtMost(0f)) }
+                                },
+                                onDragEnd = {
+                                    scope.launch {
+                                        if (slide.value < -size.width / 4f) {
+                                            slide.animateTo(-size.width.toFloat())
+                                            putAway()
+                                        } else {
+                                            slide.animateTo(0f)
+                                        }
+                                    }
+                                },
+                                onDragCancel = { scope.launch { slide.animateTo(0f) } },
+                            )
+                        }
+                    } else {
+                        Modifier
+                    },
+                )
+                .graphicsLayer { translationX = slide.value }
                 .then(if (desktopLayoutHole) Modifier else Modifier.background(DesignColors.SurfaceElevated))
                 .clickable(onClick = onExpand),
             verticalAlignment = Alignment.CenterVertically,
@@ -826,58 +863,112 @@ private fun PortraitNowPlaying(
     val status by player.status.collectAsState()
     val progress by player.progress.collectAsState()
     SideEffect { VideoOverlayNative.armed = !audioOnly }
-    BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.TopCenter) {
-        val fontScale = LocalDensity.current.fontScale
-        val controlReserve = 250.dp + (130f * fontScale).dp
-        val artHeight = (maxHeight - controlReserve).coerceAtLeast(0.dp)
-        val contentWidth = minOf(maxWidth, 520.dp)
-        val artWidth = minOf(contentWidth, artHeight)
-        Column(Modifier.width(contentWidth).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
-            PlayerArtwork(graph, coordinator, onFullscreen, Modifier.width(artWidth))
-            PlayerTrackInfo(coordinator)
-            Spacer(Modifier.weight(1f))
-            SeekBar(player, progress)
-            TransportRow(coordinator, status.showsPause(), playBackground = if (status.showsPause()) DesignColors.Accent else DesignColors.InkStrong, playForeground = Color.Black, playSize = 76.dp, simple = true)
-            Spacer(Modifier.weight(1f))
-            PlayerFooter(coordinator, onQueue)
+    OverPlayerFooter(coordinator, onQueue) { page ->
+        BoxWithConstraints(page.padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.TopCenter) {
+            val fontScale = LocalDensity.current.fontScale
+            val controlReserve = 194.dp + (130f * fontScale).dp
+            val artHeight = (maxHeight - controlReserve).coerceAtLeast(0.dp)
+            val contentWidth = minOf(maxWidth, 520.dp)
+            val artWidth = minOf(contentWidth, artHeight)
+            Column(Modifier.width(contentWidth).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+                PlayerArtwork(graph, coordinator, onFullscreen, Modifier.width(artWidth))
+                PlayerTrackInfo(coordinator)
+                Spacer(Modifier.weight(1f))
+                SeekBar(player, progress)
+                TransportRow(coordinator, status.showsPause(), playBackground = if (status.showsPause()) DesignColors.Accent else DesignColors.InkStrong, playForeground = Color.Black, playSize = 76.dp, simple = true)
+                Spacer(Modifier.weight(1f))
+            }
         }
     }
 }
 
-/** Now Playing's bottom bar: out to the mode's Home or its search, the queue, and Cast. */
+/** A Now Playing page over its bottom bar, which runs edge to edge as the mode's own bar does. */
+@Composable
+private fun OverPlayerFooter(coordinator: PlaybackCoordinator, onQueue: () -> Unit, page: @Composable (Modifier) -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        page(Modifier.weight(1f).fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)))
+        PlayerFooter(coordinator, onQueue)
+    }
+}
+
+/** A bottom bar of Now Playing: a line above, its own ground, five places. */
+@Composable
+private fun PlayerBar(content: @Composable RowScope.() -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().background(DesignColors.Surface)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)),
+    ) {
+        HorizontalDivider(color = DesignColors.Divider)
+        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically, content = content)
+    }
+}
+
+/**
+ * Now Playing's bottom bar: out to the mode's Home or its search, the queue, the equalizer in YT Music or
+ * the video's details and comments in YouTube, and Cast.
+ */
 @Composable
 private fun PlayerFooter(coordinator: PlaybackCoordinator, onQueue: () -> Unit) {
     val navigation = LocalPlayerNavigation.current
-    Row(Modifier.fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically) {
+    val mode by coordinator.graph.modes.current.collectAsStateWithLifecycle()
+    val queue by coordinator.player.queue.collectAsStateWithLifecycle()
+    val videoId = (queue.currentItem as? PlayableItem.YtMedia)?.videoId
+    PlayerBar {
         ActionIcon(Icons.Outlined.Home, stringResource(Res.string.tab_home), hitSize = 48.dp, tint = DesignColors.Ink, onClick = navigation.home)
         ActionIcon(Icons.Outlined.Search, stringResource(Res.string.cd_search), hitSize = 48.dp, tint = DesignColors.Ink, onClick = navigation.search)
         ActionIcon(Icons.AutoMirrored.Outlined.QueueMusic, stringResource(Res.string.up_next), hitSize = 48.dp, tint = DesignColors.Ink, onClick = onQueue)
+        if (mode == AppMode.Video && videoId != null) {
+            var detailsOpen by remember { mutableStateOf(false) }
+            ActionIcon(Icons.Outlined.Info, stringResource(Res.string.video_details), hitSize = 48.dp, tint = DesignColors.Ink, onClick = { detailsOpen = true })
+            if (detailsOpen) {
+                val openChannel = LocalOpenChannel.current
+                VideoDetailsDialog(
+                    coordinator.graph,
+                    videoId,
+                    onOpenChannel = { url, title -> detailsOpen = false; openChannel(url, title) },
+                    onDismiss = { detailsOpen = false },
+                    sharedState = LocalNowPlayingDetails.current,
+                )
+            }
+        } else {
+            EqualizerAction(coordinator, DesignColors.Ink, 24.dp, 48.dp)
+        }
         coordinator.graph.castButton?.invoke(Modifier.size(48.dp))
     }
 }
 
-/** The queue's bottom bar: back to the player, repeat, a fresh shuffle on every tap, and Cast. */
+/** The queue's bottom bar: out to the mode's Home or its search, back to the player, repeat, and a fresh shuffle on every tap. */
 @Composable
 private fun QueueFooter(coordinator: PlaybackCoordinator, onPlayer: () -> Unit) {
     val player = coordinator.player
+    val navigation = LocalPlayerNavigation.current
     val queue by player.queue.collectAsState()
-    Column(Modifier.fillMaxWidth()) {
-        HorizontalDivider(color = DesignColors.Divider)
-        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically) {
-            ActionIcon(Icons.Default.PlayArrow, stringResource(Res.string.cd_play), hitSize = 48.dp, tint = DesignColors.Ink, onClick = onPlayer)
-            RepeatButton(player)
-            ActionIcon(
-                Icons.Default.Shuffle,
-                stringResource(Res.string.cd_shuffle),
-                hitSize = 48.dp,
-                tint = if (queue.shuffle) DesignColors.Accent else DesignColors.InkSoft,
-                onClick = {
-                    player.setShuffle(false)
-                    player.setShuffle(true)
-                },
-            )
-            coordinator.graph.castButton?.invoke(Modifier.size(48.dp))
-        }
+    val status by player.status.collectAsState()
+    PlayerBar {
+        ActionIcon(Icons.Outlined.Home, stringResource(Res.string.tab_home), hitSize = 48.dp, tint = DesignColors.Ink, onClick = navigation.home)
+        ActionIcon(Icons.Outlined.Search, stringResource(Res.string.cd_search), hitSize = 48.dp, tint = DesignColors.Ink, onClick = navigation.search)
+        BarPlayButton(
+            when {
+                status.showsPause() -> BarPlayState.Playing
+                queue.currentItem != null -> BarPlayState.Waiting
+                else -> BarPlayState.Nothing
+            },
+            onClick = {
+                if (!status.showsPause()) player.play()
+                onPlayer()
+            },
+        )
+        RepeatButton(player)
+        ActionIcon(
+            Icons.Default.Shuffle,
+            stringResource(Res.string.cd_shuffle),
+            hitSize = 48.dp,
+            tint = if (queue.shuffle) DesignColors.Accent else DesignColors.InkSoft,
+            onClick = {
+                player.setShuffle(false)
+                player.setShuffle(true)
+            },
+        )
     }
 }
 
@@ -893,9 +984,15 @@ private fun QueuePanel(coordinator: PlaybackCoordinator, onClose: () -> Unit) {
     // Loading more keeps keyboard and screen-reader focus in place.
     val queueMoreFocus = remember { LoadMoreFocus() }
     QueueMoreSettle(queueMoreFocus, queue)
-    Column(Modifier.fillMaxSize().background(DesignColors.Surface).safeDrawingPadding()) {
-        QueueHeader(queue.currentIndex, queue.displayTotal, locateCurrent, onClose)
-        LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth().listKeyboardNavigation(), overscrollEffect = null) {
+    Column(Modifier.fillMaxSize().background(DesignColors.Surface)) {
+        Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
+            QueueHeader(queue.currentIndex, queue.displayTotal, locateCurrent, onClose, coordinator.graph.castButton)
+        }
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.weight(1f).fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).listKeyboardNavigation(),
+            overscrollEffect = null,
+        ) {
             itemsIndexed(queue.items) { index, item -> QueueRow(coordinator, index, item, index == queue.currentIndex, dragState, large = true, modifier = queueMoreFocus.item(index)) }
             queue.more?.let { more -> item { QueueMoreRow(player, more, queue.items.size, queueMoreFocus) } }
         }
@@ -971,15 +1068,16 @@ private fun LandscapeNowPlaying(
     val progress by player.progress.collectAsState()
     val audioOnly = showsAudioOnly(player)
     SideEffect { VideoOverlayNative.armed = !audioOnly }
-    Row(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-        BoxWithConstraints(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
-            PlayerArtwork(graph, coordinator, onFullscreen, Modifier.width(minOf(maxWidth, maxHeight)))
-        }
-        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
-            PlayerTrackInfo(coordinator)
-            SeekBar(player, progress)
-            TransportRow(coordinator, status.showsPause(), playBackground = if (status.showsPause()) DesignColors.Accent else DesignColors.InkStrong, playForeground = Color.Black, playSize = 72.dp, simple = true)
-            PlayerFooter(coordinator, onQueue)
+    OverPlayerFooter(coordinator, onQueue) { page ->
+        Row(page.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            BoxWithConstraints(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                PlayerArtwork(graph, coordinator, onFullscreen, Modifier.width(minOf(maxWidth, maxHeight)))
+            }
+            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
+                PlayerTrackInfo(coordinator)
+                SeekBar(player, progress)
+                TransportRow(coordinator, status.showsPause(), playBackground = if (status.showsPause()) DesignColors.Accent else DesignColors.InkStrong, playForeground = Color.Black, playSize = 72.dp, simple = true)
+            }
         }
     }
 }
@@ -2498,6 +2596,7 @@ private fun QueueHeader(
     total: Int,
     onLocateCurrent: (() -> Unit)?,
     onClose: () -> Unit,
+    castButton: (@Composable (Modifier) -> Unit)?,
 ) {
     Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp, top = 8.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         ActionIcon(Icons.Default.ExpandMore, stringResource(Res.string.cd_collapse), hitSize = 48.dp, onClick = onClose)
@@ -2505,6 +2604,7 @@ private fun QueueHeader(
             Text(stringResource(Res.string.up_next), style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold, color = DesignColors.Ink), modifier = Modifier.semantics { heading() })
             Text("${currentIndex + 1} / $total", style = TextStyle(fontSize = 12.sp, color = DesignColors.InkSecondary), modifier = Modifier.spokenAs(stringResource(Res.string.play_again_track_of, currentIndex + 1, total)))
         }
+        castButton?.invoke(Modifier.size(48.dp))
     }
 }
 
