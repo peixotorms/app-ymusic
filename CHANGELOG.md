@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 4.0.38
+
+### 2026-12-21
+
+The car no longer lists the files on the device. A fork-only release: upstream is still at 4.0.29.
 
 - **Android Auto no longer lists Files on this device.** Downloaded songs are still under Downloads.
 
