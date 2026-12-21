@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Android Auto shows YT Music and Radio only.** The YouTube and Jellyfin tabs are gone from the car; search there is YT Music's.
 - **Now Playing:** the Kids, heart and menu buttons are evenly spaced.
 
 ## 4.0.36

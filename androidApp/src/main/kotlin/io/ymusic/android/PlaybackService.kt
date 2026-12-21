@@ -385,8 +385,8 @@ class PlaybackService : MediaLibraryService() {
         val coordinator = this.coordinator ?: return
         val chosen = items.getOrNull(startIndex) ?: items.firstOrNull() ?: return
         val id = chosen.mediaId
-        // What the car starts belongs to the mode it was browsed in.
-        modes?.pendingOverride = tree.mode
+        // The car's tree is YT Music only, and so is what a voice request starts.
+        modes?.pendingOverride = AppMode.Music
         when {
             // A voice request: no id, the words in requestMetadata (see onAddMediaItems).
             id.isEmpty() -> playFromVoice(chosen.requestMetadata.searchQuery, chosen.requestMetadata.extras)

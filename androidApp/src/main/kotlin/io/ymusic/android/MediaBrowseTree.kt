@@ -8,16 +8,11 @@ import androidx.media3.session.MediaConstants
 import io.ymusic.download.DownloadTask
 import io.ymusic.dynamicengine.yt.YtFeedItem
 import io.ymusic.dynamicengine.yt.YtFeedPage
-import io.ymusic.dynamicengine.yt.extractChannelDetail
-import io.ymusic.dynamicengine.yt.extractHomeFeed
 import io.ymusic.dynamicengine.yt.extractMusicBrowse
 import io.ymusic.dynamicengine.yt.extractMusicHome
 import io.ymusic.dynamicengine.yt.extractMusicNewReleases
 import io.ymusic.dynamicengine.yt.extractPlaylistDetail
-import io.ymusic.dynamicengine.yt.extractTrendingMusicFeed
 import io.ymusic.dynamicengine.yt.musicSearch
-import io.ymusic.dynamicengine.yt.search
-import io.ymusic.dynamicengine.yt.ytLoginStatus
 import io.ymusic.mediastore.model.MediaStoreItem
 import io.ymusic.player.PlayableItem
 import io.ymusic.ui.AppGraph
@@ -29,7 +24,6 @@ import io.ymusic.ui.ownlibrary.OwnListKind
 import io.ymusic.ui.playhistory.mediaItemsByPlayHistoryCodes
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.account_liked_videos
-import io.ymusic.ui.resources.account_subscriptions
 import io.ymusic.ui.resources.cd_shuffle
 import io.ymusic.ui.resources.library_tab_playlists
 import io.ymusic.ui.resources.library_tab_songs
@@ -42,9 +36,7 @@ import io.ymusic.ui.resources.own_kids_videos
 import io.ymusic.ui.resources.own_liked_music
 import io.ymusic.ui.resources.playlist_recent_play
 import io.ymusic.ui.resources.playlist_top_tracks
-import io.ymusic.ui.resources.section_jellyfin
 import io.ymusic.ui.resources.section_radio
-import io.ymusic.ui.resources.section_youtube
 import io.ymusic.ui.resources.section_yt_music
 import io.ymusic.ui.resources.ytmusic_tab_explore
 import io.ymusic.ui.toLocalMedia
@@ -53,11 +45,11 @@ import io.ymusic.ui.youtubeThumbUrl
 import org.jetbrains.compose.resources.getString
 
 /**
- * The Android Auto / media-browser tree. The root is the app's modes, shown as tabs:
+ * The Android Auto / media-browser tree. The car plays music only, so the root has two tabs:
  *
- *  - **YT Music** and **YouTube** → Shuffle, the mode's own lists (Liked, Kids, playlists), its
- *    web feeds, Downloads and History. YT Music also lists the files on this device.
- *  - **Jellyfin** and **Radio** → empty until those modes exist.
+ *  - **YT Music** → Shuffle, its own lists (Liked, Kids, playlists), Explore, New, Downloads,
+ *    History and the files on this device.
+ *  - **Radio** → empty until that mode exists.
  *
  * Feed shelves flatten into ONE list per folder, each item tagged with its shelf title via the
  * group-title content style, so playable content sits one level down instead of two. Engine
@@ -84,11 +76,6 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
 
     /** The last downloads list served — play context for [downloadsContext]. */
     private var lastDownloads: Pair<AppMode, List<DownloadTask>>? = null
-
-    /** The mode last browsed: what a played item, a search and Like belong to. */
-    @Volatile
-    var mode: AppMode = graph.modes.current.value
-        private set
 
     fun rootItem(): MediaItem = ROOT_ITEM
 
@@ -130,12 +117,9 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
         val all = when {
             parentId == ROOT -> listOf(
                 browsable(TAB_YTMUSIC, getString(Res.string.section_yt_music)),
-                browsable(TAB_YOUTUBE, getString(Res.string.section_youtube)),
-                browsable(TAB_JELLYFIN, getString(Res.string.section_jellyfin)),
                 browsable(TAB_RADIO, getString(Res.string.section_radio)),
             )
-            parentId == TAB_YTMUSIC -> modeChildren(AppMode.Music)
-            parentId == TAB_YOUTUBE -> modeChildren(AppMode.Video)
+            parentId == TAB_YTMUSIC -> musicChildren()
             parentId == TAB_LIBRARY -> listOf(
                 browsable(LIB_SONGS, getString(Res.string.library_tab_songs)),
                 browsable(LIB_PLAYLISTS, getString(Res.string.library_tab_playlists)),
@@ -147,62 +131,41 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
                 }
             parentId.startsWith(DOWNLOADS_PREFIX) -> {
                 val listed = AppMode.of(parentId.removePrefix(DOWNLOADS_PREFIX)) ?: return emptyList()
-                mode = listed
                 graph.playback.downloads(listed).also { lastDownloads = listed to it }.map { it.toMediaItem(listed) }
             }
             parentId == LIB_PLAYLISTS -> localPlaylists()
             parentId == LIB_SONGS || parentId.startsWith(LOCAL_LIST_PREFIX) ->
                 localSongs(parentId).also { lastLocal = parentId to it }
                     .map { song -> song.toMediaItem(parentId) }
-            parentId == YT_EXPLORE -> {
-                mode = AppMode.Video
-                val home = graph.engines.extractHomeFeed()
-                // Signed out, YouTube serves no home feed: the charts instead.
-                feedChildren(if (home.sections.all { it.items.isEmpty() }) graph.engines.extractTrendingMusicFeed() else home)
-            }
             parentId == YTM_EXPLORE -> {
-                mode = AppMode.Music
                 val page = io.ymusic.ui.expandedMusicHome { graph.engines.extractMusicHome(it) }
                 feedChildren(page.copy(sections = io.ymusic.ui.musicExploreSections(page.sections)))
             }
-            parentId == YTM_NEW -> {
-                mode = AppMode.Music
-                feedChildren(graph.engines.extractMusicNewReleases())
-            }
+            parentId == YTM_NEW -> feedChildren(graph.engines.extractMusicNewReleases())
             parentId.startsWith(YT_LIST_PREFIX) -> {
                 val url = parentId.removePrefix(YT_LIST_PREFIX)
                 feedChildren(ytList(url).also { lastYtList = url to it }, listUrl = url)
             }
-            parentId.startsWith(YT_FEED_PREFIX) ->
-                feedChildren(graph.engines.extractChannelDetail(parentId.removePrefix(YT_FEED_PREFIX)))
             else -> emptyList()
         }
         if (pageSize <= 0 || page < 0) return all
         return all.drop(page * pageSize).take(pageSize)
     }
 
-    /** A mode's tab: Shuffle, its own lists, its web feeds, Downloads and History. */
-    private suspend fun modeChildren(listed: AppMode): List<MediaItem> = buildList {
-        mode = listed
-        val chosenOffline = graph.offline.value.chosen
+    /** The YT Music tab: Shuffle, its own lists, Explore and New, Downloads, History and the files on this device. */
+    private suspend fun musicChildren(): List<MediaItem> = buildList {
+        val listed = AppMode.Music
         add(shuffleItem(listed))
         graph.ownLibrary?.lists(listed)?.filter { !it.hidden }?.forEach { list ->
             add(browsable(OWN_LIST_PREFIX + list.id, ownListName(list), artUrl = list.thumbnailUrl.takeIf { list.kind == OwnListKind.Playlist }))
         }
-        if (!chosenOffline) {
-            if (listed == AppMode.Music) {
-                add(browsable(YTM_EXPLORE, getString(Res.string.ytmusic_tab_explore)))
-                add(browsable(YTM_NEW, getString(Res.string.mode_tab_new)))
-            } else {
-                add(browsable(YT_EXPLORE, getString(Res.string.ytmusic_tab_explore)))
-                if (!graph.guest && graph.engines.ytLoginStatus()) {
-                    add(browsable(YT_FEED_PREFIX + "/feed/subscriptions", getString(Res.string.account_subscriptions)))
-                }
-            }
+        if (!graph.offline.value.chosen) {
+            add(browsable(YTM_EXPLORE, getString(Res.string.ytmusic_tab_explore)))
+            add(browsable(YTM_NEW, getString(Res.string.mode_tab_new)))
         }
         add(browsable(DOWNLOADS_PREFIX + listed.key, getString(Res.string.mode_tab_downloads)))
         add(browsable(HISTORY_PREFIX + listed.key, getString(Res.string.mode_tab_history)))
-        if (listed == AppMode.Music && graph.mediaStore != null) {
+        if (graph.mediaStore != null) {
             add(browsable(TAB_LIBRARY, getString(Res.string.own_files_on_device)))
         }
     }
@@ -228,12 +191,10 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
     private suspend fun ownVideos(containerId: String): List<YtFeedItem> {
         val videos = if (containerId.startsWith(HISTORY_PREFIX)) {
             val listed = AppMode.of(containerId.removePrefix(HISTORY_PREFIX)) ?: return emptyList()
-            mode = listed
             graph.playHistory?.youtubeRecent(listed.key).orEmpty()
         } else {
             val store = graph.ownLibrary ?: return emptyList()
             val listId = containerId.removePrefix(OWN_LIST_PREFIX)
-            store.list(listId)?.let { mode = it.mode }
             store.items(listId).map { it.toFeedItem() }
         }
         if (!graph.offline.value.chosen) return videos
@@ -281,10 +242,8 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
         else -> null
     }
 
-    /** Engine search of the mode last browsed, for the Auto search surface: shelf titles as groups. */
-    suspend fun searchItems(query: String): List<MediaItem> = feedChildren(
-        if (mode == AppMode.Music) graph.engines.musicSearch(query = query) else graph.engines.search(query = query),
-    )
+    /** YT Music's search, for the Auto search surface: shelf titles as groups. */
+    suspend fun searchItems(query: String): List<MediaItem> = feedChildren(graph.engines.musicSearch(query = query))
 
     /** A controller-supplied [MediaItem] (one this tree built — mediaIds round-trip) back as a
      *  facade queue item; null for ids that aren't playable rows. The yt path prefers the
@@ -486,15 +445,12 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
             .build()
 
         const val TAB_YTMUSIC = "tab_ytmusic"
-        const val TAB_YOUTUBE = "tab_discover"
-        const val TAB_JELLYFIN = "tab_jellyfin"
         const val TAB_RADIO = "tab_radio"
 
         /** The files on this device, under YT Music. */
         const val TAB_LIBRARY = "tab_library"
         const val LIB_SONGS = "lib_songs"
         const val LIB_PLAYLISTS = "lib_playlists"
-        const val YT_EXPLORE = "disc_home"
         const val YTM_EXPLORE = "ytm_explore"
         const val YTM_NEW = "ytm_new"
 
@@ -525,9 +481,6 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
 
         /** Browsable engine playlist/album: `ytlist:<engine app link, verbatim>`. */
         const val YT_LIST_PREFIX = "ytlist:"
-
-        /** Browsable engine feed page (`/feed/…` app link, verbatim): `ytfeed:<link>`. */
-        const val YT_FEED_PREFIX = "ytfeed:"
 
         /** Playable local song: `song:<containerId>/<rowId>` — the container is the play context. */
         const val LOCAL_SONG_PREFIX = "song:"

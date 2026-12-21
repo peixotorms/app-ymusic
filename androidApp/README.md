@@ -121,7 +121,7 @@ configuration is separate from app installation; it cannot replace the APK.
 
 ## Car controls and navigation
 
-The browse root has four tabs: YT Music, YouTube, Jellyfin and Radio. The last two are empty until those sources exist. A mode's tab lists Shuffle, the mode's own lists (Liked, Kids, visible playlists), Explore, New (YT Music) or Subscriptions (YouTube), Downloads and History; YT Music also lists the files on the device. With Offline library on or in airplane mode the online entries are left out. Search looks in the mode browsed last. Android Auto controls its own remembered tab selection and presentation.
+The browse root has two tabs: YT Music and Radio. The car plays music only, so YouTube's videos and Jellyfin have no tab there (user decision, 2026-12-21); Radio is empty until that source exists. The YT Music tab lists Shuffle, its own lists (Liked Music, Kids Music, visible playlists), Explore, New, Downloads, History and the files on the device. With Offline library on or in airplane mode the online entries are left out. Search is YT Music's, and whatever the car or a voice request starts plays as YT Music does, sound only. Android Auto controls its own remembered tab selection and presentation.
 
 The custom action order is Like/Unlike (heart), Shuffle, Repeat (or Close while paused), then Kids, so a phone notification with room for two keeps Like and Shuffle. Like and Kids change the app's own library for the mode the queue was started in; nothing is sent to YouTube. Actions include the video ID so an outdated control cannot change the next item.
 
