@@ -639,8 +639,8 @@ private fun NowPlayingRating(coordinator: PlaybackCoordinator) {
     val item = coordinator.downloadable(queue.currentItem) ?: return
     val liked = own.store.likedIds(mode).collectAsStateWithLifecycle().value.contains(item.id)
     val inKids = own.store.kidsIds(mode).collectAsStateWithLifecycle().value.contains(item.id)
-    // Shifted so the gap to the heart matches the heart's gap to the menu dots.
-    CompositionLocalProvider(LocalActionGlyphOffset provides LocalActionGlyphOffset.current + 6.dp) {
+    // The glyphs sit 39dp apart, center to center: the heart midway between the face and the menu dots, which are drawn 6dp to the left.
+    CompositionLocalProvider(LocalActionGlyphOffset provides 12.dp) {
         ToggleActionIcon(
             Icons.Outlined.ChildCare,
             stringResource(Res.string.own_add_to_kids),
@@ -650,14 +650,16 @@ private fun NowPlayingRating(coordinator: PlaybackCoordinator) {
             onCheckedChange = { own.toggleKids(mode, item, confirmRemoval = true) },
         )
     }
-    ToggleActionIcon(
-        if (liked) Icons.Default.Favorite else Icons.Outlined.FavoriteBorder,
-        stringResource(Res.string.video_details_like),
-        checked = liked,
-        tint = if (liked) DesignColors.Accent else DesignColors.InkSoft,
-        hitSize = 48.dp,
-        onCheckedChange = { own.toggleLiked(mode, item, confirmRemoval = true) },
-    )
+    CompositionLocalProvider(LocalActionGlyphOffset provides 3.dp) {
+        ToggleActionIcon(
+            if (liked) Icons.Default.Favorite else Icons.Outlined.FavoriteBorder,
+            stringResource(Res.string.video_details_like),
+            checked = liked,
+            tint = if (liked) DesignColors.Accent else DesignColors.InkSoft,
+            hitSize = 48.dp,
+            onCheckedChange = { own.toggleLiked(mode, item, confirmRemoval = true) },
+        )
+    }
 }
 
 /**
@@ -994,7 +996,7 @@ private fun PlayerTrackInfo(coordinator: PlaybackCoordinator, modifier: Modifier
             Text(queue.currentItem?.displayTitle.orEmpty(), style = TextStyle(fontSize = 23.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold, color = DesignColors.InkStrong), maxLines = 2, overflow = TextOverflow.Ellipsis)
             ArtistLine(queue.currentItem, status, TextStyle(fontSize = 15.sp, lineHeight = 20.sp, color = DesignColors.InkSecondary), Modifier.padding(top = 6.dp), maxLines = 2)
         }
-        CompositionLocalProvider(LocalActionGlyphOffset provides 6.dp) { NowPlayingRating(coordinator) }
+        NowPlayingRating(coordinator)
         PlayerMoreMenu(coordinator, iconOffset = (-6).dp)
     }
 }

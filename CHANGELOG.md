@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Now Playing:** the Kids button sits as close to the heart as the heart does to the menu.
+- **Now Playing:** the Kids, heart and menu buttons are evenly spaced.
 
 ## 4.0.36
 
