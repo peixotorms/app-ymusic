@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 4.0.39
+
+### 2026-12-21
+
+A small Now Playing correction. A fork-only release: upstream is still at 4.0.29.
 
 - **Now Playing:** the heart sits better between the Kids and menu buttons.
 
