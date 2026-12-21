@@ -3,7 +3,7 @@
 ## Unreleased
 
 - **Android Auto shows YT Music and Radio only.** The YouTube and Jellyfin tabs are gone from the car; search there is YT Music's.
-- **Android Auto folders have pictures.** Liked Music, Kids Music and playlists show four of their covers in a grid; Shuffle, Explore, New, Downloads, History and Files show an icon on a grey tile. Every row's picture is the same size.
+- **Android Auto folders have pictures.** Liked Music, Kids Music and playlists show four of their covers in a grid; Shuffle, Explore, New, Downloads, History and Files show an icon on a grey tile. Every picture in the car is a square of the same size, on every screen: wide video thumbnails are cut to fit.
 - **Fixed:** playlist and album covers showed as white squares in the car.
 - **Now Playing:** the Kids, heart and menu buttons are evenly spaced.
 

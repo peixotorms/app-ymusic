@@ -8,7 +8,6 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import io.ymusic.ui.NOW_PLAYING_ART_PX
 import io.ymusic.ui.artImageRequest
-import io.ymusic.ui.youtubeThumbUrl
 import kotlinx.coroutines.runBlocking
 import okio.ByteString
 import okio.ByteString.Companion.decodeHex
@@ -75,8 +74,8 @@ class ArtworkProvider : ContentProvider() {
                 val loader = app.services.await().imageLoader
                 val uri = Uri.parse(target)
                 if (uri.scheme != CAR_ART_SCHEME) return@runBlocking loader.loadFile(artImageRequest(target, ARTWORK_MAX_PX, ARTWORK_MAX_PX))
-                carArtFile(app, uri, app.rootLogger.fork("car-art")) { videoId ->
-                    loader.loadFile(artImageRequest(youtubeThumbUrl(videoId), ARTWORK_MAX_PX, ARTWORK_MAX_PX))?.toFile()
+                carArtFile(app, uri, app.rootLogger.fork("car-art")) { source ->
+                    loader.loadFile(artImageRequest(source, ARTWORK_MAX_PX, ARTWORK_MAX_PX))?.toFile()
                 }.toOkioPath()
             } ?: throw FileNotFoundException("no scaled disk cache to serve artwork from")
         } catch (e: FileNotFoundException) {
@@ -112,15 +111,21 @@ class ArtworkProvider : ContentProvider() {
 fun artworkAuthority(context: Context): String = "${context.packageName}.artwork"
 
 /** [url] (an https thumb or `art://` uri) wrapped as a signed content uri Android Auto can
- *  resolve — [ArtworkProvider] serves only uris carrying this install's [artworkSignature]. */
-fun artworkContentUri(context: Context, url: String): Uri =
-    Uri.Builder()
+ *  resolve — [ArtworkProvider] serves only uris carrying this install's [artworkSignature]. The
+ *  picture served is [url] cut to a centered square, so the car's lists show pictures of one size. */
+fun artworkContentUri(context: Context, url: String): Uri {
+    val target = carSquareTarget(url)
+    return Uri.Builder()
         .scheme("content")
         .authority(artworkAuthority(context))
         .path("art")
-        .appendQueryParameter(ARTWORK_URI_PARAM, url)
-        .appendQueryParameter(ARTWORK_SIG_PARAM, artworkSignature(context, url))
+        .appendQueryParameter(ARTWORK_URI_PARAM, target)
+        .appendQueryParameter(ARTWORK_SIG_PARAM, artworkSignature(context, target))
         .build()
+}
+
+/** The art target (an https thumb or `art://` uri) behind a uri [artworkContentUri] minted, uncut. */
+internal fun artworkSourceOf(uri: Uri): String? = uri.getQueryParameter(ARTWORK_URI_PARAM)?.let(::artSourceOf)
 
 /** HMAC-SHA256 of [target] under this install's secret salt — the mint mark on every exposed uri. */
 internal fun artworkSignature(context: Context, target: String): String =

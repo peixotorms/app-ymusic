@@ -275,7 +275,7 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
                     videoId = videoId,
                     title = mediaItem.mediaMetadata.title?.toString(),
                     artist = mediaItem.mediaMetadata.artist?.toString(),
-                    thumbnailUrl = mediaItem.mediaMetadata.artworkUri?.getQueryParameter(ARTWORK_URI_PARAM),
+                    thumbnailUrl = mediaItem.mediaMetadata.artworkUri?.let(::artworkSourceOf),
                 )
             }
             id.startsWith(LOCAL_SONG_PREFIX) -> {
@@ -378,7 +378,6 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
                         subtitle = item.subtitleLine1,
                         art = item.thumbs.lastOrNull()?.url ?: CarTile.Playlist.target,
                         group = group,
-                        style = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM,
                     )
                 }
                 else -> null
@@ -397,7 +396,7 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
             .setArtist(channelTitle)
             .setIsBrowsable(false)
             .setIsPlayable(true)
-            .setExtras(styleExtras(group = groupTitle, style = null))
+            .setExtras(styleExtras(groupTitle, folder = false))
         // The stable mqdefault url derived from the video id, NOT a feed thumb url — those carry
         // rotating signature params and expire inside long-lived browse/session uris.
         metadata.setArtworkUri(artworkContentUri(context, youtubeThumbUrl(id)))
@@ -421,14 +420,13 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
         subtitle: String? = null,
         art: String? = null,
         group: String? = null,
-        style: Int? = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_LIST_ITEM,
     ): MediaItem {
         val metadata = MediaMetadata.Builder()
             .setTitle(title)
             .setArtist(subtitle)
             .setIsBrowsable(true)
             .setIsPlayable(false)
-            .setExtras(styleExtras(group, style))
+            .setExtras(styleExtras(group, folder = true))
         art?.let { metadata.setArtworkUri(artworkContentUri(context, it)) }
         return MediaItem.Builder()
             .setMediaId(id)
@@ -436,9 +434,13 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
             .build()
     }
 
-    private fun styleExtras(group: String?, style: Int?): Bundle = Bundle().apply {
+    /** A folder asks for plain list rows inside it, folders and songs alike: the pictures of all the car's screens are one size. */
+    private fun styleExtras(group: String?, folder: Boolean): Bundle = Bundle().apply {
         group?.let { putString(MediaConstants.EXTRAS_KEY_CONTENT_STYLE_GROUP_TITLE, it) }
-        style?.let { putInt(MediaConstants.EXTRAS_KEY_CONTENT_STYLE_BROWSABLE, it) }
+        if (folder) {
+            putInt(MediaConstants.EXTRAS_KEY_CONTENT_STYLE_BROWSABLE, MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_LIST_ITEM)
+            putInt(MediaConstants.EXTRAS_KEY_CONTENT_STYLE_PLAYABLE, MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_LIST_ITEM)
+        }
     }
 
     companion object {

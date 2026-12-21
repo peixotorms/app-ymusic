@@ -26,7 +26,7 @@ import kotlin.math.roundToInt
  * memoizes the one artwork the session republishes.
  *
  * [ArtworkProvider]-minted `content://` uris (what [MediaMetadata.artworkUri] carries so Android
- * Auto can resolve queue icons) are unwrapped back to their target url IN process — same
+ * Auto can resolve queue icons) are unwrapped back to their uncut target url IN process — same
  * [ImageLoader] cache key as the raw url, no binder round-trip through the provider.
  */
 class ImageLoaderBitmapLoader(
@@ -50,7 +50,7 @@ class ImageLoaderBitmapLoader(
 
     override fun loadBitmap(uri: Uri): ListenableFuture<Bitmap> = future {
         val target = if (uri.scheme == "content" && uri.authority == ownAuthority) {
-            uri.getQueryParameter(ARTWORK_URI_PARAM)
+            artworkSourceOf(uri)
                 ?: throw IllegalArgumentException("artwork content uri without a target: $uri")
         } else {
             uri.toString()
