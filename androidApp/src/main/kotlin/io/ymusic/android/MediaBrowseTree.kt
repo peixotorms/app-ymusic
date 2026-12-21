@@ -13,33 +13,24 @@ import io.ymusic.dynamicengine.yt.extractMusicHome
 import io.ymusic.dynamicengine.yt.extractMusicNewReleases
 import io.ymusic.dynamicengine.yt.extractPlaylistDetail
 import io.ymusic.dynamicengine.yt.musicSearch
-import io.ymusic.mediastore.model.MediaStoreItem
 import io.ymusic.player.PlayableItem
 import io.ymusic.ui.AppGraph
 import io.ymusic.ui.AppMode
 import io.ymusic.ui.MusicBrowsePrefix
-import io.ymusic.ui.localArtUrl
 import io.ymusic.ui.ownlibrary.OwnList
 import io.ymusic.ui.ownlibrary.OwnListKind
-import io.ymusic.ui.playhistory.mediaItemsByPlayHistoryCodes
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.account_liked_videos
 import io.ymusic.ui.resources.cd_shuffle
-import io.ymusic.ui.resources.library_tab_playlists
-import io.ymusic.ui.resources.library_tab_songs
 import io.ymusic.ui.resources.mode_tab_downloads
 import io.ymusic.ui.resources.mode_tab_history
 import io.ymusic.ui.resources.mode_tab_new
-import io.ymusic.ui.resources.own_files_on_device
 import io.ymusic.ui.resources.own_kids_music
 import io.ymusic.ui.resources.own_kids_videos
 import io.ymusic.ui.resources.own_liked_music
-import io.ymusic.ui.resources.playlist_recent_play
-import io.ymusic.ui.resources.playlist_top_tracks
 import io.ymusic.ui.resources.section_radio
 import io.ymusic.ui.resources.section_yt_music
 import io.ymusic.ui.resources.ytmusic_tab_explore
-import io.ymusic.ui.toLocalMedia
 import io.ymusic.ui.toYtMedia
 import io.ymusic.ui.youtubeThumbUrl
 import org.jetbrains.compose.resources.getString
@@ -47,8 +38,8 @@ import org.jetbrains.compose.resources.getString
 /**
  * The Android Auto / media-browser tree. The car plays music only, so the root has two tabs:
  *
- *  - **YT Music** → Shuffle, its own lists (Liked, Kids, playlists), Explore, New, Downloads,
- *    History and the files on this device.
+ *  - **YT Music** → Shuffle, its own lists (Liked, Kids, playlists), Explore, New, Downloads
+ *    and History.
  *  - **Radio** → empty until that mode exists.
  *
  * Feed shelves flatten into ONE list per folder, each item tagged with its shelf title via the
@@ -65,9 +56,6 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, YtFeedItem>?) = size > YT_CACHE_MAX
     }
 
-    /** The last full list served for a local container — play context for [localContext]. */
-    private var lastLocal: Pair<String, List<MediaStoreItem>>? = null
-
     /** The last engine playlist page served — play context for [ytListContext]. */
     private var lastYtList: Pair<String, YtFeedPage>? = null
 
@@ -82,12 +70,6 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
     /** The remembered feed item behind a "yt:" playable id, for queue building. */
     @Synchronized
     fun ytItem(videoId: String): YtFeedItem? = ytItems[videoId]
-
-    /** The local songs list [containerId] last served (or re-queried), for context queueing. */
-    suspend fun localContext(containerId: String): List<MediaStoreItem> {
-        lastLocal?.let { (id, songs) -> if (id == containerId) return songs }
-        return localSongs(containerId)
-    }
 
     /** The engine playlist page [url] last served (or re-fetched), for context queueing. */
     suspend fun ytListContext(url: String): YtFeedPage {
@@ -120,10 +102,6 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
                 browsable(TAB_RADIO, getString(Res.string.section_radio)),
             )
             parentId == TAB_YTMUSIC -> musicChildren()
-            parentId == TAB_LIBRARY -> listOf(
-                browsable(LIB_SONGS, getString(Res.string.library_tab_songs), art = CarTile.Songs.target),
-                browsable(LIB_PLAYLISTS, getString(Res.string.library_tab_playlists), art = CarTile.Playlist.target),
-            )
             parentId.startsWith(OWN_LIST_PREFIX) || parentId.startsWith(HISTORY_PREFIX) ->
                 ownVideos(parentId).also { lastOwn = parentId to it }.map { video ->
                     remember(video)
@@ -133,10 +111,6 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
                 val listed = AppMode.of(parentId.removePrefix(DOWNLOADS_PREFIX)) ?: return emptyList()
                 graph.playback.downloads(listed).also { lastDownloads = listed to it }.map { it.toMediaItem(listed) }
             }
-            parentId == LIB_PLAYLISTS -> localPlaylists()
-            parentId == LIB_SONGS || parentId.startsWith(LOCAL_LIST_PREFIX) ->
-                localSongs(parentId).also { lastLocal = parentId to it }
-                    .map { song -> song.toMediaItem(parentId) }
             parentId == YTM_EXPLORE -> {
                 val page = io.ymusic.ui.expandedMusicHome { graph.engines.extractMusicHome(it) }
                 feedChildren(page.copy(sections = io.ymusic.ui.musicExploreSections(page.sections)))
@@ -152,7 +126,7 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
         return all.drop(page * pageSize).take(pageSize)
     }
 
-    /** The YT Music tab: Shuffle, its own lists, Explore and New, Downloads, History and the files on this device. */
+    /** The YT Music tab: Shuffle, its own lists, Explore and New, Downloads and History. */
     private suspend fun musicChildren(): List<MediaItem> = buildList {
         val listed = AppMode.Music
         add(shuffleItem(listed))
@@ -167,9 +141,6 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
         }
         add(browsable(DOWNLOADS_PREFIX + listed.key, getString(Res.string.mode_tab_downloads), art = CarTile.Downloads.target))
         add(browsable(HISTORY_PREFIX + listed.key, getString(Res.string.mode_tab_history), art = CarTile.History.target))
-        if (graph.mediaStore != null) {
-            add(browsable(TAB_LIBRARY, getString(Res.string.own_files_on_device), art = CarTile.Files.target))
-        }
     }
 
     /** Four covers in a grid, the one cover of a shorter list, or the glyph of an empty one. */
@@ -246,10 +217,6 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
             val (videoId, listUrl) = parseYtListSongId(mediaId) ?: return null
             ytItem(videoId)?.toMediaItem(groupTitle = null, listUrl = listUrl)
         }
-        mediaId.startsWith(LOCAL_SONG_PREFIX) -> {
-            val (containerId, rowId) = parseLocalSongId(mediaId) ?: return null
-            graph.mediaStore?.findItem(rowId)?.toMediaItem(containerId)
-        }
         else -> null
     }
 
@@ -267,80 +234,13 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
             id.startsWith(YT_LIST_SONG_PREFIX) -> parseYtListSongId(id)?.first
             id.startsWith(OWN_SONG_PREFIX) -> parseContextSongId(id, OWN_SONG_PREFIX)?.first
             else -> null
-        }
-        return when {
-            ytVideoId != null -> {
-                val videoId = ytVideoId
-                ytItem(videoId)?.toYtMedia() ?: PlayableItem.YtMedia(
-                    videoId = videoId,
-                    title = mediaItem.mediaMetadata.title?.toString(),
-                    artist = mediaItem.mediaMetadata.artist?.toString(),
-                    thumbnailUrl = mediaItem.mediaMetadata.artworkUri?.let(::artworkSourceOf),
-                )
-            }
-            id.startsWith(LOCAL_SONG_PREFIX) -> {
-                val (_, rowId) = parseLocalSongId(id) ?: return null
-                graph.mediaStore?.findItem(rowId)?.toLocalMedia()
-            }
-            else -> null
-        }
-    }
-
-    // ---- local ----
-
-    private suspend fun localPlaylists(): List<MediaItem> {
-        val store = graph.mediaStore ?: return emptyList()
-        val computed = listOf(
-            browsable(
-                LOCAL_LIST_PREFIX + LIST_RECENT,
-                getString(Res.string.playlist_recent_play),
-                art = CarTile.History.target,
-                group = getString(Res.string.library_tab_playlists),
-            ),
-            browsable(
-                LOCAL_LIST_PREFIX + LIST_TOP,
-                getString(Res.string.playlist_top_tracks),
-                art = CarTile.Playlist.target,
-                group = getString(Res.string.library_tab_playlists),
-            ),
+        } ?: return null
+        return ytItem(ytVideoId)?.toYtMedia() ?: PlayableItem.YtMedia(
+            videoId = ytVideoId,
+            title = mediaItem.mediaMetadata.title?.toString(),
+            artist = mediaItem.mediaMetadata.artist?.toString(),
+            thumbnailUrl = mediaItem.mediaMetadata.artworkUri?.let(::artworkSourceOf),
         )
-        val user = store.playlists().map { pl ->
-            browsable(LOCAL_LIST_PREFIX + pl.id, pl.name, art = CarTile.Playlist.target, group = getString(Res.string.library_tab_playlists))
-        }
-        return computed + user
-    }
-
-    private suspend fun localSongs(containerId: String): List<MediaStoreItem> {
-        val store = graph.mediaStore ?: return emptyList()
-        return when (val list = containerId.removePrefix(LOCAL_LIST_PREFIX)) {
-            LIB_SONGS -> store.allItems()
-            LIST_RECENT, LIST_TOP -> {
-                val history = graph.playHistory ?: return emptyList()
-                val codes = if (list == LIST_RECENT) history.localRecent() else history.localTopChart()
-                mediaItemsByPlayHistoryCodes(store.allItems(), codes)
-            }
-            else -> list.toLongOrNull()?.let { id -> store.playlistItemDetails(id).map { it.mediaItem } }.orEmpty()
-        }
-    }
-
-    private fun MediaStoreItem.toMediaItem(containerId: String): MediaItem {
-        val metadata = MediaMetadata.Builder()
-            .setTitle(title)
-            .setArtist(listOfNotNull(artist, album).joinToString(" · ").ifEmpty { null })
-            .setIsBrowsable(false)
-            .setIsPlayable(true)
-        metadata.setArtworkUri(artworkContentUri(context, localArtUrl(this)))
-        return MediaItem.Builder()
-            .setMediaId("$LOCAL_SONG_PREFIX$containerId/$id")
-            .setMediaMetadata(metadata.build())
-            .build()
-    }
-
-    /** "song:<containerId>/<rowId>" → containerId + rowId; the container is the play context. */
-    fun parseLocalSongId(mediaId: String): Pair<String, Long>? {
-        val body = mediaId.removePrefix(LOCAL_SONG_PREFIX)
-        val rowId = body.substringAfterLast('/').toLongOrNull() ?: return null
-        return body.substringBeforeLast('/') to rowId
     }
 
     /** "ytlistsong:<videoId>/<list app link>" → videoId + link; the list is the play context. */
@@ -462,10 +362,6 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
         const val TAB_YTMUSIC = "tab_ytmusic"
         const val TAB_RADIO = "tab_radio"
 
-        /** The files on this device, under YT Music. */
-        const val TAB_LIBRARY = "tab_library"
-        const val LIB_SONGS = "lib_songs"
-        const val LIB_PLAYLISTS = "lib_playlists"
         const val YTM_EXPLORE = "ytm_explore"
         const val YTM_NEW = "ytm_new"
 
@@ -496,15 +392,6 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
 
         /** Browsable engine playlist/album: `ytlist:<engine app link, verbatim>`. */
         const val YT_LIST_PREFIX = "ytlist:"
-
-        /** Playable local song: `song:<containerId>/<rowId>` — the container is the play context. */
-        const val LOCAL_SONG_PREFIX = "song:"
-
-        /** Browsable local list: `list:<playlistId | recent | top>`. */
-        const val LOCAL_LIST_PREFIX = "list:"
-
-        const val LIST_RECENT = "recent"
-        const val LIST_TOP = "top"
 
         private const val YT_CACHE_MAX = 1000
     }

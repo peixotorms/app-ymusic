@@ -455,14 +455,6 @@ class PlaybackService : MediaLibraryService() {
                     }
                 }
             }
-            id.startsWith(MediaBrowseTree.LOCAL_SONG_PREFIX) -> {
-                val (containerId, rowId) = tree.parseLocalSongId(id) ?: return
-                serviceScope.launch {
-                    val songs = tree.localContext(containerId)
-                    val index = songs.indexOfFirst { it.id == rowId }
-                    if (index >= 0) coordinator.playLocal(songs, index)
-                }
-            }
         }
     }
 

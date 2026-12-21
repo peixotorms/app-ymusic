@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Android Auto no longer lists Files on this device.** Downloaded songs are still under Downloads.
+
 ## 4.0.37
 
 ### 2026-12-21

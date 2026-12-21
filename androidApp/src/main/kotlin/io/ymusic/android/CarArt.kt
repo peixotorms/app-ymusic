@@ -18,7 +18,6 @@ import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.outlined.ChildCare
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.FileDownload
-import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.asAndroidPath
@@ -49,7 +48,6 @@ internal enum class CarTile(val icon: ImageVector) {
     New(Icons.Outlined.NewReleases),
     Downloads(Icons.Outlined.FileDownload),
     History(Icons.Default.History),
-    Files(Icons.Outlined.Folder),
     Songs(Icons.Default.MusicNote),
     ;
 
