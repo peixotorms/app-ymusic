@@ -639,7 +639,7 @@ private fun NowPlayingRating(coordinator: PlaybackCoordinator) {
     val item = coordinator.downloadable(queue.currentItem) ?: return
     val liked = own.store.likedIds(mode).collectAsStateWithLifecycle().value.contains(item.id)
     val inKids = own.store.kidsIds(mode).collectAsStateWithLifecycle().value.contains(item.id)
-    // The glyphs sit 39dp apart, center to center: the heart midway between the face and the menu dots, which are drawn 6dp to the left.
+    // Placed by eye between the face and the thin column of menu dots, which are drawn 6dp to the left.
     CompositionLocalProvider(LocalActionGlyphOffset provides 12.dp) {
         ToggleActionIcon(
             Icons.Outlined.ChildCare,
@@ -650,7 +650,7 @@ private fun NowPlayingRating(coordinator: PlaybackCoordinator) {
             onCheckedChange = { own.toggleKids(mode, item, confirmRemoval = true) },
         )
     }
-    CompositionLocalProvider(LocalActionGlyphOffset provides 3.dp) {
+    CompositionLocalProvider(LocalActionGlyphOffset provides 5.dp) {
         ToggleActionIcon(
             if (liked) Icons.Default.Favorite else Icons.Outlined.FavoriteBorder,
             stringResource(Res.string.video_details_like),

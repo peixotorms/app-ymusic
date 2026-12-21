@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Now Playing:** the heart sits better between the Kids and menu buttons.
+
 ## 4.0.38
 
 ### 2026-12-21
