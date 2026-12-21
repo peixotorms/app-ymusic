@@ -8,12 +8,14 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import io.ymusic.ui.NOW_PLAYING_ART_PX
 import io.ymusic.ui.artImageRequest
+import io.ymusic.ui.youtubeThumbUrl
 import kotlinx.coroutines.runBlocking
 import okio.ByteString
 import okio.ByteString.Companion.decodeHex
 import okio.ByteString.Companion.encodeUtf8
 import okio.ByteString.Companion.toByteString
 import okio.Path
+import okio.Path.Companion.toOkioPath
 import java.io.FileNotFoundException
 import java.security.MessageDigest
 import java.security.SecureRandom
@@ -29,7 +31,7 @@ import java.security.SecureRandom
  * (HMAC-SHA256, [artworkSignature]); a request whose signature doesn't verify 404s before anything
  * is fetched. Another app can relay a uri it saw (that's the point — the car host does exactly
  * that) but can never compose its own. The target must additionally pass [isAllowedArtworkTarget]
- * — our own `art://pic/<id>` or an https image on a YouTube cdn host — defense in depth should the
+ * — our own `art://pic/<id>`, a car folder picture or an https image on a YouTube cdn host — defense in depth should the
  * salt ever leak with a backup.
  *
  * The served file IS the shared app ImageLoader's scaled disk cache entry
@@ -70,7 +72,12 @@ class ArtworkProvider : ContentProvider() {
         val app = requireNotNull(context).applicationContext as YMusicApplication
         try {
             return runBlocking {
-                app.services.await().imageLoader.loadFile(artImageRequest(target, ARTWORK_MAX_PX, ARTWORK_MAX_PX))
+                val loader = app.services.await().imageLoader
+                val uri = Uri.parse(target)
+                if (uri.scheme != CAR_ART_SCHEME) return@runBlocking loader.loadFile(artImageRequest(target, ARTWORK_MAX_PX, ARTWORK_MAX_PX))
+                carArtFile(app, uri, app.rootLogger.fork("car-art")) { videoId ->
+                    loader.loadFile(artImageRequest(youtubeThumbUrl(videoId), ARTWORK_MAX_PX, ARTWORK_MAX_PX))?.toFile()
+                }.toOkioPath()
             } ?: throw FileNotFoundException("no scaled disk cache to serve artwork from")
         } catch (e: FileNotFoundException) {
             throw e
@@ -146,14 +153,16 @@ private fun artworkSalt(context: Context): ByteString {
 private val saltLock = Any()
 private const val SALT_KEY = "salt"
 
-/** True for targets the exported provider serves: our own `art://pic/<media-id>` uris, or https
- *  images on YouTube's cdns (video thumbs / music covers / channel avatars). Everything else —
+/** True for targets the exported provider serves: our own `art://pic/<media-id>` uris, the car's
+ *  folder pictures ([isCarArtTarget]), or https images on YouTube's cdns (video thumbs / music covers /
+ *  channel avatars). Everything else —
  *  arbitrary hosts, other schemes, other apps' content — is refused; an exported provider must
  *  not be an open image proxy. */
 internal fun isAllowedArtworkTarget(target: String): Boolean {
     val uri = Uri.parse(target)
     return when (uri.scheme) {
         "art" -> uri.authority == "pic" && uri.lastPathSegment?.toLongOrNull() != null
+        CAR_ART_SCHEME -> isCarArtTarget(uri)
         "https" -> {
             val host = uri.host ?: return false
             ALLOWED_IMAGE_HOSTS.any { host == it || host.endsWith(".$it") }

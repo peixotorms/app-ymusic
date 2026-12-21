@@ -121,8 +121,8 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
             )
             parentId == TAB_YTMUSIC -> musicChildren()
             parentId == TAB_LIBRARY -> listOf(
-                browsable(LIB_SONGS, getString(Res.string.library_tab_songs)),
-                browsable(LIB_PLAYLISTS, getString(Res.string.library_tab_playlists)),
+                browsable(LIB_SONGS, getString(Res.string.library_tab_songs), art = CarTile.Songs.target),
+                browsable(LIB_PLAYLISTS, getString(Res.string.library_tab_playlists), art = CarTile.Playlist.target),
             )
             parentId.startsWith(OWN_LIST_PREFIX) || parentId.startsWith(HISTORY_PREFIX) ->
                 ownVideos(parentId).also { lastOwn = parentId to it }.map { video ->
@@ -156,18 +156,28 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
     private suspend fun musicChildren(): List<MediaItem> = buildList {
         val listed = AppMode.Music
         add(shuffleItem(listed))
-        graph.ownLibrary?.lists(listed)?.filter { !it.hidden }?.forEach { list ->
-            add(browsable(OWN_LIST_PREFIX + list.id, ownListName(list), artUrl = list.thumbnailUrl.takeIf { list.kind == OwnListKind.Playlist }))
+        graph.ownLibrary?.let { store ->
+            store.lists(listed).filter { !it.hidden }.forEach { list ->
+                add(browsable(OWN_LIST_PREFIX + list.id, ownListName(list), art = ownListArt(list, store.items(list.id).map { it.videoId })))
+            }
         }
         if (!graph.offline.value.chosen) {
-            add(browsable(YTM_EXPLORE, getString(Res.string.ytmusic_tab_explore)))
-            add(browsable(YTM_NEW, getString(Res.string.mode_tab_new)))
+            add(browsable(YTM_EXPLORE, getString(Res.string.ytmusic_tab_explore), art = CarTile.Explore.target))
+            add(browsable(YTM_NEW, getString(Res.string.mode_tab_new), art = CarTile.New.target))
         }
-        add(browsable(DOWNLOADS_PREFIX + listed.key, getString(Res.string.mode_tab_downloads)))
-        add(browsable(HISTORY_PREFIX + listed.key, getString(Res.string.mode_tab_history)))
+        add(browsable(DOWNLOADS_PREFIX + listed.key, getString(Res.string.mode_tab_downloads), art = CarTile.Downloads.target))
+        add(browsable(HISTORY_PREFIX + listed.key, getString(Res.string.mode_tab_history), art = CarTile.History.target))
         if (graph.mediaStore != null) {
-            add(browsable(TAB_LIBRARY, getString(Res.string.own_files_on_device)))
+            add(browsable(TAB_LIBRARY, getString(Res.string.own_files_on_device), art = CarTile.Files.target))
         }
+    }
+
+    /** Four covers in a grid, the one cover of a shorter list, or the glyph of an empty one. */
+    private fun ownListArt(list: OwnList, videoIds: List<String>): String = when {
+        videoIds.isNotEmpty() -> carGridTarget(videoIds)
+        list.kind == OwnListKind.Liked -> CarTile.Liked.target
+        list.kind == OwnListKind.Kids -> CarTile.Kids.target
+        else -> CarTile.Playlist.target
     }
 
     private suspend fun ownListName(list: OwnList): String = when (list.kind) {
@@ -181,6 +191,7 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
         .setMediaMetadata(
             MediaMetadata.Builder()
                 .setTitle(getString(Res.string.cd_shuffle))
+                .setArtworkUri(artworkContentUri(context, CarTile.Shuffle.target))
                 .setIsBrowsable(false)
                 .setIsPlayable(true)
                 .build(),
@@ -283,16 +294,18 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
             browsable(
                 LOCAL_LIST_PREFIX + LIST_RECENT,
                 getString(Res.string.playlist_recent_play),
+                art = CarTile.History.target,
                 group = getString(Res.string.library_tab_playlists),
             ),
             browsable(
                 LOCAL_LIST_PREFIX + LIST_TOP,
                 getString(Res.string.playlist_top_tracks),
+                art = CarTile.Playlist.target,
                 group = getString(Res.string.library_tab_playlists),
             ),
         )
         val user = store.playlists().map { pl ->
-            browsable(LOCAL_LIST_PREFIX + pl.id, pl.name, group = getString(Res.string.library_tab_playlists))
+            browsable(LOCAL_LIST_PREFIX + pl.id, pl.name, art = CarTile.Playlist.target, group = getString(Res.string.library_tab_playlists))
         }
         return computed + user
     }
@@ -363,7 +376,7 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
                         YT_LIST_PREFIX + url,
                         item.title,
                         subtitle = item.subtitleLine1,
-                        artUrl = item.thumbs.lastOrNull()?.url,
+                        art = item.thumbs.lastOrNull()?.url ?: CarTile.Playlist.target,
                         group = group,
                         style = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM,
                     )
@@ -406,9 +419,9 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
         id: String,
         title: String,
         subtitle: String? = null,
-        artUrl: String? = null,
+        art: String? = null,
         group: String? = null,
-        style: Int? = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_CATEGORY_LIST_ITEM,
+        style: Int? = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_LIST_ITEM,
     ): MediaItem {
         val metadata = MediaMetadata.Builder()
             .setTitle(title)
@@ -416,7 +429,7 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
             .setIsBrowsable(true)
             .setIsPlayable(false)
             .setExtras(styleExtras(group, style))
-        artUrl?.let { metadata.setArtworkUri(artworkContentUri(context, it)) }
+        art?.let { metadata.setArtworkUri(artworkContentUri(context, it)) }
         return MediaItem.Builder()
             .setMediaId(id)
             .setMediaMetadata(metadata.build())
