@@ -391,7 +391,10 @@ class AppGraph(
         }
     }
 
-    /** Restores the saved quality, audio-only, volume, speed, pitch and EQ, and saves every later change. */
+    /**
+     * Restores the saved quality, audio-only, volume, speed, pitch and EQ, and saves every later change but the
+     * quality's, which [PlaybackCoordinator.pickVideoQuality] saves.
+     */
     private fun bindPlayerConfig(scope: CoroutineScope) {
         scope.launch {
             settings.flow(AppSettings.audioBufferAheadSeconds).collect { player.setAudioBufferAheadSeconds(it) }
@@ -410,10 +413,6 @@ class AppGraph(
                     player.setEqBands(eq.drop(2).take(10))
                     eq.getOrNull(12)?.let { player.setPreamp(it) }
                 }
-            }
-            launch {
-                player.config.map { it.preferVideoQuality.first }.distinctUntilChanged()
-                    .collect { settings.putString(PlaybackQualitySettingKey, it) }
             }
             launch {
                 combine(player.config.map { it.audioOnly }, pip.demotedToAudioOnly) { audioOnly, demoted ->

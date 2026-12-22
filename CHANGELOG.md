@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **YouTube:** the video quality you pick now stays for every later video, also after closing the app. A video
+  without that size plays in the next one under it, or else above it, and the one after goes back to your pick. It
+  went back to Auto with each video you opened, and Shorts replaced it with their own 480p.
+
 ## 4.0.39
 
 ### 2026-12-21

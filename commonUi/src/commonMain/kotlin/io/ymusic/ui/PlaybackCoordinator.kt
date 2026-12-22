@@ -345,8 +345,8 @@ class PlaybackCoordinator(
      * item, a different item or a queue replaced since all start again.
      *
      * A queue started on the app's own screen stays on that screen with the mini player shown, and starts in
-     * the mode's format: sound only in YT Music, the picture at automatic quality in YouTube, Shorts at
-     * [ShortsQuality]. The user changes either from Now Playing.
+     * the mode's format: sound only in YT Music, the picture in YouTube, at the quality the user last picked in Now
+     * Playing. Shorts start at [ShortsQuality], which is never saved as that pick.
      */
     private inline fun startOnce(request: QueueRequest, start: () -> Unit) {
         // A TV goes straight to the full-screen video, as TV apps do.
@@ -371,17 +371,24 @@ class PlaybackCoordinator(
         }
         if (onScreen) {
             val config = player.config.value
-            if (graph.modes.current.value == AppMode.Music) {
-                if (!config.audioOnly) player.setAudioOnly(true)
-            } else {
-                val quality = if (graph.modes.pendingUntracked) ShortsQuality else VideoQualityState.AUTO
-                if (config.audioOnly || config.preferVideoQuality.first != quality) player.selectVideoQuality(quality)
-            }
+            val audioOnly = graph.modes.current.value == AppMode.Music
+            val quality = if (graph.modes.pendingUntracked) ShortsQuality else savedVideoQuality()
+            if (config.preferVideoQuality.first != quality || (config.audioOnly && !audioOnly)) player.selectVideoQuality(quality)
+            if (audioOnly && !player.config.value.audioOnly) player.setAudioOnly(true)
         }
         start()
         lastRequest = request
         lastRequestQueueId = player.queue.value.queueId
     }
+
+    /** The user's pick in Now Playing: applies now and to every later video. Audio-only is no quality and leaves the saved one. */
+    fun pickVideoQuality(quality: String) {
+        if (quality != VideoQualityState.AUDIO_ONLY) scope.launch { graph.settings.putString(PlaybackQualitySettingKey, quality) }
+        player.selectVideoQuality(quality)
+    }
+
+    private fun savedVideoQuality(): String =
+        graph.settings.string(PlaybackQualitySettingKey, VideoQualityState.AUTO).value
 
     /** Queue [songs], in order, right after the current item. */
     fun queueLocalNext(songs: List<MediaStoreItem>) {

@@ -849,7 +849,7 @@ private fun PortraitNowPlaying(
                 PlayerArtwork(graph, coordinator, onFullscreen, Modifier.width(artWidth))
                 PlayerTrackInfo(coordinator)
                 Spacer(Modifier.weight(1f))
-                SeekBar(player, progress)
+                SeekBar(coordinator, progress)
                 TransportRow(coordinator, status.showsPause(), playBackground = if (status.showsPause()) DesignColors.Accent else DesignColors.InkStrong, playForeground = Color.Black, playSize = 76.dp, simple = true)
                 Spacer(Modifier.weight(1f))
             }
@@ -1057,7 +1057,7 @@ private fun LandscapeNowPlaying(
             }
             Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
                 PlayerTrackInfo(coordinator)
-                SeekBar(player, progress)
+                SeekBar(coordinator, progress)
                 TransportRow(coordinator, status.showsPause(), playBackground = if (status.showsPause()) DesignColors.Accent else DesignColors.InkStrong, playForeground = Color.Black, playSize = 72.dp, simple = true)
             }
         }
@@ -1261,7 +1261,7 @@ private fun BoxScope.VideoOnlyControls(
                     ink = OverlayInk,
                     outline = OverlayInk.copy(alpha = 0.6f),
                     scale = scale,
-                ) { player.selectVideoQuality(it) }
+                ) { coordinator.pickVideoQuality(it) }
                 Spacer(Modifier.width(DesignSpacing.Space4 * scale))
             }
             CaptionToggle(player, coordinator.graph.settings, offTint = OverlayInk, iconSize = iconSize, hitSize = hitSize)
@@ -1742,7 +1742,8 @@ internal fun BoxScope.PlaybackErrorText(
 }
 
 @Composable
-private fun PlayerQuality(player: Player) {
+private fun PlayerQuality(coordinator: PlaybackCoordinator) {
+    val player = coordinator.player
     val quality by player.videoQuality.collectAsState()
     val audioOnlyLabel = stringResource(Res.string.audio_only)
     val autoQualityLabel = stringResource(Res.string.video_quality_auto)
@@ -1758,7 +1759,7 @@ private fun PlayerQuality(player: Player) {
         quality.options.ifEmpty { VideoQualityState.LOCAL_BASE_OPTIONS }.map { it.quality to label(it.quality) },
         quality.preferredQuality,
         enabled = enabled,
-        onSelect = player::selectVideoQuality,
+        onSelect = coordinator::pickVideoQuality,
     )
 }
 
@@ -2266,7 +2267,8 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator, iconOffset: Dp = 0.
 }
 
 @Composable
-private fun SeekBar(player: io.ymusic.player.Player, progress: Progress, modifier: Modifier = Modifier) {
+private fun SeekBar(coordinator: PlaybackCoordinator, progress: Progress, modifier: Modifier = Modifier) {
+    val player = coordinator.player
     var scrubMs by remember { mutableStateOf<Long?>(null) }
     val labelProgress = scrubMs?.let { progress.copy(positionMs = it) } ?: progress
     Column(modifier.fillMaxWidth()) {
@@ -2276,7 +2278,7 @@ private fun SeekBar(player: io.ymusic.player.Player, progress: Progress, modifie
             Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(top = 4.dp), contentAlignment = Alignment.Center) {
                 val timeStyle = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.InkSecondary)
                 Text(labelProgress.progressLabel?.takeIf { it.isNotBlank() } ?: "00:00", style = timeStyle, modifier = Modifier.align(Alignment.CenterStart).a11ySilent())
-                Box(Modifier.align(Alignment.Center).fillMaxWidth(0.50f), contentAlignment = Alignment.Center) { PlayerQuality(player) }
+                Box(Modifier.align(Alignment.Center).fillMaxWidth(0.50f), contentAlignment = Alignment.Center) { PlayerQuality(coordinator) }
                 Box(Modifier.align(Alignment.CenterEnd)) { DurationLabel(player, progress, timeStyle) }
             }
         }
