@@ -358,7 +358,7 @@ internal class AndroidLocalPlayer(
             return
         }
         reconnects++
-        val refused = failure != null && failure.errorCode in REFUSED_STREAM_ERRORS
+        val refused = failure != null && failure.isRefusal()
         if ((refused && reconnects > STATION_REFUSALS) || silent.elapsedNow() > STATION_GIVE_UP) {
             val detail = failure?.let { "${it.errorCodeName}: ${it.message}" } ?: "stream ended"
             _status.update {

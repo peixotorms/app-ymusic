@@ -70,6 +70,7 @@
         android:allowBackup="true"
         android:largeHeap="true"
         android:requestLegacyExternalStorage="true"
+        android:networkSecurityConfig="@xml/${networkSecurity}"
         android:usesCleartextTraffic="${usesCleartextTraffic}"
         android:banner="@drawable/tv_banner"
         android:icon="@mipmap/ic_launcher"

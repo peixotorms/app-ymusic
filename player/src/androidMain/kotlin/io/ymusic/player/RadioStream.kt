@@ -8,6 +8,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.LoadControl
+import java.security.cert.CertificateException
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -27,7 +28,7 @@ internal val STATION_LONG_PAUSE = 5.seconds
 internal const val STATION_REFUSALS = 3
 
 /** The address answers, and not with a stream: waiting longer does not help. */
-internal val REFUSED_STREAM_ERRORS = setOf(
+private val REFUSED_STREAM_ERRORS = setOf(
     PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS,
     PlaybackException.ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE,
     PlaybackException.ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED,
@@ -35,6 +36,9 @@ internal val REFUSED_STREAM_ERRORS = setOf(
     PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED,
     PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED,
 )
+
+internal fun PlaybackException.isRefusal(): Boolean =
+    errorCode in REFUSED_STREAM_ERRORS || generateSequence<Throwable>(this) { it.cause }.any { it is CertificateException }
 
 /** A station has no length and nothing to seek to. */
 internal val StationProgress = Progress(seekable = false, isLive = true)
