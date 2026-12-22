@@ -789,7 +789,11 @@ internal fun OwnListScreen(coordinator: PlaybackCoordinator, session: OwnListSes
     LaunchedEffect(offline) { if (ready != null) session.feed.pager.reload() }
     val art = videos.firstOrNull()?.thumbs?.largestThumbUrl()
     val play: (startIndex: Int, shuffle: Boolean?) -> Unit = { startIndex, shuffle ->
-        if (offline) coordinator.playOffline(videos, startIndex, shuffle) else coordinator.playAll(videos, startIndex = startIndex, shuffle = shuffle)
+        if (offline) {
+            coordinator.playOffline(videos, startIndex, shuffle)
+        } else {
+            coordinator.playAll(videos, startIndex = startIndex, shuffle = shuffle, reported = list?.kind != OwnListKind.Kids)
+        }
     }
     val rowActions = remember(session, list?.kind, list?.canEdit) {
         if (list?.canEdit == false) return@remember null

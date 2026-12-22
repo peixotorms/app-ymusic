@@ -366,7 +366,9 @@ class AppGraph(
         bindPlayerCacheLimit(bindings)
         SponsorBlockCoordinator(this, bindings)
         bindings.launch {
-            player.watchNextSeen.collect { seen ->
+            player.watchNextSeen.filter { seen ->
+                player.queue.value.items.none { it is PlayableItem.YtMedia && it.videoId == seen.videoId && !it.reported }
+            }.collect { seen ->
                 // The Recommended feed's raw material; a failed hand-off must never disturb playback.
                 runSuspendCatching { engines.handleWebViewPlayNext(seen.videoId, seen.contentsJson) }
                     .onFailure { logger?.fork("watch-next-harvest")?.log(Logger.Level.WARN, "harvest hand-off failed", it) }

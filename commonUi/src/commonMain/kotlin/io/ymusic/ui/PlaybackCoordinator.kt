@@ -186,15 +186,22 @@ class PlaybackCoordinator(
     }
 
     /** Play [videos] as the queue (a playlist page), starting at [startIndex]; [source] loads the rest of
-     *  the list as the queue goes. [shuffle] null keeps the user's shuffle mode. */
-    fun playAll(videos: List<YtFeedItem>, startIndex: Int = 0, shuffle: Boolean? = null, source: QueueSource? = null) {
+     *  the list as the queue goes. [shuffle] null keeps the user's shuffle mode. [reported] false keeps the plays
+     *  from YouTube, so they do not shape its suggestions. */
+    fun playAll(
+        videos: List<YtFeedItem>,
+        startIndex: Int = 0,
+        shuffle: Boolean? = null,
+        source: QueueSource? = null,
+        reported: Boolean = true,
+    ) {
         val all = videos.filter { it.kind == YtFeedItem.KIND_VIDEO }
         if (all.isEmpty()) return
         val selected = startIndex.coerceIn(0, all.lastIndex)
         val offset = if (selected >= PlaylistQueueSource.LIMIT) minOf(selected, all.size - PlaylistQueueSource.LIMIT) else 0
-        val items = all.drop(offset).take(PlaylistQueueSource.LIMIT).map { it.toYtMedia() }
+        val items = all.drop(offset).take(PlaylistQueueSource.LIMIT).map { it.toYtMedia().copy(reported = reported) }
         val index = selected - offset
-        startOnce(queueRequest(QueueOrigin.Playlist, items, index, source?.let { "playlist" }, shuffle)) {
+        startOnce(queueRequest(QueueOrigin.Playlist, items, index, if (reported) source?.let { "playlist" } else "unreported", shuffle)) {
             player.setQueue(items, playIndex = index, shuffle = shuffle, source = source, origin = QueueOrigin.Playlist)
         }
     }

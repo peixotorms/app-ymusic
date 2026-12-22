@@ -12,6 +12,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -239,6 +240,7 @@ private fun encodeItems(items: List<PlayableItem>): String = buildJsonArray {
                         put("durationMs", item.durationMs)
                         put("live", item.live)
                     }
+                        put("reported", item.reported)
                 }
             },
         )
@@ -271,5 +273,6 @@ private fun decodeItems(json: String): List<PlayableItem> =
                 channelUrl = obj.stringOrNull("channelUrl"),
             )
             else -> error("Unknown play-again item type $type")
+                reported = (obj["reported"] as? JsonPrimitive)?.booleanOrNull != false,
         }
     }
