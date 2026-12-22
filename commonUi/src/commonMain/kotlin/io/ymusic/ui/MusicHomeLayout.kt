@@ -87,6 +87,19 @@ private fun mixRank(item: YtFeedItem): Int = when {
     else -> Regex("my mix ([0-9]+)").matchEntire(homeWords(item.title))?.groupValues?.get(1)?.toIntOrNull() ?: Int.MAX_VALUE
 }
 
+/** The mixes YouTube makes for the account, found among the home shelves; signed out there are none. */
+class MusicMixes(val discover: YtFeedItem?, val newReleases: YtFeedItem?, val supermix: YtFeedItem?, val styles: List<YtFeedItem>)
+
+fun musicMixes(sections: List<YtSection>): MusicMixes {
+    val playlists = sections.flatMap { it.items }.filter { it.kind == YtFeedItem.KIND_PLAYLIST && it.url != null }.distinctBy(::musicItemKey)
+    return MusicMixes(
+        discover = playlists.firstOrNull { homeWords(it.title) == "discover mix" },
+        newReleases = playlists.firstOrNull { freshRank(it) == 1 },
+        supermix = playlists.firstOrNull(::supermix),
+        styles = playlists.filter { !supermix(it) && mixRank(it) != Int.MAX_VALUE }.sortedBy(::mixRank),
+    )
+}
+
 /** Personalized items stay server-owned; unknown or renamed shelves retain their relative order. */
 fun musicHomeSections(sections: List<YtSection>, playlistsTitle: String): List<YtSection> {
     val groups = sections.groupBy(::homeGroup)
