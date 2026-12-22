@@ -40,7 +40,10 @@ Phones (smallest width below 600dp) use portrait for ordinary app screens. Table
 
 The app already exports `PlaybackService` as a Media3 library service and legacy media browser,
 with `automotive_app_desc.xml` declaring media support. It can initialize its session before an
-Activity opens; the browse tree supplies each mode's own lists, feeds, downloads, history and search.
+Activity opens. `MediaBrowseTree` supplies three tabs of tiles: Home (Liked, Kids, Continue when something was
+interrupted, the playlists, and More with Downloads and History), Explore (the account's mixes, played at a tap) and
+Radio (the sync server's stations by country). Search and voice requests look in the user's own songs, playlists and
+stations first, then YouTube Music, then YouTube. The car decides tile size, spacing and tab icon colour.
 
 For APKs installed outside Google Play, Android Auto may hide the app until **Unknown sources**
 is enabled in **Android Auto's own developer settings** (separate from Android's developer settings):

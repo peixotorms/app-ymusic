@@ -15,10 +15,11 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.outlined.Casino
 import androidx.compose.material.icons.outlined.ChildCare
-import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.FileDownload
-import androidx.compose.material.icons.outlined.NewReleases
+import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material.icons.outlined.Radio
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -44,8 +45,9 @@ internal enum class CarTile(val icon: ImageVector) {
     Liked(Icons.Default.Favorite),
     Kids(Icons.Outlined.ChildCare),
     Playlist(Icons.AutoMirrored.Filled.QueueMusic),
-    Explore(Icons.Outlined.Explore),
-    New(Icons.Outlined.NewReleases),
+    Surprise(Icons.Outlined.Casino),
+    Radio(Icons.Outlined.Radio),
+    More(Icons.Outlined.MoreHoriz),
     Downloads(Icons.Outlined.FileDownload),
     History(Icons.Default.History),
     Songs(Icons.Default.MusicNote),

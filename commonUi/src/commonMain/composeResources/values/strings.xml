@@ -813,6 +813,13 @@
     <string name="section_youtube">YouTube</string>
     <string name="section_jellyfin">Jellyfin</string>
     <string name="section_radio">Radio</string>
+    <string name="car_continue">Continue</string>
+    <string name="car_more">More</string>
+    <string name="car_your_library">In your library</string>
+    <string name="car_your_playlists">Your playlists</string>
+    <string name="car_your_mixes">Your mixes</string>
+    <string name="car_surprise_me">Surprise me</string>
+    <string name="car_new_from_artists">New from my artists</string>
     <string name="radio_no_server">Your radio stations come from your sync server. Connect it on the Account page.</string>
     <string name="radio_open_account">Open Account</string>
     <string name="radio_empty">No stations yet. Add them on the Radio page of your sync server.</string>

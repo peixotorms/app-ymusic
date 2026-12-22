@@ -112,9 +112,10 @@ fun artworkAuthority(context: Context): String = "${context.packageName}.artwork
 
 /** [url] (an https thumb or `art://` uri) wrapped as a signed content uri Android Auto can
  *  resolve — [ArtworkProvider] serves only uris carrying this install's [artworkSignature]. The
- *  picture served is [url] cut to a centered square, so the car's lists show pictures of one size. */
+ *  picture served is [url] cut to a centered square, so the car's lists show pictures of one size; a
+ *  station's logo is square as the sync server keeps it. */
 fun artworkContentUri(context: Context, url: String): Uri {
-    val target = carSquareTarget(url)
+    val target = if (isStationLogo(Uri.parse(url))) url else carSquareTarget(url)
     return Uri.Builder()
         .scheme("content")
         .authority(artworkAuthority(context))
@@ -158,8 +159,14 @@ private fun artworkSalt(context: Context): ByteString {
 private val saltLock = Any()
 private const val SALT_KEY = "salt"
 
+/** A station's logo on the sync server, whose address is the user's own. */
+private fun isStationLogo(uri: Uri): Boolean =
+    (uri.scheme == "https" || uri.scheme == "http") && uri.path?.let(STATION_LOGO_PATH::matches) == true
+
+private val STATION_LOGO_PATH = Regex(".*/radio/logos/[A-Za-z0-9_-]+")
+
 /** True for targets the exported provider serves: our own `art://pic/<media-id>` uris, the car's
- *  folder pictures ([isCarArtTarget]), or https images on YouTube's cdns (video thumbs / music covers /
+ *  folder pictures ([isCarArtTarget]), a radio station's logo, or https images on YouTube's cdns (video thumbs / music covers /
  *  channel avatars). Everything else —
  *  arbitrary hosts, other schemes, other apps' content — is refused; an exported provider must
  *  not be an open image proxy. */
@@ -168,9 +175,10 @@ internal fun isAllowedArtworkTarget(target: String): Boolean {
     return when (uri.scheme) {
         "art" -> uri.authority == "pic" && uri.lastPathSegment?.toLongOrNull() != null
         CAR_ART_SCHEME -> isCarArtTarget(uri)
+        "http" -> isStationLogo(uri)
         "https" -> {
             val host = uri.host ?: return false
-            ALLOWED_IMAGE_HOSTS.any { host == it || host.endsWith(".$it") }
+            isStationLogo(uri) || ALLOWED_IMAGE_HOSTS.any { host == it || host.endsWith(".$it") }
         }
         else -> false
     }
@@ -182,4 +190,4 @@ internal const val ARTWORK_SIG_PARAM = "sig"
 /** Session/notification/Auto artwork target size, shared with Now Playing; the loader never upscales. */
 internal const val ARTWORK_MAX_PX = NOW_PLAYING_ART_PX
 
-private val ALLOWED_IMAGE_HOSTS = listOf("ytimg.com", "ggpht.com", "googleusercontent.com")
+private val ALLOWED_IMAGE_HOSTS = listOf("ytimg.com", "ggpht.com", "googleusercontent.com", "gstatic.com")

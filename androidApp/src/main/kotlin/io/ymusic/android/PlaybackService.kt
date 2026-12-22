@@ -45,17 +45,24 @@ import io.ymusic.player.PlayableItem
 import io.ymusic.player.PlaybackState
 import io.ymusic.player.Player
 import io.ymusic.player.PlayerError
+import io.ymusic.player.QueueState
 import io.ymusic.player.isEnded
 import io.ymusic.player.isPlaying
+import io.ymusic.player.isStation
 import io.ymusic.player.media3.Media3PlayerAdapter
 import io.ymusic.ui.AppGraph
 import io.ymusic.ui.AppMode
 import io.ymusic.ui.ModeTracker
 import io.ymusic.ui.OfflineState
 import io.ymusic.ui.SearchFocus
+import io.ymusic.ui.artistText
 import io.ymusic.ui.ownlibrary.OwnLibraryStore
 import io.ymusic.ui.ownlibrary.toOwnItem
 import io.ymusic.ui.playFromSearch
+import io.ymusic.ui.playMix
+import io.ymusic.ui.playNewReleases
+import io.ymusic.ui.playOwnList
+import io.ymusic.ui.playSurprise
 import io.ymusic.ui.playerErrorMessage
 import io.ymusic.ui.playhistory.PlayAgainStore
 import io.ymusic.ui.resources.Res
@@ -85,6 +92,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -196,12 +204,15 @@ class PlaybackService : MediaLibraryService() {
         playAgain = graph.playHistory?.playAgain
         val adapter = Media3PlayerAdapter(
             player,
-            describe = { item -> item.toMediaMetadata(this) },
+            describe = { item ->
+                val current = player.queue.value.currentItem
+                item.toMediaMetadata(this, if (item == current) artistText(item, player.status.value) else item.displaySubtitle)
+            },
             logger = log,
             applyMediaItems = { _, items, startIndex, _ -> applyBrowseItems(items, startIndex) },
             insertMediaItems = { target, index, items -> insertBrowseItems(target, index, items) },
             errorMessage = { error -> errorText?.takeIf { it.first === error }?.second },
-            extraInvalidations = errorTextChanged,
+            extraInvalidations = merge(errorTextChanged, player.status.map { it.streamTitle }.distinctUntilChanged().map { }),
         )
         bitmapLoader.delegate = graph.imageLoader?.let {
             ImageLoaderBitmapLoader(
@@ -229,17 +240,22 @@ class PlaybackService : MediaLibraryService() {
         }
         serviceScope.launch {
             combine(player.status, player.queue, membership) { status, queue, _ ->
-                customButtons(queue.shuffle, queue.loopMode, isPlaying(status, queue), ownMembership(queue))
+                customButtons(queue, isPlaying(status, queue), ownMembership(queue))
             }.distinctUntilChanged().collect { buttons ->
                 session?.setMediaButtonPreferences(buttons)
             }
         }
         serviceScope.launch {
             combine(player.status, player.queue) { status, queue ->
-                isPlaying(status, queue) to queue.currentItem
+                Triple(isPlaying(status, queue), queue.currentItem, status.streamTitle)
             }.distinctUntilChanged().collect { updateNotification() }
         }
         holdLocksWhilePlaying(player)
+        serviceScope.launch {
+            graph.radio.drop(1).collect { countries ->
+                session?.notifyChildrenChanged(MediaBrowseTree.TAB_RADIO, countries.sumOf { it.stations.size }, null)
+            }
+        }
         ready.complete(Unit)
         readyFuture.set(Unit)
     }
@@ -262,7 +278,9 @@ class PlaybackService : MediaLibraryService() {
         return OwnMembership(video.id, video.id in store.likedIds(mode).value, video.id in store.kidsIds(mode).value)
     }
 
-    private suspend fun customButtons(shuffle: Boolean, loop: LoopMode, playing: Boolean, own: OwnMembership?): ImmutableList<CommandButton> {
+    private suspend fun customButtons(queue: QueueState, playing: Boolean, own: OwnMembership?): ImmutableList<CommandButton> {
+        val shuffle = queue.shuffle
+        val station = queue.currentItem.isStation
         val buttons = ImmutableList.builder<CommandButton>()
         val extras = own?.let { Bundle().apply { putString(RATING_VIDEO_ID, it.videoId) } }
         if (own != null && extras != null) {
@@ -296,10 +314,13 @@ class PlaybackService : MediaLibraryService() {
                 .setDisplayName(getString(R.string.notification_close))
                 .setSessionCommand(COMMAND_CLOSE)
                 .build()
-            buttons.add(shuffleButton).add(closeButton)
+            if (!station) buttons.add(shuffleButton)
+            buttons.add(closeButton)
             kidsButton?.let(buttons::add)
             return buttons.build()
         }
+        if (station) return buttons.build()
+        val loop = queue.loopMode
         buttons.add(
             shuffleButton,
             CommandButton.Builder(
@@ -336,19 +357,19 @@ class PlaybackService : MediaLibraryService() {
         }
     }
 
-    /** Play, or with an empty queue (fresh process) resume the newest "Play again" session. */
+    /** Play, or with an empty queue (fresh process) go on with the newest "Play again" session from where it
+     *  stopped; with none, the liked music in a random order. */
     private suspend fun playOrResume() {
         val player = this.player ?: return
         if (player.queue.value.currentItem != null) return player.play()
-        val last = try {
-            playAgain?.sessions()?.firstOrNull()
-        } catch (c: CancellationException) {
-            throw c
-        } catch (e: Exception) {
-            log?.captureUnlessEnvironmental(e, "play-again session failed to load for resume")
-            null
-        } ?: return
-        coordinator?.playAgain(last)
+        val coordinator = this.coordinator ?: return
+        val resumed = runSuspendCatching { playAgain?.sessions()?.firstOrNull()?.let { coordinator.playAgain(it, whereItStopped = true) } }
+            .onFailure { log?.captureUnlessEnvironmental(it, "play-again session failed to load for resume") }
+            .getOrNull() == true
+        if (resumed) return
+        modes?.pendingOverride = AppMode.Music
+        runSuspendCatching { coordinator.shuffle(AppMode.Music, offline = graphOffline()) }
+            .onFailure { log?.captureUnlessEnvironmental(it, "shuffle failed with nothing to resume") }
     }
 
     private suspend fun onWidgetCommand(action: String) {
@@ -408,37 +429,36 @@ class PlaybackService : MediaLibraryService() {
                     }
                 }
             }
-            id.startsWith(MediaBrowseTree.SHUFFLE_PREFIX) -> {
-                val mode = AppMode.of(id.removePrefix(MediaBrowseTree.SHUFFLE_PREFIX)) ?: return
-                modes?.pendingOverride = mode
-                serviceScope.launch {
-                    try {
-                        coordinator.shuffle(mode, offline = graphOffline())
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        log?.fork("auto-shuffle")?.captureError(e, "shuffle failed")
-                    }
-                    if (player?.queue?.value?.currentItem == null) updateNotification()
+            id == MediaBrowseTree.CONTINUE -> resumeWhenReady()
+            id.startsWith(MediaBrowseTree.STATION_PREFIX) -> tree.station(id)?.let(coordinator::playStation)
+            id.startsWith(MediaBrowseTree.MIX_PREFIX) -> start("auto-mix") {
+                when (id) {
+                    MediaBrowseTree.MIX_SURPRISE -> coordinator.playSurprise(tree.mixes())
+                    MediaBrowseTree.MIX_NEW -> coordinator.playNewReleases(tree.mixes())
+                    else -> coordinator.playMix(id.removePrefix(MediaBrowseTree.MIX_PREFIX))
                 }
+            }
+            id.startsWith(MediaBrowseTree.OWN_SHUFFLE_PREFIX) -> start("auto-own-shuffle") {
+                val containerId = id.removePrefix(MediaBrowseTree.OWN_SHUFFLE_PREFIX)
+                coordinator.playOwnList(containerId.removePrefix(MediaBrowseTree.OWN_LIST_PREFIX), shuffle = true)
             }
             id.startsWith(MediaBrowseTree.OWN_SONG_PREFIX) -> {
                 val (videoId, containerId) = tree.parseContextSongId(id, MediaBrowseTree.OWN_SONG_PREFIX) ?: return
                 serviceScope.launch {
-                    val videos = try {
-                        tree.ownContext(containerId)
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        log?.fork("auto-own-list", mapOf("videoId" to videoId))?.log(Logger.Level.WARN, "own list load failed, playing the video alone", e)
-                        emptyList()
-                    }
-                    val index = videos.indexOfFirst { it.id == videoId }
-                    when {
-                        index < 0 -> coordinator.playNow(browsedVideo(tree, videoId, chosen))
-                        offlineChosen() -> coordinator.playOffline(videos, index)
-                        else -> coordinator.playAll(videos, startIndex = index)
-                    }
+                    val played = runSuspendCatching {
+                        if (containerId.startsWith(MediaBrowseTree.OWN_LIST_PREFIX)) {
+                            coordinator.playOwnList(containerId.removePrefix(MediaBrowseTree.OWN_LIST_PREFIX), startVideoId = videoId)
+                        } else {
+                            val videos = tree.ownContext(containerId)
+                            val index = videos.indexOfFirst { it.id == videoId }
+                            if (index >= 0 && offlineChosen()) coordinator.playOffline(videos, index, shuffle = false)
+                            if (index >= 0 && !offlineChosen()) coordinator.playAll(videos, startIndex = index, shuffle = false)
+                            index >= 0
+                        }
+                    }.onFailure {
+                        log?.fork("auto-own-list", mapOf("videoId" to videoId))?.log(Logger.Level.WARN, "own list load failed, playing the video alone", it)
+                    }.getOrDefault(false)
+                    if (!played) coordinator.playNow(browsedVideo(tree, videoId, chosen))
                 }
             }
             id.startsWith(MediaBrowseTree.DOWNLOAD_SONG_PREFIX) -> {
@@ -458,10 +478,22 @@ class PlaybackService : MediaLibraryService() {
         }
     }
 
+    /** Runs what a car tile starts; [name] is its log. */
+    private fun start(name: String, play: suspend () -> Boolean) {
+        serviceScope.launch {
+            val startLog = log?.fork(name)
+            runSuspendCatching { play() }
+                .onSuccess { if (!it) startLog?.log(Logger.Level.WARN, "nothing to play") }
+                .onFailure { startLog?.captureUnlessEnvironmental(it, "playback did not start") }
+            // Nothing to play: no (playing × item) transition will demote the start's foreground.
+            if (player?.queue?.value?.currentItem == null) updateNotification()
+        }
+    }
+
     /** Gemini / Assistant "play [query] on YMusic" (Auto's play-from-search or [VoiceSearchActivity]);
-     *  a blank query ("play YMusic") resumes the last session. */
+     *  a query that names nothing ("play YMusic", "play music") resumes the last session. */
     private fun playFromVoice(query: String?, extras: Bundle?) {
-        if (query.isNullOrBlank()) return resumeWhenReady()
+        if (query.isNullOrBlank() || query.trim().lowercase() in ANY_MUSIC) return resumeWhenReady()
         serviceScope.launch {
             ready.await()
             val coordinator = coordinator ?: return@launch
@@ -899,7 +931,7 @@ class PlaybackService : MediaLibraryService() {
         val subText: String?
         when (item) {
             is PlayableItem.LocalMedia -> {
-                contentText = item.artist ?: item.album
+                contentText = player?.status?.value?.streamTitle ?: item.artist ?: item.album
                 subText = item.album.takeIf { item.artist != null }
             }
             else -> {
@@ -1052,7 +1084,7 @@ class PlaybackService : MediaLibraryService() {
                 // pure-local playback keeps just the partial wake lock (legacy useWifi gating).
                 // The play intent outlives a failed load and the queue's end, where nothing plays.
                 val active = isPlaying(status, queue) && status.state !is PlaybackState.Error && !status.state.isEnded()
-                active to queue.items.any { it is PlayableItem.YtMedia }
+                active to queue.items.any { it is PlayableItem.YtMedia || it.live }
             }.distinctUntilChanged().collectLatest { (playing, online) ->
                 if (playing) {
                     @Suppress("WakelockTimeout")
@@ -1091,6 +1123,9 @@ class PlaybackService : MediaLibraryService() {
         val COMMAND_KIDS = SessionCommand("io.ymusic.android.playback.KIDS", Bundle.EMPTY)
         const val RATING_VIDEO_ID = "io.ymusic.android.playback.VIDEO_ID"
         const val DISMISS_REQUEST_CODE = 100
+
+        /** Voice requests for music and no more. */
+        val ANY_MUSIC = setOf("music", "some music", "a song", "songs", "something")
         const val LOCK_RELEASE_GRACE_MS = 60_000L
         const val HEADSET_CLICK_WINDOW_MS = 300L
 
@@ -1111,10 +1146,10 @@ class PlaybackService : MediaLibraryService() {
 /** Session/notification metadata for a queue item — items are self-describing. The artworkUri is
  *  published in [artworkContentUri]-wrapped form: Android Auto resolves queue icons only from
  *  local content uris (via [ArtworkProvider]); in-process, [ImageLoaderBitmapLoader] unwraps it. */
-private fun PlayableItem.toMediaMetadata(context: android.content.Context): MediaMetadata {
+private fun PlayableItem.toMediaMetadata(context: android.content.Context, subtitle: String?): MediaMetadata {
     val builder = MediaMetadata.Builder()
         .setTitle(displayTitle)
-        .setArtist(displaySubtitle)
+        .setArtist(subtitle)
     // A YouTube item exposes the stable mqdefault url derived from its video id — feed thumb
     // urls carry rotating signature params and expire inside long-lived session uris. Local
     // items already carry the stable art://pic/<id>.
