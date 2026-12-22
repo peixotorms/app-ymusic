@@ -246,6 +246,26 @@ function flexTexts(r: Record<string, unknown>): string[] {
   return out;
 }
 
+/**
+ * A song row's length. Playlists and albums keep it in a column of its own (`fixedColumns`, live
+ * 2026-12-22); search puts it last in the artist line ("Queen • A Night At The Opera • 5:55"), which
+ * then loses it, since the app shows an item's length by itself.
+ */
+function setRowDuration(item: WireFeedItem, r: Record<string, unknown>): void {
+  const fixed = textOf(
+    get(r, "fixedColumns", 0, "musicResponsiveListItemFixedColumnRenderer", "text"),
+  );
+  if (fixed !== undefined && /\d/.test(fixed)) {
+    setDurationBadge(item, fixed);
+    return;
+  }
+  const line = item["subtitleLine1"];
+  const tail = line === undefined ? null : /^(.*?)\s*•\s*(\d+(?::\d{2}){1,2})$/.exec(line);
+  if (tail === null) return;
+  item["subtitleLine1"] = tail[1]!;
+  setDurationBadge(item, tail[2]);
+}
+
 /** The browse endpoint carried by a flexColumn run (an artist/album name that links out). */
 function flexColumnBrowse(r: Record<string, unknown>, col: number): unknown {
   return get(
@@ -291,6 +311,7 @@ function responsiveItem(r: Record<string, unknown>): WireFeedItem | null {
     if (thumbs !== undefined) item["thumbs"] = thumbs;
     if (texts[1] !== undefined) item["subtitleLine1"] = texts[1];
     if (texts[2] !== undefined) item["subtitleLine2"] = texts[2];
+    setRowDuration(item, r);
     const cols = r["flexColumns"];
     if (Array.isArray(cols)) {
       for (let col = 1; col < cols.length; col++) {

@@ -156,7 +156,7 @@ class LibraryImporter(private val graph: AppGraph, private val store: OwnLibrary
         const val MIN_INTERVAL_MS = 60 * 60 * 1000L
 
         /** Raised when the way imports are stored changes, so the next start reads everything again at once. */
-        private const val IMPORT_FORMAT = "2"
+        private const val IMPORT_FORMAT = "3"
 
         /** A pull-down asks for an import now; this keeps repeated pulls from re-reading YouTube each time. */
         const val PULL_DOWN_MIN_AGE_MS = 2 * 60 * 1000L

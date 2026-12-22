@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.0.43
+
+### 2026-12-22
+
+Song lengths. A fork-only release: upstream is still at 4.0.29.
+
+- **Fixed:** songs in YT Music's playlists and albums had no time beside them: it stands in a column the app did not
+  read. Your lists are read again once after the update.
+- **Changed:** YT Music's song search shows the time on the cover, as for videos, instead of at the end of the artist line.
+
 ## 4.0.42
 
 ### 2026-12-22
