@@ -157,7 +157,7 @@ enum class AppSection(
     YtMusic("ytmusic", Res.string.section_yt_music, Icons.Default.PlayCircleOutline, 0, AppMode.Music),
     YouTube("discover", Res.string.section_youtube, Icons.Outlined.OndemandVideo, 0, AppMode.Video),
     Jellyfin("jellyfin", Res.string.section_jellyfin, Icons.Outlined.Dns, 0, available = false),
-    Radio("radio", Res.string.section_radio, Icons.Outlined.Radio, 0, available = false),
+    Radio("radio", Res.string.section_radio, Icons.Outlined.Radio, 0),
     Account("account", Res.string.section_account, Icons.Outlined.Person, 1),
     Settings("settings", Res.string.section_settings, Icons.Outlined.Settings, 1),
     Catalogue("catalogue", Res.string.section_catalogue, Icons.Outlined.Palette, 1),
@@ -199,8 +199,8 @@ private val QueueActions = setOf(LinkAction.QUEUE_NEXT, LinkAction.QUEUE_LAST)
 
 private val DownloadActions = setOf(LinkAction.DOWNLOAD, LinkAction.DOWNLOAD_M4A, LinkAction.DOWNLOAD_MP3)
 
-/** The sections a restart resumes: the modes. Anything else resumes the last mode. */
-private val ResumableSections = setOf(AppSection.YtMusic, AppSection.YouTube)
+/** The sections a restart resumes: the modes and Radio. Anything else resumes the last mode. */
+private val ResumableSections = setOf(AppSection.YtMusic, AppSection.YouTube, AppSection.Radio)
 
 /** A fresh launch opens YT Music; saveable state still preserves an activity recreation. */
 @Composable
@@ -1366,6 +1366,12 @@ private fun AppRoot(
                                                     },
                                                 )
                                                 AppSection.Library -> LibraryScreen(graph, coordinator)
+                                                AppSection.Radio -> RadioScreen(
+                                                    graph,
+                                                    coordinator,
+                                                    onOpenAccount = { openSection(AppSection.Account) },
+                                                    onOpenDownloads = { openModeTab(ModeTab.Downloads) },
+                                                )
                                                 AppSection.Account -> AccountScreen(
                                                     graph,
                                                     signedIn = signedIn,

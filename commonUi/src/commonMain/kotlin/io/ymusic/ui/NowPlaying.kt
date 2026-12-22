@@ -174,6 +174,7 @@ import io.ymusic.player.VideoQualityOption
 import io.ymusic.player.VideoQualityState
 import io.ymusic.player.isEnded
 import io.ymusic.player.isPlaying
+import io.ymusic.player.isStation
 import io.ymusic.settings.AppSettings
 import io.ymusic.settings.SettingsStore
 import io.ymusic.settings.flow
@@ -244,6 +245,7 @@ import io.ymusic.ui.resources.queue_load_failed
 import io.ymusic.ui.resources.queue_load_more
 import io.ymusic.ui.resources.queue_loading_more
 import io.ymusic.ui.resources.queue_next
+import io.ymusic.ui.resources.radio_silent
 import io.ymusic.ui.resources.remove_from_queue
 import io.ymusic.ui.resources.retry
 import io.ymusic.ui.resources.rotation_free
@@ -738,9 +740,10 @@ private fun FocusCatcher(content: @Composable () -> Unit) {
 
 private const val ENTRY_FOCUS_FRAMES = 10
 
-/** The item's artist, or for a YouTube video queued without one, the channel its player response names. */
-internal fun artistText(current: PlayableItem?, status: PlaybackStatus): String? =
-    current?.displaySubtitle ?: currentDetails(current as? PlayableItem.YtMedia, status)?.channelTitle
+/** The item's artist, or for a YouTube video queued without one, the channel its player response names; for a radio
+ *  station, the song it says is on, else its country. */
+fun artistText(current: PlayableItem?, status: PlaybackStatus): String? =
+    status.streamTitle?.takeIf { current.isStation } ?: current?.displaySubtitle ?: currentDetails(current as? PlayableItem.YtMedia, status)?.channelTitle
 
 private fun currentDetails(video: PlayableItem.YtMedia?, status: PlaybackStatus) =
     status.details?.takeIf { video != null && it.videoId == video.videoId }
@@ -892,7 +895,7 @@ private fun PlayerFooter(coordinator: PlaybackCoordinator, onQueue: () -> Unit) 
         ActionIcon(Icons.Outlined.Home, stringResource(Res.string.tab_home), hitSize = 48.dp, tint = DesignColors.Ink, onClick = navigation.home)
         ActionIcon(Icons.Outlined.Search, stringResource(Res.string.cd_search), hitSize = 48.dp, tint = DesignColors.Ink, onClick = navigation.search)
         ActionIcon(Icons.AutoMirrored.Outlined.QueueMusic, stringResource(Res.string.up_next), hitSize = 48.dp, tint = DesignColors.Ink, onClick = onQueue)
-        if (mode == AppMode.Video) {
+        if (mode == AppMode.Video && !queue.currentItem.isStation) {
             var detailsOpen by remember(videoId) { mutableStateOf(false) }
             ActionIcon(
                 Icons.Outlined.Info,
@@ -940,6 +943,7 @@ private fun QueueFooter(coordinator: PlaybackCoordinator, onPlayer: () -> Unit) 
                 onPlayer()
             },
         )
+        if (queue.currentItem.isStation) return@PlayerBar
         RepeatButton(player)
         ActionIcon(
             Icons.Default.Shuffle,
@@ -1655,6 +1659,7 @@ internal fun playerErrorText(error: io.ymusic.player.PlayerError): UiText = when
     error.code == io.ymusic.player.PlayerError.FOLDER_ACCESS_LOST -> UiText.Resource(Res.string.playback_folder_access_lost)
     error.code == io.ymusic.player.PlayerError.PLAYBACK_UNAVAILABLE -> UiText.Resource(Res.string.media_engine_unavailable)
     error.code == io.ymusic.player.PlayerError.VIDEO_DECODER_FAILED -> UiText.Resource(Res.string.playback_video_unsupported)
+    error.code == io.ymusic.player.PlayerError.STATION_SILENT -> UiText.Resource(Res.string.radio_silent)
     error.code == io.ymusic.player.PlayerError.PO_TOKEN_REJECTED -> UiText.Resource(Res.string.playback_botguard_failed)
     else -> error.userMessage?.let(UiText::Plain) ?: when (error.playability()) {
         Playability.SignInRequired -> UiText.Resource(Res.string.playback_sign_in_required)
@@ -2185,13 +2190,15 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator, iconOffset: Dp = 0.
                 }
             }
             if (video != null || shareId != null) MoreMenuDivider()
-            MoreMenuItem(
-                Icons.Outlined.Speed,
-                stringResource(Res.string.menu_speed_pitch),
-                value = "${trimFloat(config.speed)}×",
-            ) {
-                playbackOpen = true
-                open = false
+            if (!current.isStation) {
+                MoreMenuItem(
+                    Icons.Outlined.Speed,
+                    stringResource(Res.string.menu_speed_pitch),
+                    value = "${trimFloat(config.speed)}×",
+                ) {
+                    playbackOpen = true
+                    open = false
+                }
             }
             MoreMenuItem(
                 Icons.Outlined.Equalizer,
@@ -2271,6 +2278,12 @@ private fun SeekBar(coordinator: PlaybackCoordinator, progress: Progress, modifi
     val player = coordinator.player
     var scrubMs by remember { mutableStateOf<Long?>(null) }
     val labelProgress = scrubMs?.let { progress.copy(positionMs = it) } ?: progress
+    if (player.queue.collectAsStateWithLifecycle().value.currentItem.isStation) {
+        Box(modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) {
+            DurationLabel(player, progress, TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.InkSecondary))
+        }
+        return
+    }
     Column(modifier.fillMaxWidth()) {
         val status by player.status.collectAsState()
         SeekSlider(player, progress, trackColor = DesignColors.OutlineSoft, onScrubMs = { scrubMs = it }, wave = true, playing = status.state.isPlaying())
@@ -2406,6 +2419,7 @@ private fun TransportButtons(
     val iconSize = ((if (simple) 32.dp else 24.dp) * scale).evenPx()
     val hitSize = (48.dp * scale).evenPx()
     val circle = playSize.evenPx()
+    val station = player.queue.collectAsStateWithLifecycle().value.currentItem.isStation
     Row(
         // SpaceEvenly inside a capped width: the gaps grow with the window (≈ the mockup's 26dp
         // at phone width) up to the cap, instead of a fixed cluster.
@@ -2416,7 +2430,8 @@ private fun TransportButtons(
         horizontalArrangement = if (simple) Arrangement.SpaceBetween else Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (simple) RepeatButton(player)
+        if (simple && !station) RepeatButton(player)
+        if (simple && station) Spacer(Modifier.size(48.dp))
         if (!simple) ActionIcon(
             Icons.Default.FastRewind,
             stringResource(Res.string.cd_rewind10),
@@ -2455,7 +2470,8 @@ private fun TransportButtons(
             tint = iconTint,
             onClick = { player.skipNext() },
         )
-        if (simple) ShuffleButton(player)
+        if (simple && !station) ShuffleButton(player)
+        if (simple && station) Spacer(Modifier.size(48.dp))
         if (!simple) ActionIcon(
             Icons.Default.FastForward,
             stringResource(Res.string.cd_forward10),

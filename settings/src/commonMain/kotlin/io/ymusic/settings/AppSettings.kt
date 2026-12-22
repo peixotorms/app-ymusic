@@ -119,6 +119,10 @@ object AppSettings {
     /** "1" once the library was read whole since Liked and Kids keep an order of their own; until then the next sync reads it all. */
     val syncItemOrder = StringSetting("sync.itemOrder", "")
 
+    /** The sync server's radio stations as it last sent them, and the revision they are at; blank = never. */
+    val radioStations = StringSetting("radio.stations", "")
+    val radioRevision = StringSetting("radio.revision", "")
+
     /** Names this install to the sync server, which numbers each device's changes. */
     val syncDeviceId = StringSetting("sync.deviceId", "")
 

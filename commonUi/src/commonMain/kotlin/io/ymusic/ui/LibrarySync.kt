@@ -76,7 +76,8 @@ class SyncException(val failure: SyncFailure, cause: Throwable? = null) : Except
 /**
  * Keeps the own library in step with the sync server named on the Account screen. The server holds the
  * library; the local copy is what the app shows offline and where a change waits until it is sent.
- * A run sends every queued change, then takes each list the server changed since the last run.
+ * A run sends every queued change, then takes each list the server changed since the last run, and the radio
+ * stations when they changed.
  */
 @OptIn(ExperimentalTime::class, ExperimentalUuidApi::class)
 class LibrarySync(
@@ -236,9 +237,17 @@ class LibrarySync(
                 settings.put(AppSettings.syncRevision, revision.toString())
                 settings.put(AppSettings.syncItemOrder, "1")
                 settings.put(AppSettings.lastSyncAt, Clock.System.now().toEpochMilliseconds().toString())
+                library.long("radio")?.let { takeRadio(server, it.toString()) }
                 return
             }
         }
+    }
+
+    /** Takes the radio stations again when the server's are at another [revision] than the saved ones. */
+    private suspend fun takeRadio(server: Server, revision: String) {
+        if (settings.flow(AppSettings.radioRevision).value == revision) return
+        settings.put(AppSettings.radioStations, send(server.request(server.url("v1", "radio")).get().build()))
+        settings.put(AppSettings.radioRevision, revision)
     }
 
     /** Points the local library at [account]: the first link sends it up, another account replaces it. */
@@ -258,6 +267,7 @@ class LibrarySync(
             store.linked = true
         }
         settings.put(AppSettings.syncRevision, "")
+        settings.put(AppSettings.radioRevision, "")
         settings.put(AppSettings.syncAccount, account)
     }
 

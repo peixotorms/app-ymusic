@@ -813,6 +813,10 @@
     <string name="section_youtube">YouTube</string>
     <string name="section_jellyfin">Jellyfin</string>
     <string name="section_radio">Radio</string>
+    <string name="radio_no_server">Your radio stations come from your sync server. Connect it on the Account page.</string>
+    <string name="radio_open_account">Open Account</string>
+    <string name="radio_empty">No stations yet. Add them on the Radio page of your sync server.</string>
+    <string name="radio_silent">This station isn’t answering. Try again, or pick another one.</string>
     <string name="section_account">Account</string>
     <string name="drawer_group_modes">Modes</string>
     <string name="drawer_group_app">App</string>

@@ -220,6 +220,17 @@ class PlaybackCoordinator(
         return true
     }
 
+    /** Play [station], with every station of the list as the queue: next and previous go through them, never shuffled. */
+    fun playStation(station: RadioStation) {
+        val stations = graph.radio.value.flatMap { it.stations }.takeIf { all -> all.any { it.id == station.id } } ?: listOf(station)
+        val items = stations.map { it.toPlayable() }
+        val index = stations.indexOfFirst { it.id == station.id }
+        startOnce(queueRequest(QueueOrigin.Station, items, index, null, shuffle = false)) {
+            graph.modes.pendingOverride = AppMode.Music
+            player.setQueue(items, playIndex = index, shuffle = false, origin = QueueOrigin.Station)
+        }
+    }
+
     /** Play local library [songs] as the queue, starting at [index]. [shuffle] null keeps the user's shuffle mode. */
     fun playLocal(songs: List<MediaStoreItem>, index: Int, shuffle: Boolean? = null) {
         val items = songs.map { it.toLocalMedia() }
@@ -332,6 +343,12 @@ class PlaybackCoordinator(
         val (saved, items) = store.load(session.queueId) ?: return false
         if (items.isEmpty()) return false
         val index = saved.queueIndex.coerceIn(0, items.lastIndex)
+        val stationId = (items[index] as? PlayableItem.LocalMedia)?.stationId
+        val station = graph.radio.value.flatMap { it.stations }.firstOrNull { it.id == stationId }
+        if (station != null) {
+            playStation(station)
+            return true
+        }
         val midItem = !fromBeginning && (saved.resumesMidItem || (whereItStopped && saved.positionMs < saved.durationMs))
         startOnce(queueRequest(QueueOrigin.Resume, items, index, "resume:${saved.queueId}:$fromBeginning:$whereItStopped")) {
             player.setQueue(
@@ -378,7 +395,7 @@ class PlaybackCoordinator(
         }
         if (onScreen) {
             val config = player.config.value
-            val audioOnly = graph.modes.current.value == AppMode.Music
+            val audioOnly = graph.modes.current.value == AppMode.Music || request.origin == QueueOrigin.Station
             val quality = if (graph.modes.pendingUntracked) ShortsQuality else savedVideoQuality()
             if (config.preferVideoQuality.first != quality || (config.audioOnly && !audioOnly)) player.selectVideoQuality(quality)
             if (audioOnly && !player.config.value.audioOnly) player.setAudioOnly(true)
@@ -463,7 +480,7 @@ private fun queueRequest(origin: QueueOrigin, items: List<PlayableItem>, index: 
 /** One line per playback-state change — what a report needs for buffering / black screen / stuck. */
 private fun itemId(item: PlayableItem?): String = when (item) {
     is PlayableItem.YtMedia -> item.videoId
-    is PlayableItem.LocalMedia -> item.uri.substringAfterLast('/')
+    is PlayableItem.LocalMedia -> item.stationId ?: item.uri.substringAfterLast('/')
     null -> "-"
 }
 

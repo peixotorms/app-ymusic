@@ -329,6 +329,19 @@ class AppGraph(
 
     val modeTabRequests = ModeTabRequests()
 
+    /** The radio stations the sync server last sent, by country. */
+    val radio: StateFlow<List<RadioCountry>> = run {
+        val saved = settings.flow(AppSettings.radioStations)
+        val server = settings.flow(AppSettings.syncServerUrl)
+        fun stations(json: String, address: String): List<RadioCountry> = try {
+            parseRadio(json, address)
+        } catch (e: IllegalArgumentException) {
+            logger?.fork("radio")?.captureError(e, "saved radio stations are unreadable")
+            emptyList()
+        }
+        combine(saved, server, ::stations).stateIn(processScope, SharingStarted.Eagerly, stations(saved.value, server.value))
+    }
+
     /** Emits when a connection the user did not switch off comes back. */
     val reconnected = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 

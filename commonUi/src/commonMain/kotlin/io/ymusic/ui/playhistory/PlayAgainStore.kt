@@ -222,6 +222,7 @@ private fun encodeItems(items: List<PlayableItem>): String = buildJsonArray {
                         put("uri", item.uri)
                         put("mediaId", item.mediaId)
                         put("videoId", item.videoId)
+                        put("stationId", item.stationId)
                         put("title", item.title)
                         put("artist", item.artist)
                         put("album", item.album)
@@ -239,8 +240,8 @@ private fun encodeItems(items: List<PlayableItem>): String = buildJsonArray {
                         put("duration", item.duration)
                         put("durationMs", item.durationMs)
                         put("live", item.live)
-                    }
                         put("reported", item.reported)
+                    }
                 }
             },
         )
@@ -261,6 +262,7 @@ private fun decodeItems(json: String): List<PlayableItem> =
                 durationMs = obj.longOrNull("durationMs"),
                 loudnessGainDb = obj.doubleOrNull("loudnessGainDb"),
                 videoId = obj.stringOrNull("videoId"),
+                stationId = obj.stringOrNull("stationId"),
             )
             TYPE_YT -> PlayableItem.YtMedia(
                 videoId = obj.string("videoId"),
@@ -271,8 +273,8 @@ private fun decodeItems(json: String): List<PlayableItem> =
                 durationMs = obj.longOrNull("durationMs"),
                 live = obj.bool("live"),
                 channelUrl = obj.stringOrNull("channelUrl"),
+                reported = (obj["reported"] as? JsonPrimitive)?.booleanOrNull != false,
             )
             else -> error("Unknown play-again item type $type")
-                reported = (obj["reported"] as? JsonPrimitive)?.booleanOrNull != false,
         }
     }
