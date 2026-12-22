@@ -46,6 +46,7 @@ import {
 } from "./captions";
 import { clearPlayerStorage, isBadStoredValue, playerStorageReady } from "./storage";
 import { applyViewport, viewportHeight, viewportWidth } from "./viewport";
+import { nearestQuality, writeQualityPref } from "./quality_pref";
 import { onStableVolumeChange, pullStableVolume, writeDrcPref } from "./stable_volume";
 
 import { playbackBuffer } from "./buffering";
@@ -203,13 +204,17 @@ function bindPictureSize(player: MoviePlayer): void {
 
 function bindPlaybackQualityChange(player: MoviePlayer): void {
   player["addEventListener"]("onPlaybackQualityChange", function () {
+    ytPlayer.lockQuality();
     notifyCatalog();
   });
 }
 
 function bindAudioTrackChange(player: MoviePlayer): void {
   player["addEventListener"]("onPlaybackAudioChange", notifyCatalog);
-  player["addEventListener"]("onVideoDataChange", notifyCatalog);
+  player["addEventListener"]("onVideoDataChange", function () {
+    ytPlayer.lockQuality();
+    notifyCatalog();
+  });
 }
 
 function bindStateChange(player: MoviePlayer): void {
@@ -735,6 +740,8 @@ class Player {
   private player: YtApp | null = null;
   private speed = 1;
   private pendingBufferPreload = "";
+  private loadingVideoId = "";
+  private qualityLockPending = false;
   private tempo = 1;
   private pitch = 1;
   /** The live seek bar's 0, in media ms, as last reported: a bar position is relative to it. */
@@ -983,17 +990,18 @@ class Player {
     if (!player) throw new JsEngineErrorImpl("setQuality: no movie_player", "E20085");
     setYmQuality(q);
     setAudioOnly(!!audioOnly);
+    const rung = nearestQuality(q, this.availableQualities());
     if (audioOnly) {
       /* Live: real tiny + rest decoder. VOD: fake 144p via SABR under the user's own range — base.js
          rebuilds the MediaSource when the range changes, so leaving audio-only must find it as it was. */
       if (isYmLive()) pinPlaybackQuality(player, this.player, "auto", "tiny");
-      else pinPlaybackQuality(player, this.player, q, q);
+      else pinPlaybackQuality(player, this.player, rung, rung);
       __mseRestVideo(1);
     } else {
       __mseRestVideo(0);
       if (!isYmLive()) dropVideoFakeOverlay();
       bindMoviePlayerApi();
-      pinPlaybackQuality(player, this.player, q, q);
+      pinPlaybackQuality(player, this.player, rung, rung);
     }
     resetDrainCounts();
     bindHtmlMediaEvents();
@@ -1007,6 +1015,30 @@ class Player {
     );
     dumpDrain("setQuality-" + q + (audioOnly ? "-ao" : ""));
     notifyCatalog();
+  }
+
+  /** Locks a new video on the picked size, or the nearest one it has, as soon as its sizes are known. */
+  lockQuality(): void {
+    if (!this.qualityLockPending) return;
+    const player = moviePlayer();
+    if (!player || this.currentVideoId() !== this.loadingVideoId) return;
+    const available = this.availableQualities();
+    if (!available.length) return;
+    this.qualityLockPending = false;
+    if (ymQuality() === "auto" || (isAudioOnly() && isYmLive())) return;
+    const rung = nearestQuality(ymQuality(), available);
+    pinPlaybackQuality(player, this.player, rung, rung);
+    console.info("mse lock quality picked=" + ymQuality() + " locked=" + rung);
+  }
+
+  private availableQualities(): string[] {
+    const rows = this.qualityOptions();
+    const out: string[] = [];
+    for (let i = 0; i < rows.length; i++) {
+      const q = String(rows[i]!["quality"]);
+      if (q !== "auto") out.push(q);
+    }
+    return out;
   }
 
   private currentVideoId(): string {
@@ -1054,6 +1086,9 @@ class Player {
     /* Chrome /player uses watch URL as originalUrl / currentUrl / graftUrl. */
     setLocation(ORIGIN + "/watch?v=" + videoId, "/watch", "?v=" + videoId);
     this.setQuality(q || "auto", ao);
+    writeQualityPref(ymQuality());
+    this.loadingVideoId = videoId;
+    this.qualityLockPending = true;
     this.setSpeedPitch(options.speed, options.pitch);
     try {
       this.loadById(videoId, options.startSeconds > 0 ? options.startSeconds : 0);
