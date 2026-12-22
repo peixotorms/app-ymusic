@@ -42,7 +42,7 @@ class PlayAgainRecorder(
                 combine(player.queue, player.progress, player.status) { playerQueue, progress, status ->
                     val queue = playerQueue.persistable() ?: return@combine null
                     val item = queue.currentItem ?: return@combine null
-                    val live = progress.isLive || (item as? PlayableItem.YtMedia)?.live == true
+                    val live = progress.isLive || item.live
                     val stripStart = PlayAgainSession.stripStart(queue.currentIndex, queue.items.size)
                     Snapshot(
                         queue,

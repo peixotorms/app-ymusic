@@ -37,9 +37,9 @@ internal class CastAudioSource(
 
     suspend fun prepare(item: PlayableItem, file: File): PreparedAudio = withContext(Dispatchers.IO) {
         try {
+            check(!item.live) { "live Cast playback is unavailable" }
             val mimeType = when (item) {
                 is PlayableItem.YtMedia -> {
-                    check(!item.live) { "live Cast playback is unavailable" }
                     for (attempt in 0..2) {
                         val spec = resolver.resolve(item.videoId).spec
                         val format = castAudioFormat(spec.formats)

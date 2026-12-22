@@ -12,6 +12,8 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Metadata
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
@@ -23,6 +25,7 @@ import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
+import androidx.media3.extractor.metadata.icy.IcyInfo
 import androidx.media3.ui.SubtitleView
 import io.ymusic.mse.AudioFxNative
 import io.ymusic.player.media3.AudioFxProcessor
@@ -30,6 +33,7 @@ import io.ymusic.player.media3.AudioFxProcessorChain
 import io.ymusic.player.media3.AudioFxTimingSink
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -41,6 +45,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.FileNotFoundException
+import kotlin.time.Duration
+import kotlin.time.TimeSource
 
 /**
  * Media3 ExoPlayer backend. ExoPlayer has strict single-thread affinity — it is bound to the main
@@ -48,6 +54,9 @@ import java.io.FileNotFoundException
  * otherwise; this is the strictest backend and the reason the whole `LocalPlayer` contract is
  * main-thread). No calls are marshaled. State is driven by a [Player.Listener], not written
  * speculatively; the position ticker runs on the main dispatcher (the same thread the player is used on).
+ *
+ * A radio station ([PlayableItem.LocalMedia.stationId]) plays its live stream: it opens again by itself when the
+ * stream drops or ends ([reconnect]), and after a pause it goes on with what is on air, not with what was buffered.
  */
 internal class AndroidLocalPlayer(
     context: Context,
@@ -78,8 +87,19 @@ internal class AndroidLocalPlayer(
     private val _audioSessionId = MutableStateFlow(0)
     override val audioSessionId: StateFlow<Int> = _audioSessionId.asStateFlow()
 
+    /** The radio station that is loaded; null for a file. */
+    private var station: PlayableItem.LocalMedia? = null
+    private var reconnectJob: Job? = null
+    private var reconnects = 0
+
+    /** When the station last stopped being heard, null while it plays. */
+    private var silentSince: TimeSource.Monotonic.ValueTimeMark? = null
+    private var stationReadyAt: TimeSource.Monotonic.ValueTimeMark? = null
+    private var stationPausedAt: TimeSource.Monotonic.ValueTimeMark? = null
+
     private val player = ExoPlayer.Builder(context.applicationContext)
         .setLooper(Looper.getMainLooper())
+        .setLoadControl(StationLoadControl { station != null })
         .setRenderersFactory(
             object : DefaultRenderersFactory(context.applicationContext) {
                 override fun buildAudioSink(
@@ -145,6 +165,14 @@ internal class AndroidLocalPlayer(
                             ),
                         )
                     }
+                }
+            }
+
+            override fun onMetadata(metadata: Metadata) {
+                val name = station?.title ?: return
+                for (i in 0 until metadata.length()) {
+                    val info = metadata[i] as? IcyInfo ?: continue
+                    _status.update { it.copy(streamTitle = stationSong(info.title, name)) }
                 }
             }
 
@@ -228,6 +256,8 @@ internal class AndroidLocalPlayer(
 
     override fun load(source: PlayableItem.LocalMedia, startPositionMs: Long, playWhenReady: Boolean, config: PlaybackConfig) {
         if (released) return
+        leaveStation()
+        station = source.takeIf { it.stationId != null }
         val uri = source.uri.toPlayableUri()
         val failedPreload = preloadError
         preloadError = null
@@ -241,17 +271,29 @@ internal class AndroidLocalPlayer(
         videoHidden = config.videoHidden
         preferVideoQuality = config.preferVideoQuality.first
         player.volume = config.volume.coerceIn(0f, 1f)
-        player.playbackParameters = PlaybackParameters(
-            config.speed.coerceAtLeast(0.01f),
-            config.pitchFactor.coerceIn(0.5f, 2f),
-        )
+        player.playbackParameters = playbackParameters(config)
         applyColor(config)
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
             .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, config.audioOnly || config.videoHidden)
+            .setForceHighestSupportedBitrate(station != null)
             .build()
         applyCaptions(config)
         _status.update {
-            it.copy(state = PlaybackState.Prepared(playWhenReady, buffering = true, ended = false))
+            it.copy(
+                state = PlaybackState.Prepared(playWhenReady, buffering = true, ended = false),
+                live = station != null,
+                streamTitle = null,
+            )
+        }
+        val radio = station
+        if (radio != null) {
+            _progress.value = StationProgress
+            silentSince = TimeSource.Monotonic.markNow()
+            player.repeatMode = Player.REPEAT_MODE_OFF
+            player.playWhenReady = playWhenReady
+            openStation(radio)
+            showSurface(true)
+            return
         }
         _progress.value = Progress(positionMs = startPositionMs)
         val mediaItem = MediaItem.fromUri(uri)
@@ -284,6 +326,91 @@ internal class AndroidLocalPlayer(
         if (player.playbackState == Player.STATE_IDLE) player.prepare()
         showSurface(true)
     }
+
+    /** Starts [radio]'s stream at what is on air now. */
+    private fun openStation(radio: PlayableItem.LocalMedia) {
+        stationReadyAt = null
+        stationPausedAt = null
+        val item = MediaItem.Builder()
+            .setUri(radio.uri)
+            .setMimeType(MimeTypes.APPLICATION_M3U8.takeIf { HLS_PLAYLIST in radio.uri })
+            // The live clock is never chased with a change of tempo: it can be heard in music.
+            .setLiveConfiguration(
+                MediaItem.LiveConfiguration.Builder().setMinPlaybackSpeed(1f).setMaxPlaybackSpeed(1f).build(),
+            )
+            .build()
+        player.setMediaItem(item)
+        player.prepare()
+    }
+
+    /**
+     * The station's stream broke with [failure], or ended. While playing it is opened again, waiting longer each
+     * time, until it has been silent for [STATION_GIVE_UP]; a stream that answers with a refusal or with something
+     * that is not audio gets [STATION_REFUSALS] tries. While paused it waits for [play].
+     */
+    private fun reconnect(radio: PlayableItem.LocalMedia, failure: PlaybackException?) {
+        if ((stationReadyAt?.elapsedNow() ?: Duration.ZERO) > STATION_STEADY) reconnects = 0
+        val silent = silentSince ?: TimeSource.Monotonic.markNow().also { silentSince = it }
+        stationReadyAt = null
+        if (!player.playWhenReady) {
+            stationPausedAt = null
+            _status.update { it.copy(state = PlaybackState.Prepared(playWhenReady = false, buffering = false, ended = false)) }
+            return
+        }
+        reconnects++
+        val refused = failure != null && failure.errorCode in REFUSED_STREAM_ERRORS
+        if ((refused && reconnects > STATION_REFUSALS) || silent.elapsedNow() > STATION_GIVE_UP) {
+            val detail = failure?.let { "${it.errorCodeName}: ${it.message}" } ?: "stream ended"
+            _status.update {
+                it.copy(state = PlaybackState.Error(PlayerError(PlayerError.STATION_SILENT, detail, cause = failure)), streamTitle = null)
+            }
+            return
+        }
+        _status.update {
+            it.copy(state = PlaybackState.Prepared(playWhenReady = true, buffering = true, ended = false), streamTitle = null)
+        }
+        val wait = (STATION_FIRST_WAIT * (1 shl (reconnects - 1).coerceAtMost(8))).coerceAtMost(STATION_LONGEST_WAIT)
+        reconnectJob = scope.launch {
+            delay(wait)
+            reconnectJob = null
+            openStation(radio)
+        }
+    }
+
+    private fun leaveStation() {
+        reconnectJob?.cancel()
+        reconnectJob = null
+        station = null
+        reconnects = 0
+        silentSince = null
+        stationReadyAt = null
+        stationPausedAt = null
+    }
+
+    private fun syncStation(radio: PlayableItem.LocalMedia) {
+        if (reconnectJob != null || _status.value.state is PlaybackState.Error) return
+        val failure = player.playerError
+        val state = player.playbackState
+        when {
+            failure != null || state == Player.STATE_ENDED -> reconnect(radio, failure)
+            state == Player.STATE_IDLE -> Unit
+            else -> {
+                val ready = state == Player.STATE_READY
+                if (ready && stationReadyAt == null) stationReadyAt = TimeSource.Monotonic.markNow()
+                if (ready) silentSince = null
+                _status.update {
+                    it.copy(state = PlaybackState.Prepared(player.playWhenReady, buffering = !ready, ended = false))
+                }
+            }
+        }
+    }
+
+    private fun playbackParameters(config: PlaybackConfig): PlaybackParameters =
+        if (station != null) {
+            PlaybackParameters.DEFAULT
+        } else {
+            PlaybackParameters(config.speed.coerceAtLeast(0.01f), config.pitchFactor.coerceIn(0.5f, 2f))
+        }
 
     private fun refusedItemError(refused: Exception) =
         PlayerError("E60015", refused.message, canRetry = false, cause = refused)
@@ -331,15 +458,32 @@ internal class AndroidLocalPlayer(
     }
 
     override fun play() {
-        if (!released) player.play()
+        if (released) return
+        val radio = station
+        if (radio != null && reconnectJob == null && !player.playWhenReady) {
+            val paused = stationPausedAt
+            if (paused == null || paused.elapsedNow() > STATION_LONG_PAUSE) {
+                silentSince = TimeSource.Monotonic.markNow()
+                reconnects = 0
+                openStation(radio)
+            }
+        }
+        player.play()
     }
 
     override fun pause() {
-        if (!released) player.pause()
+        if (released) return
+        if (station != null) {
+            // A pause while the stream is being opened again leaves nothing to go on from: play() opens it.
+            stationPausedAt = if (reconnectJob == null) TimeSource.Monotonic.markNow() else null
+            reconnectJob?.cancel()
+            reconnectJob = null
+        }
+        player.pause()
     }
 
     override fun seekTo(positionMs: Long) {
-        if (released) return
+        if (released || station != null) return
         val clamped = positionMs.coerceAtLeast(0L)
         player.seekTo(clamped)
         _progress.update { it.copy(positionMs = clamped) }
@@ -348,10 +492,11 @@ internal class AndroidLocalPlayer(
     override fun stop() {
         if (released) return
         preloadError = null
+        leaveStation()
         player.stop()
         player.clearMediaItems()
         _progress.value = Progress()
-        _status.update { it.copy(state = PlaybackState.Idle) }
+        _status.update { it.copy(state = PlaybackState.Idle, live = false, streamTitle = null) }
         showSurface(false)
     }
 
@@ -364,10 +509,7 @@ internal class AndroidLocalPlayer(
             player.volume = config.volume.coerceIn(0f, 1f)
         }
         if (config.speed != prev.speed || config.pitchFactor != prev.pitchFactor) {
-            player.playbackParameters = PlaybackParameters(
-                config.speed.coerceAtLeast(0.01f),
-                config.pitchFactor.coerceIn(0.5f, 2f),
-            )
+            player.playbackParameters = playbackParameters(config)
         }
         if (config.eqBands != prev.eqBands || config.bassBoostDb != prev.bassBoostDb ||
             config.virtualizer != prev.virtualizer || config.preampDb != prev.preampDb
@@ -387,7 +529,7 @@ internal class AndroidLocalPlayer(
         ) {
             applyCaptions(config)
         }
-        if (config.loop != prev.loop) {
+        if (config.loop != prev.loop && station == null) {
             player.repeatMode = if (config.loop) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
         }
     }
@@ -501,6 +643,10 @@ internal class AndroidLocalPlayer(
     }
 
     private fun syncFromPlayer() {
+        station?.let {
+            syncStation(it)
+            return
+        }
         // playerError outlives stop() and clearMediaItems(): only prepare() clears it.
         val failure = player.playerError.takeIf { player.mediaItemCount > 0 }?.toPlayerError()
         if (player.currentMediaItemIndex == PRELOAD_INDEX) {
@@ -523,7 +669,7 @@ internal class AndroidLocalPlayer(
     }
 
     private fun snapshotProgress() {
-        if (released || player.currentMediaItemIndex != 0) return
+        if (released || station != null || player.currentMediaItemIndex != 0) return
         val pos = player.currentPosition.coerceAtLeast(0L)
         val buf = player.bufferedPosition.coerceAtLeast(0L)
         _progress.update {

@@ -19,6 +19,7 @@ import io.ymusic.player.PlaybackState
 import io.ymusic.player.Player
 import io.ymusic.player.PlayerError
 import io.ymusic.player.isPlaying
+import io.ymusic.player.isStation
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -159,13 +160,34 @@ class Media3PlayerAdapter(
             val currentIndex = queue.currentIndex.coerceIn(0, items.lastIndex)
             builder.setPlaylist(playlist(items, currentIndex, player.progress.value.durationMs))
             builder.setCurrentMediaItemIndex(currentIndex - windowStart(items.size, currentIndex))
-            builder.setContentPositionMs { player.progress.value.positionMs }
-            builder.setContentBufferedPositionMs { player.progress.value.bufferedPositionMs }
+            val listened = stationClock(items[currentIndex], playing = playbackState == Media3Player.STATE_READY && status.playWhenReady)
+            builder.setContentPositionMs(listened ?: PositionSupplier { player.progress.value.positionMs })
+            builder.setContentBufferedPositionMs(listened ?: PositionSupplier { player.progress.value.bufferedPositionMs })
             builder.setTotalBufferedDurationMs {
                 (player.progress.value.bufferedPositionMs - player.progress.value.positionMs).coerceAtLeast(0L)
             }
         }
         return builder.build()
+    }
+
+    private var stationKey: String? = null
+    private var stationListenedMs = 0L
+    private var stationPlayingSince: Long? = null
+
+    /** How long the station [item] has been listened to, the only time a station has. Null for anything else. */
+    private fun stationClock(item: PlayableItem, playing: Boolean): PositionSupplier? {
+        val now = SystemClock.elapsedRealtime()
+        val key = item.mediaKey.takeIf { item.isStation }
+        if (key != stationKey) {
+            stationKey = key
+            stationListenedMs = 0L
+            stationPlayingSince = null
+        }
+        if (key == null) return null
+        stationPlayingSince?.let { stationListenedMs += now - it }
+        stationPlayingSince = now.takeIf { playing }
+        val listenedMs = stationListenedMs
+        return if (playing) PositionSupplier.getExtrapolating(listenedMs, 1f) else PositionSupplier.getConstant(listenedMs)
     }
 
     override fun handleSetPlayWhenReady(playWhenReady: Boolean): ListenableFuture<*> = done {
@@ -305,7 +327,7 @@ class Media3PlayerAdapter(
                         MediaItem.Builder().setMediaId(key).setMediaMetadata(describe(item)).build(),
                     )
                     .setDurationUs(itemDurationMs?.let { it * 1000 } ?: C.TIME_UNSET)
-                    .setIsSeekable((item as? PlayableItem.YtMedia)?.live != true)
+                    .setIsSeekable(!item.live)
                     .build()
             }
         }

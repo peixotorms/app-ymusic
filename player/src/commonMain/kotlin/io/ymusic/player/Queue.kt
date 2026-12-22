@@ -20,7 +20,7 @@ enum class LoopMode {
  * has a [QueueSource] to grow from.
  */
 /** Where a queue came from, for the playback log. */
-enum class QueueOrigin { Unknown, Library, Downloads, Single, Radio, Playlist, Resume, Link, File }
+enum class QueueOrigin { Unknown, Library, Downloads, Single, Radio, Station, Playlist, Resume, Link, File }
 
 /** Why the current item last changed, for the playback log. */
 enum class QueueChange { Load, Auto, User }
@@ -163,14 +163,14 @@ internal class QueueController(private val random: Random = Random.Default) {
     }
 
     /**
-     * The preceding displayed item, wrapping under [LoopMode.All].
+     * The preceding displayed item, wrapping as [wraps] says.
      */
     fun previous(): Int? {
         val items = state.items
         if (items.isEmpty()) return null
         val prev = when {
             state.currentIndex > 0 -> state.currentIndex - 1
-            state.loopMode == LoopMode.All -> items.lastIndex
+            wraps() -> items.lastIndex
             else -> return null
         }
         upNext.clear()
@@ -307,11 +307,14 @@ internal class QueueController(private val random: Random = Random.Default) {
         upNext.remove(index)
     }
 
+    /** Radio stations go round, as on a car radio; a list only does under [LoopMode.All]. */
+    private fun wraps(): Boolean = state.loopMode == LoopMode.All || state.currentItem.isStation
+
     private fun nextLinear(): Int? {
         val next = state.currentIndex + 1
         return when {
             next <= state.items.lastIndex -> next
-            state.loopMode == LoopMode.All -> 0
+            wraps() -> 0
             else -> null
         }
     }

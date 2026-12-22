@@ -131,6 +131,7 @@ object Libs {
     // platform lib.
     object Media3 {
         const val exoplayer = "androidx.media3:media3-exoplayer:${Versions.media3}"
+        const val exoplayerHls = "androidx.media3:media3-exoplayer-hls:${Versions.media3}"
         const val extractor = "androidx.media3:media3-extractor:${Versions.media3}"
         const val datasource = "androidx.media3:media3-datasource:${Versions.media3}"
         const val common = "androidx.media3:media3-common:${Versions.media3}"

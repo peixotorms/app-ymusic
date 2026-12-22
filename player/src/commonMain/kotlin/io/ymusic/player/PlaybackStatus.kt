@@ -126,6 +126,9 @@ data class PlayerError(
         /** The platform video decoder refused the stream (size or profile beyond the device). */
         const val VIDEO_DECODER_FAILED = "E60064"
 
+        /** A radio station stayed silent through every reconnect, or its address answers with no stream. */
+        const val STATION_SILENT = "E60016"
+
         /** googlevideo rejected the session's PO token (StreamProtectionStatus=3). */
         const val PO_TOKEN_REJECTED = "E60065"
     }
@@ -269,6 +272,8 @@ data class PlaybackStatus(
     val playWhenReady: Boolean = (state as? PlaybackState.Prepared)?.playWhenReady == true,
     /** What the engine learned about the loaded video beyond the queue item; null until known. */
     val details: MediaDetails? = null,
+    /** The song a radio station says it is playing; null when it says nothing usable. */
+    val streamTitle: String? = null,
 ) {
     val error: PlayerError? get() = (state as? PlaybackState.Error)?.error
 }

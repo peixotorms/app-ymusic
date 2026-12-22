@@ -329,7 +329,7 @@ internal class PlayerImpl(
     override fun skipPrev() {
         if (released) return
         val introEnd = skipRestartMs()
-        if (progress.value.positionMs > SMART_PREV_THRESHOLD_MS + introEnd) {
+        if (!controller.state.currentItem.isStation && progress.value.positionMs > SMART_PREV_THRESHOLD_MS + introEnd) {
             seekTo(introEnd)
             return
         }
@@ -644,7 +644,7 @@ internal class PlayerImpl(
         if (released || prepareNextArmed) return
         val nextIndex = preloadIndex() ?: return
         val current = controller.state.currentItem
-        if ((current as? PlayableItem.YtMedia)?.live == true) {
+        if (current?.live == true) {
             prepareNextArmed = true
             return
         }
@@ -664,6 +664,10 @@ internal class PlayerImpl(
         if (p.positionMs > dur || (!preloadAhead && end - p.positionMs > lead)) return
         if (music && p.bufferedPositionMs < end - 1_000L) return
         val nextItem = controller.state.items.getOrNull(nextIndex) ?: return
+        if (nextItem.live) {
+            prepareNextArmed = true
+            return
+        }
         val nextEngine = engineFor(nextItem, create = true) ?: run {
             prepareNextArmed = true
             return
@@ -911,7 +915,7 @@ internal class PlayerImpl(
         }
         val current = controller.state.currentItem
         if (controller.state.loopMode == LoopMode.One &&
-            (current as? PlayableItem.YtMedia)?.live != true
+            current?.live != true
         ) {
             return
         }
@@ -1013,14 +1017,14 @@ internal class PlayerImpl(
     private fun finishesTrack(segment: SkipSegment, durationMs: Long): Boolean {
         if (durationMs <= 0L || segment.startMs + segment.lengthMs < durationMs - OUTRO_TOLERANCE_MS) return false
         if (controller.state.loopMode == LoopMode.One) return false
-        if ((controller.state.currentItem as? PlayableItem.YtMedia)?.live == true) return false
+        if (controller.state.currentItem?.live == true) return false
         return prepareNextIndex != null
     }
 
     /** Loop-one restarts at an outro: a seek onto the MSE tail stalls paused instead of ending, so it never loops. */
     private fun loopsTrack(segment: SkipSegment, durationMs: Long): Boolean {
         if (durationMs <= 0L || segment.startMs + segment.lengthMs < durationMs - OUTRO_TOLERANCE_MS) return false
-        if ((controller.state.currentItem as? PlayableItem.YtMedia)?.live == true) return false
+        if (controller.state.currentItem?.live == true) return false
         return controller.state.loopMode == LoopMode.One && !_sleepAfterCurrent.value
     }
 

@@ -25,6 +25,9 @@ sealed interface PlayableItem {
     /** The YouTube video this item plays: always set for [YtMedia]; for [LocalMedia], the video a download came from. */
     val videoId: String?
 
+    /** An unbounded stream: nothing to preload, seek to or play to its end. */
+    val live: Boolean get() = false
+
     /** What the facade multiplies into the volume for this item; 1 when its engine levels it. */
     val loudnessScale: Float get() = 1f
 
@@ -32,7 +35,8 @@ sealed interface PlayableItem {
      * A local file. [uri] (a `file://` URI or an absolute path) is all the native-local engine needs;
      * the rest travels with the item so the UI (Now Playing display, play-count recording) never has
      * to re-derive it. [mediaId] is the media-store row id (null for a file with no library row, e.g. a
-     * download); [title]/[artist]/[album]/[thumbnailUrl] are its display metadata.
+     * download); [title]/[artist]/[album]/[thumbnailUrl] are its display metadata. With a [stationId] it is
+     * an internet radio station instead: [uri] is its stream address, [title] its name, [artist] its country.
      */
     data class LocalMedia(
         val uri: String,
@@ -45,7 +49,10 @@ sealed interface PlayableItem {
         /** dB from the file's measured loudness to its target; null when unmeasured. */
         val loudnessGainDb: Double? = null,
         override val videoId: String? = null,
+        val stationId: String? = null,
     ) : PlayableItem {
+        override val live: Boolean get() = stationId != null
+
         /** YouTube's rule, softened: loud files come down toward the target, quiet ones are never raised. */
         override val loudnessScale: Float
             get() = loudnessGainDb?.let { softenedLoudnessGain(10.0.pow(minOf(it, 0.0) / 20).toFloat()) } ?: 1f
@@ -69,9 +76,11 @@ sealed interface PlayableItem {
         val thumbnailUrl: String? = null,
         val duration: String? = null,
         override val durationMs: Long? = null,
-        val live: Boolean = false,
+        override val live: Boolean = false,
         /** The engine-composed app link to the owner channel's page, when the source knew it. */
         val channelUrl: String? = null,
+        /** False keeps the play out of the account's YouTube history and suggestions. */
+        val reported: Boolean = true,
     ) : PlayableItem {
         override val displayTitle: String get() = title ?: videoId
         override val displaySubtitle: String? get() = artist
@@ -79,6 +88,9 @@ sealed interface PlayableItem {
         override val displayDuration: String? get() = duration
     }
 }
+
+/** Whether this is a live radio station: it has no order to shuffle or repeat, no length and no speed. */
+val PlayableItem?.isStation: Boolean get() = (this as? PlayableItem.LocalMedia)?.stationId != null
 
 /**
  * The engine SPI that every playback backend satisfies — the native-local engine ([LocalPlayer])
@@ -89,9 +101,6 @@ sealed interface PlayableItem {
  *
  * This is a deliberately **narrow common core** — only what genuinely overlaps between a native
  * decoder and the YouTube engine. Engine-specific features do NOT go here; they belong behind
-/** Whether this is a live radio station: it has no order to shuffle or repeat, no length and no speed. */
-val PlayableItem?.isStation: Boolean get() = (this as? PlayableItem.LocalMedia)?.stationId != null
-
  * optional capability interfaces queried with `engine as? Capability` (audio-track selection,
  * captions, video-quality selection for YouTube) — never as degenerate methods every engine must
  * stub, which was the legacy `BasicMediaPlayer` smell.
