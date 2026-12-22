@@ -40,9 +40,9 @@ Phones (smallest width below 600dp) use portrait for ordinary app screens. Table
 
 The app already exports `PlaybackService` as a Media3 library service and legacy media browser,
 with `automotive_app_desc.xml` declaring media support. It can initialize its session before an
-Activity opens. `MediaBrowseTree` supplies three tabs of tiles: Home (Liked, Kids, Continue when something was
-interrupted, the playlists, and More with Downloads and History), Explore (the account's mixes, played at a tap) and
-Radio (the sync server's stations by country). Search and voice requests look in the user's own songs, playlists and
+Activity opens. `MediaBrowseTree` supplies four tabs of tiles: YT Music (Liked, Kids, Continue when something was
+interrupted, the playlists, and More with Downloads and History), Explore (the shelves of the phone's Explore, played at
+a tap), YouTube (as YT Music, of that mode's own lists) and Radio (the sync server's stations by country). Search and voice requests look in the user's own songs, playlists and
 stations first, then YouTube Music, then YouTube. The car decides tile size, spacing and tab icon colour.
 
 For APKs installed outside Google Play, Android Auto may hide the app until **Unknown sources**
@@ -124,7 +124,11 @@ configuration is separate from app installation; it cannot replace the APK.
 
 ## Car controls and navigation
 
-The browse root has two tabs: YT Music and Radio. The car plays music only, so YouTube's videos and Jellyfin have no tab there (user decision, 2026-12-21); Radio is empty until that source exists. The YT Music tab lists Shuffle, its own lists (Liked Music, Kids Music, visible playlists), Explore, New, Downloads and History; the files on the device are not offered in the car (user decision, 2026-12-21), where downloaded songs are reached through Downloads. Every row carries a picture of the same size (`CarArt.kt`, served by `ArtworkProvider`): Liked, Kids and playlists show their first four covers in a grid, or the first cover alone when they hold fewer; Shuffle, Explore, New, Downloads and History show a white glyph on a dark grey tile, as does an empty list or one whose covers cannot be loaded. Song and playlist covers are cut to a centered square, clear of the black bars a wide thumbnail carries, and a cover that does not load becomes a glyph tile; `artworkContentUri` does this for every artwork uri the car reads, the queue's included, while the app's own notification art keeps the uncut picture (`artworkSourceOf`). Every folder asks for plain list rows inside it, for folders and for songs: there is no grid, and under the category style the car paints a cover as a one-colour icon. With Offline library on or in airplane mode the online entries are left out. Search is YT Music's, and whatever the car or a voice request starts plays as YT Music does, sound only. Android Auto controls its own remembered tab selection and presentation.
+The browse root has four tabs, the most Android Auto shows: YT Music, Explore, YouTube and Radio (user decision, 2026-12-22, replacing the one of 2026-12-21 to leave YouTube out). The files on the device are not offered. YT Music and YouTube are the same grid of their mode's own lists; what plays from them counts in that mode's history, likes and Kids. Own lists open as rows with Shuffle first. Explore comes from `musicExploreShelves`, the phone's shelves in one go, kept for an hour; a shelf shows eight tiles, the last one More when there are more, because Media3 cuts a list at 256 KB. Lists, songs and stations play at a tap.
+
+Every tile carries a square picture (`CarArt.kt`, served by `ArtworkProvider`): Liked, Kids and playlists show their first four covers in a grid, or the first alone when they hold fewer; folders without covers show a white glyph on a dark grey tile. Covers are cut to a centered square, and one that does not load becomes a glyph tile. `ArtworkProvider` serves only YouTube's picture hosts and the stations' logos: a cover from any other host is refused, which the car draws as a hole, so the tree gives a glyph for it and logs the host. The mixes' covers come from `music.youtube.com`.
+
+A station publishes no timeline (`CastSessionPlayer`), so the car shows no queue button for it. Android Auto always shows the app's icon beside the tabs and the back arrow, and gives no way to hide it; it stays the launcher's (user decision, 2026-12-22). Android Auto controls its own remembered tab selection and presentation.
 
 The custom action order is Like/Unlike (heart), Shuffle, Repeat (or Close while paused), then Kids, so a phone notification with room for two keeps Like and Shuffle. Like and Kids change the app's own library for the mode the queue was started in; nothing is sent to YouTube. Actions include the video ID so an outdated control cannot change the next item.
 

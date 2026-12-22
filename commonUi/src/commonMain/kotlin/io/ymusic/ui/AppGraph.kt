@@ -308,6 +308,9 @@ class AppGraph(
     /** Sign-in state, one per process; probes the login on first use. */
     internal val account by lazy { AccountController(this, processScope) }
 
+    /** Whether a YouTube account is signed in. */
+    val signedIn: StateFlow<Boolean> get() = account.signedIn
+
     /** Library scans, one per process so a scan outlives the screen and the activity that started it. */
     internal val scans by lazy { ScanController(processScope, logger?.fork("library-scan")) }
 

@@ -31,7 +31,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayCircleOutline
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.CloudOff
-import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.LibraryMusic
@@ -124,7 +123,6 @@ import io.ymusic.ui.resources.own_library_error
 import io.ymusic.ui.resources.own_shuffle_empty
 import io.ymusic.ui.resources.section_account
 import io.ymusic.ui.resources.section_catalogue
-import io.ymusic.ui.resources.section_jellyfin
 import io.ymusic.ui.resources.section_radio
 import io.ymusic.ui.resources.section_settings
 import io.ymusic.ui.resources.section_youtube
@@ -144,7 +142,7 @@ import kotlin.math.roundToInt
 
 /**
  * App-level sections. [group] 0 is the drawer's Modes, 1 its App group, -1 is not listed.
- * [key] is what a restart resumes by: fixed, never renamed. Sections that are not [available] show greyed out.
+ * [key] is what a restart resumes by: fixed, never renamed.
  */
 enum class AppSection(
     val key: String,
@@ -152,11 +150,9 @@ enum class AppSection(
     val icon: ImageVector,
     val group: Int,
     val mode: AppMode? = null,
-    val available: Boolean = true,
 ) {
     YtMusic("ytmusic", Res.string.section_yt_music, Icons.Default.PlayCircleOutline, 0, AppMode.Music),
     YouTube("discover", Res.string.section_youtube, Icons.Outlined.OndemandVideo, 0, AppMode.Video),
-    Jellyfin("jellyfin", Res.string.section_jellyfin, Icons.Outlined.Dns, 0, available = false),
     Radio("radio", Res.string.section_radio, Icons.Outlined.Radio, 0),
     Account("account", Res.string.section_account, Icons.Outlined.Person, 1),
     Settings("settings", Res.string.section_settings, Icons.Outlined.Settings, 1),
@@ -1079,16 +1075,14 @@ private fun AppRoot(
                         .then(if (nowPlayingOpen && !shellHidden) Modifier.clearAndSetSemantics {} else Modifier),
                 ) {
                     val selectSection: (AppSection) -> Unit = { selected ->
-                        if (selected.available) {
-                            // Changing to the other mode always lands on its Home.
-                            val entered = selected.mode
-                            if (entered != null && entered != mode) {
-                                closeLayers(selected)
-                                if (entered == AppMode.Music) musicTab = ModeTab.Home else videoTab = ModeTab.Home
-                            }
-                            openSection(selected)
-                            scope.launch { drawer.close() }
+                        // Changing to the other mode always lands on its Home.
+                        val entered = selected.mode
+                        if (entered != null && entered != mode) {
+                            closeLayers(selected)
+                            if (entered == AppMode.Music) musicTab = ModeTab.Home else videoTab = ModeTab.Home
                         }
+                        openSection(selected)
+                        scope.launch { drawer.close() }
                     }
                     val offlineToggle = OfflineLibraryToggle(offline == OfflineState.OfflineLibrary) { on ->
                         scope.launch { graph.settings.put(AppSettings.offlineLibrary, on) }

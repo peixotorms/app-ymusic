@@ -29,7 +29,6 @@ object LibrarySource {
     const val APP = "app"
     const val YT_MUSIC = "ytmusic"
     const val YOUTUBE = "youtube"
-    const val JELLYFIN = "jellyfin"
 }
 
 enum class OwnListKind(val key: String) {

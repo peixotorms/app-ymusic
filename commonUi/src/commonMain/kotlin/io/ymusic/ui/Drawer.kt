@@ -32,7 +32,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -52,7 +51,6 @@ import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.app_name
 import io.ymusic.ui.resources.drawer_group_app
 import io.ymusic.ui.resources.drawer_group_modes
-import io.ymusic.ui.resources.drawer_later
 import io.ymusic.ui.resources.drawer_offline_library
 import io.ymusic.ui.resources.update_check
 import io.ymusic.ui.resources.ymusic_logo_square
@@ -225,7 +223,7 @@ internal fun DrawerItem(
     focusRequester: FocusRequester? = null,
     iconStart: Dp = DrawerIconStart,
     onClick: () -> Unit,
-) = DrawerRow(section.icon, stringResource(section.label), active, focusRequester, iconStart, enabled = section.available, onClick = onClick)
+) = DrawerRow(section.icon, stringResource(section.label), active, focusRequester, iconStart, onClick)
 
 @Composable
 private fun DrawerRow(
@@ -234,15 +232,13 @@ private fun DrawerRow(
     active: Boolean,
     focusRequester: FocusRequester?,
     iconStart: Dp,
-    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     val scheme = androidx.compose.material3.MaterialTheme.colorScheme
     val focusMod = if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier
     Box(
         Modifier.fillMaxWidth().then(focusMod)
-            .clickable(enabled = enabled, onClick = onClick)
-            .alpha(if (enabled) 1f else DisabledSectionAlpha)
+            .clickable(onClick = onClick)
             .semantics { selected = active }
             .background(if (active) scheme.primaryContainer else Color.Transparent),
     ) {
@@ -270,14 +266,9 @@ private fun DrawerRow(
                 else -> TextStyle(fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.InkStrong)
             }
             Text(label, style = labelStyle, modifier = Modifier.weight(1f))
-            if (!enabled) {
-                Text(stringResource(Res.string.drawer_later), style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Medium, color = DesignColors.InkSecondary))
-            }
         }
     }
 }
-
-internal const val DisabledSectionAlpha = 0.4f
 
 private val DrawerSheetWidth = 300.dp
 internal val DrawerIconSize = DesignSpacing.Space24

@@ -1,5 +1,21 @@
 # Changelog
 
+## 4.0.42
+
+### 2026-12-22
+
+The car after its first drive. A fork-only release: upstream is still at 4.0.29.
+
+- **Android Auto** has four tabs: YT Music (Home until now), Explore, YouTube and Radio. YouTube holds your Liked
+  videos, Kids videos, playlists, Downloads and History, as YT Music does for songs.
+- **Explore in the car** shows the shelves of the phone's Explore, each under its name. One tap plays. A shelf of more
+  than eight ends in More, which opens all of it. Surprise me and New from my artists are gone.
+- **Explore on the phone and in the car** no longer shows Albums for you, From the community and artists.
+- **Mix covers in the car:** the site YouTube draws them on is let through, where the car showed a hole. A cover that is
+  still refused is a grey tile.
+- **Jellyfin** is gone from the menu. It will not be built.
+- **Radio in the car** no longer has a queue button. Next and Previous still change the station.
+
 ## 4.0.41
 
 ### 2026-12-22

@@ -7,15 +7,9 @@ import io.ymusic.dynamicengine.yt.extractPlaylistDetail
 import io.ymusic.dynamicengine.yt.musicSearch
 import io.ymusic.dynamicengine.yt.search
 import io.ymusic.player.QueueSource
-import io.ymusic.ui.ownlibrary.OwnLibraryStore
-import io.ymusic.ui.ownlibrary.OwnListKind
 import kmpcommon.log.Logger
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
-import projectcommon.error.runSuspendCatching
 
 /** The kind of thing a voice request names (Android's EXTRA_MEDIA_FOCUS); [Any] = unspecified. */
 enum class SearchFocus { Any, Song, Artist, Album, Playlist }
@@ -66,39 +60,6 @@ suspend fun PlaybackCoordinator.playMix(url: String): Boolean {
     val page = musicList(url, log)
     if (page.songs().isEmpty()) return false
     withContext(Dispatchers.Main) { playAll(page.songs(), shuffle = false, source = listSource(url, page, log)) }
-    return true
-}
-
-/** Songs the user does not have yet, in a new order each time: Discover Mix and the style mixes without what is liked,
- *  in Kids or lately played. False when YouTube has no such mixes or nothing new in them. */
-suspend fun PlaybackCoordinator.playSurprise(mixes: MusicMixes): Boolean {
-    val log = graph.logger?.fork("play-surprise")
-    val pool = coroutineScope {
-        (listOfNotNull(mixes.discover) + mixes.styles).mapNotNull { it.url }.map { url ->
-            async {
-                runSuspendCatching { musicList(url, log).songs() }
-                    .onFailure { log?.log(Logger.Level.WARN, "a mix did not load", it) }
-                    .getOrDefault(emptyList())
-            }
-        }.awaitAll().flatten().distinctBy { it.id }
-    }
-    val library = graph.ownLibrary
-    val known = library?.likedIds(AppMode.Music)?.value.orEmpty() + library?.kidsIds(AppMode.Music)?.value.orEmpty() +
-        graph.playHistory?.youtubeRecent(AppMode.Music.key).orEmpty().map { it.id }
-    val songs = pool.filter { it.id !in known }.shuffled()
-    if (songs.isEmpty()) return false
-    withContext(Dispatchers.Main) { playAll(songs, shuffle = false) }
-    return true
-}
-
-/** The New Release Mix, the artists the user has liked songs of first. False when YouTube has no such mix. */
-suspend fun PlaybackCoordinator.playNewReleases(mixes: MusicMixes): Boolean {
-    val songs = musicList(mixes.newReleases?.url ?: return false, graph.logger?.fork("play-new")).songs()
-    if (songs.isEmpty()) return false
-    val liked = graph.ownLibrary?.items(OwnLibraryStore.fixedListId(AppMode.Music, OwnListKind.Liked)).orEmpty()
-    val artists = liked.mapNotNull { it.artist }.map(::searchWords).toSet()
-    val (known, others) = songs.partition { song -> song.channelTitle?.let(::searchWords) in artists }
-    withContext(Dispatchers.Main) { playAll(known + others, shuffle = false) }
     return true
 }
 

@@ -47,8 +47,6 @@ import io.ymusic.dynamicengine.yt.YtFeedPage
 import io.ymusic.dynamicengine.yt.YtSection
 import io.ymusic.dynamicengine.yt.extractChannelDetail
 import io.ymusic.dynamicengine.yt.extractHomeFeed
-import io.ymusic.dynamicengine.yt.extractMusicExplore
-import io.ymusic.dynamicengine.yt.extractMusicHome
 import io.ymusic.dynamicengine.yt.extractMusicNewReleases
 import io.ymusic.dynamicengine.yt.extractTrendingMusicFeed
 import io.ymusic.dynamicengine.yt.getRecommendedFeed
@@ -105,8 +103,6 @@ enum class ModeTab(val key: String, val label: StringResource, val online: Boole
         }
     }
 }
-
-private const val ExploreMore = "ymusic-explore:"
 
 /** A mode's root: its tab row over the selected tab's page. */
 @Composable
@@ -202,26 +198,12 @@ private fun modeFeed(graph: AppGraph, scope: CoroutineScope, mode: AppMode, tab:
     val engines = graph.engines
     return when {
         mode == AppMode.Music && tab == ModeTab.Explore -> {
-            // The music home feed, then the Explore page's shelves once it runs out.
-            val fetch: suspend (String?, Boolean) -> YtFeedPage = { continuation, refresh ->
-                if (continuation != null && continuation.startsWith(ExploreMore)) {
-                    val page = engines.extractMusicExplore(continuation.removePrefix(ExploreMore).ifEmpty { null }, log)
-                    page.copy(
-                        sections = page.sections.filter { it.layout != YtSection.LAYOUT_TAGS },
-                        chips = emptyList(),
-                        continuation = page.continuation?.let { ExploreMore + it },
-                    )
-                } else {
-                    val page = expandedMusicHome(continuation, log) { engines.extractMusicHome(it, log, refresh = refresh && it == null) }
-                    page.copy(chips = emptyList(), continuation = page.continuation ?: ExploreMore)
-                }
-            }
             FeedSession(
                 scope,
                 log,
-                reloadFetch = { fetch(it, true) },
+                reloadFetch = { engines.musicExplorePage(it, refresh = true, logger = log) },
                 arrangeSections = { sections -> musicExploreSections(sections) },
-            ) { fetch(it, false) }
+            ) { engines.musicExplorePage(it, logger = log) }
         }
         mode == AppMode.Music -> FeedSession(scope, log) { engines.extractMusicNewReleases(it, log) }
         tab == ModeTab.Subscriptions -> FeedSession(scope, log) { engines.extractChannelDetail("/feed/subscriptions", continuation = it, logger = log) }

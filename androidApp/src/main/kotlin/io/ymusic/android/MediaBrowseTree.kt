@@ -10,8 +10,8 @@ import androidx.media3.session.MediaConstants
 import io.ymusic.download.DownloadTask
 import io.ymusic.dynamicengine.yt.YtFeedItem
 import io.ymusic.dynamicengine.yt.YtFeedPage
+import io.ymusic.dynamicengine.yt.YtSection
 import io.ymusic.dynamicengine.yt.extractMusicBrowse
-import io.ymusic.dynamicengine.yt.extractMusicHome
 import io.ymusic.dynamicengine.yt.extractPlaylistDetail
 import io.ymusic.dynamicengine.yt.musicSearch
 import io.ymusic.dynamicengine.yt.search
@@ -19,21 +19,16 @@ import io.ymusic.player.PlayableItem
 import io.ymusic.ui.AppGraph
 import io.ymusic.ui.AppMode
 import io.ymusic.ui.MusicBrowsePrefix
-import io.ymusic.ui.MusicMixes
 import io.ymusic.ui.RadioStation
-import io.ymusic.ui.expandedMusicHome
-import io.ymusic.ui.musicExploreSections
-import io.ymusic.ui.musicMixes
+import io.ymusic.ui.musicExploreShelves
 import io.ymusic.ui.ownlibrary.OwnList
 import io.ymusic.ui.ownlibrary.OwnListKind
+import io.ymusic.ui.playhistory.PlayAgainSession
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.account_liked_videos
 import io.ymusic.ui.resources.car_continue
 import io.ymusic.ui.resources.car_more
-import io.ymusic.ui.resources.car_new_from_artists
-import io.ymusic.ui.resources.car_surprise_me
 import io.ymusic.ui.resources.car_your_library
-import io.ymusic.ui.resources.car_your_mixes
 import io.ymusic.ui.resources.car_your_playlists
 import io.ymusic.ui.resources.cd_shuffle
 import io.ymusic.ui.resources.mode_tab_downloads
@@ -43,7 +38,7 @@ import io.ymusic.ui.resources.own_kids_videos
 import io.ymusic.ui.resources.own_liked_music
 import io.ymusic.ui.resources.section_radio
 import io.ymusic.ui.resources.section_youtube
-import io.ymusic.ui.resources.tab_home
+import io.ymusic.ui.resources.section_yt_music
 import io.ymusic.ui.resources.ytmusic_tab_explore
 import io.ymusic.ui.searchOwn
 import io.ymusic.ui.toYtMedia
@@ -57,11 +52,12 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.TimeSource
 
 /**
- * The Android Auto / media-browser tree. The car plays music only, and its three tabs are grids of square tiles:
+ * The Android Auto / media-browser tree. Its four tabs are grids of square tiles:
  *
- *  - **Home** → Liked and Kids, Continue when something was interrupted, the playlists, and More (Downloads and
+ *  - **YT Music** → Liked and Kids, Continue when something was interrupted, the playlists, and More (Downloads and
  *    History). A list opens: Shuffle, then its songs, each playing the list from there.
- *  - **Explore** → the mixes YouTube makes for the account; a tap plays one at once.
+ *  - **Explore** → the shelves of the phone's Explore tab, each under its title; a tap plays at once.
+ *  - **YouTube** → the same as YT Music, of the YouTube mode's own lists.
  *  - **Radio** → the stations of the sync server under their country; a tap plays.
  *
  * Search results are grouped by the group-title content style: the user's own songs, playlists and stations, then
@@ -86,8 +82,10 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
     /** The last downloads list served — play context for [downloadsContext]. */
     private var lastDownloads: Pair<AppMode, List<DownloadTask>>? = null
 
-    /** The account's mixes and when they were read: YouTube renews them daily at most. */
-    private var lastMixes: Pair<MusicMixes, TimeSource.Monotonic.ValueTimeMark>? = null
+    /** Explore as last read, for the account that was signed in or for none. */
+    private var lastExplore: Explore? = null
+
+    private class Explore(val shelves: List<YtSection>, val signedIn: Boolean, val readAt: TimeSource.Monotonic.ValueTimeMark)
 
     fun rootItem(): MediaItem = ROOT_ITEM
 
@@ -122,17 +120,26 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
     suspend fun children(parentId: String, page: Int, pageSize: Int): List<MediaItem> {
         val all = when {
             parentId == ROOT -> listOf(
-                tab(TAB_HOME, getString(Res.string.tab_home), R.drawable.ic_car_home),
+                tab(TAB_MUSIC, getString(Res.string.section_yt_music), R.drawable.ic_car_music),
                 tab(TAB_EXPLORE, getString(Res.string.ytmusic_tab_explore), R.drawable.ic_car_explore),
+                tab(TAB_YOUTUBE, getString(Res.string.section_youtube), R.drawable.ic_car_youtube),
                 tab(TAB_RADIO, getString(Res.string.section_radio), R.drawable.ic_car_radio),
             )
-            parentId == TAB_HOME -> homeChildren()
+            parentId == TAB_MUSIC -> libraryChildren(AppMode.Music)
+            parentId == TAB_YOUTUBE -> libraryChildren(AppMode.Video)
             parentId == TAB_EXPLORE -> if (graph.offline.value.chosen) emptyList() else exploreChildren()
             parentId == TAB_RADIO -> if (graph.offline.value.chosen) emptyList() else radioChildren()
-            parentId == MORE -> listOf(
-                browsable(DOWNLOADS_PREFIX + AppMode.Music.key, getString(Res.string.mode_tab_downloads), art = CarTile.Downloads.target),
-                browsable(HISTORY_PREFIX + AppMode.Music.key, getString(Res.string.mode_tab_history), art = CarTile.History.target),
-            )
+            parentId.startsWith(EXPLORE_SHELF_PREFIX) -> {
+                val title = parentId.removePrefix(EXPLORE_SHELF_PREFIX)
+                explore().firstOrNull { it.header?.title == title }?.let { shelfTiles(it, group = null) }.orEmpty()
+            }
+            parentId.startsWith(MORE_PREFIX) -> {
+                val mode = parentId.removePrefix(MORE_PREFIX)
+                listOf(
+                    browsable(DOWNLOADS_PREFIX + mode, getString(Res.string.mode_tab_downloads), art = CarTile.Downloads.target),
+                    browsable(HISTORY_PREFIX + mode, getString(Res.string.mode_tab_history), art = CarTile.History.target),
+                )
+            }
             parentId.startsWith(OWN_LIST_PREFIX) || parentId.startsWith(HISTORY_PREFIX) ->
                 ownVideos(parentId).also { lastOwn = parentId to it }.map { video ->
                     remember(video)
@@ -154,9 +161,10 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
         return all.drop(page * pageSize).take(pageSize)
     }
 
-    private suspend fun homeChildren(): List<MediaItem> {
+    /** What the user has in [mode]. */
+    private suspend fun libraryChildren(mode: AppMode): List<MediaItem> {
         val store = graph.ownLibrary
-        val lists = store?.lists(AppMode.Music).orEmpty().filter { !it.hidden }
+        val lists = store?.lists(mode).orEmpty().filter { !it.hidden }
         suspend fun tile(list: OwnList, group: String? = null) = browsable(
             OWN_LIST_PREFIX + list.id,
             ownListName(list),
@@ -167,55 +175,81 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
         val group = getString(Res.string.car_your_playlists)
         return buildList {
             fixed.sortedBy { it.kind.ordinal }.forEach { add(tile(it)) }
-            continueTile()?.let(::add)
+            continueTile(mode)?.let(::add)
             playlists.forEach { add(tile(it, group)) }
-            add(browsable(MORE, getString(Res.string.car_more), art = CarTile.More.target, grid = true))
+            add(browsable(MORE_PREFIX + mode.key, getString(Res.string.car_more), art = CarTile.More.target, grid = true))
         }
     }
 
-    /** What stopped before its end: the paused queue, or the last one from an earlier run. Null while something plays. */
-    private suspend fun continueTile(): MediaItem? {
+    /** What stopped before its end in [mode]: the paused queue, or the last one from an earlier run. Null while something plays. */
+    private suspend fun continueTile(mode: AppMode): MediaItem? {
         val queue = graph.player.queue.value
         val held = queue.currentItem
         val status = graph.player.status.value
         if (held != null) {
-            if (status.playWhenReady && status.error == null) return null
-            return tile(CONTINUE, getString(Res.string.car_continue), held.displayThumbnailUrl ?: CarTile.Songs.target, held.displayTitle)
+            if ((status.playWhenReady && status.error == null) || graph.modes.ofQueue(queue.queueId) != mode) return null
+            return tile(CONTINUE_PREFIX + mode.key, getString(Res.string.car_continue), held.displayThumbnailUrl ?: CarTile.Songs.target, held.displayTitle)
         }
         val last = graph.playHistory?.playAgain?.sessions()?.firstOrNull() ?: return null
         val finished = last.durationMs > 0 && last.queueIndex >= last.queueSize - 1 && last.durationMs - last.positionMs < NEARLY_OVER_MS
-        if (finished) return null
-        return tile(CONTINUE, getString(Res.string.car_continue), last.thumbnailUrl ?: CarTile.Songs.target, last.title)
+        if (finished || modeOf(last) != mode) return null
+        return tile(CONTINUE_PREFIX + mode.key, getString(Res.string.car_continue), last.thumbnailUrl ?: CarTile.Songs.target, last.title)
     }
 
-    /** The mixes, or what YT Music shows a visitor when it has none to offer. */
-    private suspend fun exploreChildren(): List<MediaItem> {
-        val page = expandedMusicHome { graph.engines.extractMusicHome(it) }
-        val mixes = musicMixes(page.sections)
-        lastMixes = mixes to TimeSource.Monotonic.markNow()
-        val own = listOfNotNull(mixes.supermix) + mixes.styles
-        if (own.isEmpty() && mixes.discover == null && mixes.newReleases == null) {
-            return feedChildren(page.copy(sections = musicExploreSections(page.sections)))
+    /** The service whose history has what [session] stopped at; YT Music for anything else, a station say. */
+    private suspend fun modeOf(session: PlayAgainSession): AppMode {
+        val history = graph.playHistory ?: return AppMode.Music
+        val stoppedAt = history.playAgain.load(session.queueId)?.let { (saved, items) -> items.getOrNull(saved.queueIndex) }
+        val videoId = (stoppedAt as? PlayableItem.YtMedia)?.videoId ?: return AppMode.Music
+        suspend fun heardIn(mode: AppMode) = history.youtubeRecent(mode.key).any { it.id == videoId }
+        return if (heardIn(AppMode.Video) && !heardIn(AppMode.Music)) AppMode.Video else AppMode.Music
+    }
+
+    /** The service an own list, history or download list belongs to; what plays from it counts there. */
+    suspend fun modeOfContainer(containerId: String): AppMode {
+        if (containerId.startsWith(HISTORY_PREFIX)) return AppMode.of(containerId.removePrefix(HISTORY_PREFIX)) ?: AppMode.Music
+        val listId = containerId.removePrefix(OWN_LIST_PREFIX)
+        return if (graph.ownLibrary?.lists(AppMode.Video).orEmpty().any { it.id == listId }) AppMode.Video else AppMode.Music
+    }
+
+    /** The phone's Explore, a shelf under its title; one with more than fits ends in a tile that opens all of it. */
+    private suspend fun exploreChildren(): List<MediaItem> = explore().flatMap { shelf ->
+        val title = shelf.header?.title
+        val tiles = shelfTiles(shelf, title)
+        if (title == null || tiles.size <= MAX_SHELF_TILES) {
+            tiles.take(MAX_SHELF_TILES)
+        } else {
+            tiles.take(MAX_SHELF_TILES - 1) +
+                browsable(EXPLORE_SHELF_PREFIX + title, getString(Res.string.car_more), art = CarTile.More.target, group = title, grid = true)
         }
-        val group = getString(Res.string.car_your_mixes)
-        return buildList {
-            if (mixes.discover != null || mixes.styles.isNotEmpty()) {
-                add(tile(MIX_SURPRISE, getString(Res.string.car_surprise_me), CarTile.Surprise.target))
+    }
+
+    private suspend fun explore(): List<YtSection> {
+        val signedIn = graph.signedIn.value
+        lastExplore?.let { if (it.signedIn == signedIn && it.readAt.elapsedNow() < EXPLORE_KEPT) return it.shelves }
+        val shelves = graph.engines.musicExploreShelves(graph.logger?.fork("car-explore"))
+        lastExplore = Explore(shelves, signedIn, TimeSource.Monotonic.markNow()).takeIf { shelves.isNotEmpty() }
+        return shelves
+    }
+
+    /** Lists and songs as tiles that play at a tap. */
+    private fun shelfTiles(shelf: YtSection, group: String?): List<MediaItem> = shelf.items.mapNotNull { item ->
+        when (item.kind) {
+            YtFeedItem.KIND_VIDEO -> {
+                remember(item)
+                item.toMediaItem(group)
             }
-            mixes.newReleases?.let { add(tile(MIX_NEW, getString(Res.string.car_new_from_artists), it.art())) }
-            mixes.discover?.let { add(tile(MIX_PREFIX + it.url, it.title, it.art())) }
-            own.forEach { add(tile(MIX_PREFIX + it.url, it.title, it.art(), group = group)) }
+            YtFeedItem.KIND_PLAYLIST -> item.url?.let { tile(MIX_PREFIX + it, item.title, item.art(), item.subtitleLine1, group) }
+            else -> null
         }
-    }
+    }.take(MAX_WHOLE_SHELF)
 
-    private fun YtFeedItem.art(): String = thumbs.lastOrNull()?.url ?: CarTile.Playlist.target
-
-    /** The mixes last listed, read again once they are old or the process has not listed them. */
-    suspend fun mixes(): MusicMixes {
-        lastMixes?.let { (mixes, at) -> if (at.elapsedNow() < MIXES_KEPT) return mixes }
-        val read = musicMixes(expandedMusicHome { graph.engines.extractMusicHome(it) }.sections)
-        lastMixes = read to TimeSource.Monotonic.markNow()
-        return read
+    /** The item's cover, or a glyph when the car may not be given it: a refused picture leaves a hole. */
+    private fun YtFeedItem.art(): String {
+        val cover = thumbs.lastOrNull()?.url ?: return CarTile.Playlist.target
+        if (isAllowedArtworkTarget(cover)) return cover
+        graph.logger?.fork("car-art", mapOf("host" to Uri.parse(cover).host.orEmpty()))?.log(Logger.Level.WARN, "cover from a host the car is not given")
+        return CarTile.Playlist.target
     }
 
     private fun radioChildren(): List<MediaItem> = graph.radio.value.flatMap { country ->
@@ -293,6 +327,10 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
             val videoId = mediaId.removePrefix(YT_SONG_PREFIX)
             ytItem(videoId)?.toMediaItem(groupTitle = null)
         }
+        mediaId.startsWith(YT_VIDEO_PREFIX) -> {
+            val videoId = mediaId.removePrefix(YT_VIDEO_PREFIX)
+            ytItem(videoId)?.toMediaItem(groupTitle = null, prefix = YT_VIDEO_PREFIX)
+        }
         mediaId.startsWith(YT_LIST_SONG_PREFIX) -> {
             val (videoId, listUrl) = parseYtListSongId(mediaId) ?: return null
             ytItem(videoId)?.toMediaItem(groupTitle = null, listUrl = listUrl)
@@ -324,7 +362,7 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
                 val group = getString(Res.string.section_youtube)
                 videos.forEach { video ->
                     remember(video)
-                    add(video.toMediaItem(group))
+                    add(video.toMediaItem(group, prefix = YT_VIDEO_PREFIX))
                 }
             }
         }
@@ -343,6 +381,7 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
         val id = mediaItem.mediaId
         val ytVideoId = when {
             id.startsWith(YT_SONG_PREFIX) -> id.removePrefix(YT_SONG_PREFIX)
+            id.startsWith(YT_VIDEO_PREFIX) -> id.removePrefix(YT_VIDEO_PREFIX)
             id.startsWith(YT_LIST_SONG_PREFIX) -> parseYtListSongId(id)?.first
             id.startsWith(OWN_SONG_PREFIX) -> parseContextSongId(id, OWN_SONG_PREFIX)?.first
             else -> null
@@ -388,7 +427,7 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
                         YT_LIST_PREFIX + url,
                         item.title,
                         subtitle = item.subtitleLine1,
-                        art = item.thumbs.lastOrNull()?.url ?: CarTile.Playlist.target,
+                        art = item.art(),
                         group = group,
                     )
                 }
@@ -402,7 +441,12 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
         ytItems[item.id] = item
     }
 
-    private fun YtFeedItem.toMediaItem(groupTitle: String?, listUrl: String? = null, container: String? = null): MediaItem {
+    private fun YtFeedItem.toMediaItem(
+        groupTitle: String?,
+        listUrl: String? = null,
+        container: String? = null,
+        prefix: String = YT_SONG_PREFIX,
+    ): MediaItem {
         val metadata = MediaMetadata.Builder()
             .setTitle(title)
             .setArtist(channelTitle)
@@ -417,7 +461,7 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
                 when {
                     container != null -> "$OWN_SONG_PREFIX$id/$container"
                     listUrl != null -> "$YT_LIST_SONG_PREFIX$id/$listUrl"
-                    else -> YT_SONG_PREFIX + id
+                    else -> prefix + id
                 },
             )
             .setMediaMetadata(metadata.build())
@@ -500,23 +544,25 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
             )
             .build()
 
-        const val TAB_HOME = "tab_home"
+        const val TAB_MUSIC = "tab_music"
         const val TAB_EXPLORE = "tab_explore"
+        const val TAB_YOUTUBE = "tab_youtube"
         const val TAB_RADIO = "tab_radio"
 
-        /** Home's last tile: Downloads and History. */
-        const val MORE = "more"
+        /** A library tab's last tile, Downloads and History: "more:<mode>". */
+        const val MORE_PREFIX = "more:"
 
-        /** Goes on with what was interrupted, playable. */
-        const val CONTINUE = "continue"
+        /** Goes on with what was interrupted, playable: "continue:<mode>". */
+        const val CONTINUE_PREFIX = "continue:"
+
+        /** All of an Explore shelf too long for the tab: "shelf:<its title>". */
+        const val EXPLORE_SHELF_PREFIX = "shelf:"
 
         /** A radio station: "station:<station id>", playable. */
         const val STATION_PREFIX = "station:"
 
-        /** A YouTube mix that plays at a tap: "mix:<list app link>"; the two made here have a name instead of a link. */
+        /** A YouTube list that plays at a tap: "mix:<list app link>". */
         const val MIX_PREFIX = "mix:"
-        const val MIX_SURPRISE = "mix:surprise"
-        const val MIX_NEW = "mix:new"
 
         /** An own list in a random order: "ownshuffle:<container id>", playable. */
         const val OWN_SHUFFLE_PREFIX = "ownshuffle:"
@@ -536,8 +582,11 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
         /** A downloaded file: "dlsong:<task id>/<mode>". */
         const val DOWNLOAD_SONG_PREFIX = "dlsong:"
 
-        /** Playable YouTube video: `yt:<videoId>`. */
+        /** Playable YouTube video, played as YT Music's: `yt:<videoId>`. */
         const val YT_SONG_PREFIX = "yt:"
+
+        /** Playable YouTube video, played as YouTube's: `ytvideo:<videoId>`. */
+        const val YT_VIDEO_PREFIX = "ytvideo:"
 
         /** Playable YouTube video inside an engine playlist: `ytlistsong:<videoId>/<list app link>` —
          *  the list is the play context. */
@@ -549,6 +598,12 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
         private const val YT_CACHE_MAX = 1000
         private const val NEARLY_OVER_MS = 10_000L
         private const val MAX_YOUTUBE_RESULTS = 15
-        private val MIXES_KEPT = 6.hours
+        private val EXPLORE_KEPT = 1.hours
+
+        /** Tiles of one shelf in Explore, its More tile among them. */
+        private const val MAX_SHELF_TILES = 8
+
+        /** Media3 cuts a list the car reads at 256 KB, and with it whole shelves from the end. */
+        private const val MAX_WHOLE_SHELF = 50
     }
 }

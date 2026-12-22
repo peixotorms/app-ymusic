@@ -1,15 +1,22 @@
 package io.ymusic.ui
 
+import io.ymusic.dynamicengine.DynamicEngineManager
 import io.ymusic.dynamicengine.yt.YtFeedItem
 import io.ymusic.dynamicengine.yt.YtFeedPage
 import io.ymusic.dynamicengine.yt.YtSection
+import io.ymusic.dynamicengine.yt.extractMusicExplore
+import io.ymusic.dynamicengine.yt.extractMusicHome
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import projectcommon.error.errorCode
+import projectcommon.error.runSuspendCatching
 
 suspend fun expandedMusicHome(
     continuation: String? = null,
@@ -33,6 +40,52 @@ suspend fun expandedMusicHome(
         first.copy(partialErrorCode = error.errorCode() ?: if (error is TimeoutCancellationException) Pager.TIMEOUT_CODE else "E20032")
     }
 }
+
+private const val ExploreMore = "ymusic-explore:"
+
+/** A page of YT Music's Explore tab: the music home feed, then the Explore page's shelves once it runs out. */
+internal suspend fun DynamicEngineManager.musicExplorePage(continuation: String?, refresh: Boolean = false, logger: Logger? = null): YtFeedPage {
+    if (continuation != null && continuation.startsWith(ExploreMore)) {
+        val page = extractMusicExplore(continuation.removePrefix(ExploreMore).ifEmpty { null }, logger)
+        return page.copy(
+            sections = page.sections.filter { it.layout != YtSection.LAYOUT_TAGS },
+            chips = emptyList(),
+            continuation = page.continuation?.let { ExploreMore + it },
+        )
+    }
+    val page = expandedMusicHome(continuation, logger) { extractMusicHome(it, logger, refresh = refresh && it == null) }
+    return page.copy(chips = emptyList(), continuation = page.continuation ?: ExploreMore)
+}
+
+/**
+ * The Explore tab's shelves at once, arranged as the phone shows them, for a surface that cannot ask for more as it is
+ * scrolled (the car). Pages that do not come within [EXPLORE_WAIT_MS] are left out; only the first is needed.
+ */
+suspend fun DynamicEngineManager.musicExploreShelves(logger: Logger? = null): List<YtSection> = coroutineScope {
+    val explore = async {
+        withTimeoutOrNull(EXPLORE_WAIT_MS) {
+            runSuspendCatching { musicExplorePage(ExploreMore, logger = logger).sections }
+                .onFailure { logger?.log(Logger.Level.WARN, "the Explore page did not load", it) }
+                .getOrNull()
+        }.orEmpty()
+    }
+    val first = musicExplorePage(null, logger = logger)
+    var sections = first.sections
+    withTimeoutOrNull(EXPLORE_WAIT_MS) {
+        var next = first.continuation
+        while (next != null && !next.startsWith(ExploreMore)) {
+            val token = next
+            val page = runSuspendCatching { musicExplorePage(token, logger = logger) }
+                .onFailure { logger?.log(Logger.Level.WARN, "a page of the music home feed did not load", it) }
+                .getOrNull() ?: break
+            sections = appendFeedSections(sections, page.sections)
+            next = page.continuation
+        }
+    }
+    musicExploreSections(sections + explore.await())
+}
+
+private const val EXPLORE_WAIT_MS = 5_000L
 
 private enum class MusicHomeGroup {
     Fresh,
@@ -87,19 +140,6 @@ private fun mixRank(item: YtFeedItem): Int = when {
     else -> Regex("my mix ([0-9]+)").matchEntire(homeWords(item.title))?.groupValues?.get(1)?.toIntOrNull() ?: Int.MAX_VALUE
 }
 
-/** The mixes YouTube makes for the account, found among the home shelves; signed out there are none. */
-class MusicMixes(val discover: YtFeedItem?, val newReleases: YtFeedItem?, val supermix: YtFeedItem?, val styles: List<YtFeedItem>)
-
-fun musicMixes(sections: List<YtSection>): MusicMixes {
-    val playlists = sections.flatMap { it.items }.filter { it.kind == YtFeedItem.KIND_PLAYLIST && it.url != null }.distinctBy(::musicItemKey)
-    return MusicMixes(
-        discover = playlists.firstOrNull { homeWords(it.title) == "discover mix" },
-        newReleases = playlists.firstOrNull { freshRank(it) == 1 },
-        supermix = playlists.firstOrNull(::supermix),
-        styles = playlists.filter { !supermix(it) && mixRank(it) != Int.MAX_VALUE }.sortedBy(::mixRank),
-    )
-}
-
 /** Personalized items stay server-owned; unknown or renamed shelves retain their relative order. */
 fun musicHomeSections(sections: List<YtSection>, playlistsTitle: String): List<YtSection> {
     val groups = sections.groupBy(::homeGroup)
@@ -132,6 +172,13 @@ fun musicHomeSections(sections: List<YtSection>, playlistsTitle: String): List<Y
     }
 }
 
-/** Explore's arrangement: the home shelves without the account's own playlists, which the Home tab lists. */
-fun musicExploreSections(sections: List<YtSection>): List<YtSection> =
-    musicHomeSections(sections.filter { homeGroup(it) != MusicHomeGroup.Playlists }, "")
+/** The shelves Explore leaves out: the account's own playlists, which the Home tab lists, and what the user does not want there. */
+private val NOT_IN_EXPLORE = setOf(MusicHomeGroup.Playlists, MusicHomeGroup.Albums, MusicHomeGroup.Community)
+
+/** Explore's arrangement: the home shelves without those [NOT_IN_EXPLORE], and without artists. */
+fun musicExploreSections(sections: List<YtSection>): List<YtSection> = musicHomeSections(
+    sections.filter { homeGroup(it) !in NOT_IN_EXPLORE }
+        .map { section -> section.copy(items = section.items.filter { it.kind != YtFeedItem.KIND_CHANNEL }) }
+        .filter { it.items.isNotEmpty() },
+    "",
+)

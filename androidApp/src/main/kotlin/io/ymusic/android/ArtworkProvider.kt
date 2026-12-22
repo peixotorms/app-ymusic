@@ -190,4 +190,5 @@ internal const val ARTWORK_SIG_PARAM = "sig"
 /** Session/notification/Auto artwork target size, shared with Now Playing; the loader never upscales. */
 internal const val ARTWORK_MAX_PX = NOW_PLAYING_ART_PX
 
-private val ALLOWED_IMAGE_HOSTS = listOf("ytimg.com", "ggpht.com", "googleusercontent.com", "gstatic.com")
+/** `music.youtube.com/image/mixart` draws the covers of the account's mixes. */
+private val ALLOWED_IMAGE_HOSTS = listOf("ytimg.com", "ggpht.com", "googleusercontent.com", "gstatic.com", "music.youtube.com")

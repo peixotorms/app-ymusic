@@ -57,7 +57,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusDirection
@@ -595,8 +594,7 @@ private fun RailIconItem(section: AppSection, active: Boolean, focusRequester: F
         Modifier.size(RailItemTarget)
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .clip(RailItemShape)
-            .clickable(enabled = section.available, onClick = onClick)
-            .alpha(if (section.available) 1f else DisabledSectionAlpha)
+            .clickable(onClick = onClick)
             .semantics {
                 selected = active
                 contentDescription = label

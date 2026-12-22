@@ -60,9 +60,7 @@ import io.ymusic.ui.ownlibrary.OwnLibraryStore
 import io.ymusic.ui.ownlibrary.toOwnItem
 import io.ymusic.ui.playFromSearch
 import io.ymusic.ui.playMix
-import io.ymusic.ui.playNewReleases
 import io.ymusic.ui.playOwnList
-import io.ymusic.ui.playSurprise
 import io.ymusic.ui.playerErrorMessage
 import io.ymusic.ui.playhistory.PlayAgainStore
 import io.ymusic.ui.resources.Res
@@ -223,7 +221,8 @@ class PlaybackService : MediaLibraryService() {
             )
         }
         val castVolume = (application as YMusicApplication).castController?.volume
-        session?.player = if (castVolume != null) io.ymusic.android.cast.CastSessionPlayer(adapter, castVolume) else adapter
+        // The stations are a list to pick from, not one to play through.
+        session?.player = io.ymusic.android.cast.CastSessionPlayer(adapter, castVolume) { player.queue.value.currentItem.isStation }
         pendingPlayer?.release()
         pendingPlayer = null
         serviceScope.launch {
@@ -406,13 +405,19 @@ class PlaybackService : MediaLibraryService() {
         val coordinator = this.coordinator ?: return
         val chosen = items.getOrNull(startIndex) ?: items.firstOrNull() ?: return
         val id = chosen.mediaId
-        // The car's tree is YT Music only, and so is what a voice request starts.
-        modes?.pendingOverride = AppMode.Music
+        // Going on with the queue the player holds starts none, and would leave this for the next one.
+        val goesOn = id.startsWith(MediaBrowseTree.CONTINUE_PREFIX) && player?.queue?.value?.currentItem != null
+        // What the car starts is YT Music's, a voice request too, except what comes from YouTube's own lists.
+        if (!goesOn) modes?.pendingOverride = AppMode.of(id.removePrefix(MediaBrowseTree.CONTINUE_PREFIX)) ?: AppMode.Music
         when {
             // A voice request: no id, the words in requestMetadata (see onAddMediaItems).
             id.isEmpty() -> playFromVoice(chosen.requestMetadata.searchQuery, chosen.requestMetadata.extras)
             id.startsWith(MediaBrowseTree.YT_SONG_PREFIX) ->
                 coordinator.playNow(browsedVideo(tree, id.removePrefix(MediaBrowseTree.YT_SONG_PREFIX), chosen))
+            id.startsWith(MediaBrowseTree.YT_VIDEO_PREFIX) -> {
+                modes?.pendingOverride = AppMode.Video
+                coordinator.playNow(browsedVideo(tree, id.removePrefix(MediaBrowseTree.YT_VIDEO_PREFIX), chosen))
+            }
             id.startsWith(MediaBrowseTree.YT_LIST_SONG_PREFIX) -> {
                 val (videoId, listUrl) = tree.parseYtListSongId(id) ?: return
                 serviceScope.launch {
@@ -429,23 +434,19 @@ class PlaybackService : MediaLibraryService() {
                     }
                 }
             }
-            id == MediaBrowseTree.CONTINUE -> resumeWhenReady()
+            id.startsWith(MediaBrowseTree.CONTINUE_PREFIX) -> resumeWhenReady()
             id.startsWith(MediaBrowseTree.STATION_PREFIX) -> tree.station(id)?.let(coordinator::playStation)
-            id.startsWith(MediaBrowseTree.MIX_PREFIX) -> start("auto-mix") {
-                when (id) {
-                    MediaBrowseTree.MIX_SURPRISE -> coordinator.playSurprise(tree.mixes())
-                    MediaBrowseTree.MIX_NEW -> coordinator.playNewReleases(tree.mixes())
-                    else -> coordinator.playMix(id.removePrefix(MediaBrowseTree.MIX_PREFIX))
-                }
-            }
+            id.startsWith(MediaBrowseTree.MIX_PREFIX) -> start("auto-mix") { coordinator.playMix(id.removePrefix(MediaBrowseTree.MIX_PREFIX)) }
             id.startsWith(MediaBrowseTree.OWN_SHUFFLE_PREFIX) -> start("auto-own-shuffle") {
                 val containerId = id.removePrefix(MediaBrowseTree.OWN_SHUFFLE_PREFIX)
+                modes?.pendingOverride = tree.modeOfContainer(containerId)
                 coordinator.playOwnList(containerId.removePrefix(MediaBrowseTree.OWN_LIST_PREFIX), shuffle = true)
             }
             id.startsWith(MediaBrowseTree.OWN_SONG_PREFIX) -> {
                 val (videoId, containerId) = tree.parseContextSongId(id, MediaBrowseTree.OWN_SONG_PREFIX) ?: return
                 serviceScope.launch {
                     val played = runSuspendCatching {
+                        modes?.pendingOverride = tree.modeOfContainer(containerId)
                         if (containerId.startsWith(MediaBrowseTree.OWN_LIST_PREFIX)) {
                             coordinator.playOwnList(containerId.removePrefix(MediaBrowseTree.OWN_LIST_PREFIX), startVideoId = videoId)
                         } else {
