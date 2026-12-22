@@ -1,5 +1,21 @@
 # Changelog
 
+## 4.0.41
+
+### 2026-12-22
+
+Radio, and a new layout for the car. A fork-only release: upstream is still at 4.0.29.
+
+- **Radio** is in the menu: live stations by country, with their logos. You add, order and hide them on the sync
+  server's Radio page, and the app follows. A station plays in its best quality, comes back by itself after a lost
+  connection, and shows the song when the station sends it. Next and Previous go to the next station.
+- **Android Auto** has three tabs of tiles: Home, Explore and Radio. Home has Liked Music, Kids Music, Continue, your
+  playlists, and More with Downloads and History. A list opens with Shuffle on top, and a song plays the list from
+  there. In Explore one tap plays a mix, Surprise me or New from my artists.
+- **Search and voice in the car** look in your own songs, playlists and stations first, then YouTube Music, then
+  YouTube. "Play music" goes on with the last session, or shuffles your liked music.
+- **Kids:** what you play from the Kids lists is no longer reported to YouTube, so it stays out of your suggestions.
+
 ## 4.0.40
 
 ### 2026-12-22

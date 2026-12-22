@@ -10,6 +10,7 @@ This is a personal, Android-only fork of [YMusic V4](https://github.com/ymusic-i
 
 - Browse YouTube Music, playlists, and your signed-in library.
 - Like or unlike tracks from the phone or Android Auto.
+- Listen to live radio stations, managed on your own sync server.
 - Control playback through Android Auto and cast audio to Google Cast speakers.
 - Skip sponsored segments with SponsorBlock.
 - Adjust audio buffering and manage offline downloads.
