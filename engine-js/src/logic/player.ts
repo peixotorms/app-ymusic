@@ -63,6 +63,7 @@ onAccept(
       speed: Number.isFinite(speed) ? speed : 1,
       pitch: Number.isFinite(pitch) ? pitch : 1,
       loop: a["loop"] === true,
+      reported: a["reported"] !== false,
       ...(typeof a["audioBufferSeconds"] === "number"
         ? { audioBufferSeconds: a["audioBufferSeconds"] as number }
         : {}),

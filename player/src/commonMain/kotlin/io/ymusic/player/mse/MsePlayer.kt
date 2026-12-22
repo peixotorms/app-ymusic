@@ -274,6 +274,7 @@ class MsePlayer internal constructor(
                     pitch = config.pitchFactor.coerceIn(0.5f, 2f),
                     loop = loop,
                     audioBufferSeconds = config.audioBufferAheadSeconds,
+                    reported = source.reported,
                 )
                 trace.commandAcked()
             } catch (error: CancellationException) {

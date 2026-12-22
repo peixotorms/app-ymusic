@@ -89,6 +89,9 @@ sealed interface PlayableItem {
  *
  * This is a deliberately **narrow common core** — only what genuinely overlaps between a native
  * decoder and the YouTube engine. Engine-specific features do NOT go here; they belong behind
+/** Whether this is a live radio station: it has no order to shuffle or repeat, no length and no speed. */
+val PlayableItem?.isStation: Boolean get() = (this as? PlayableItem.LocalMedia)?.stationId != null
+
  * optional capability interfaces queried with `engine as? Capability` (audio-track selection,
  * captions, video-quality selection for YouTube) — never as degenerate methods every engine must
  * stub, which was the legacy `BasicMediaPlayer` smell.

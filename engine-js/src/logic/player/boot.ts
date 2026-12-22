@@ -31,7 +31,7 @@ import { installPlayerAdStrip } from "./skip_ads";
 import { installSabrIntercept } from "../yt/sabr_http";
 import { installAdaptiveFormatsHeader } from "../yt/sabr_af";
 import { installWatchNextHarvest } from "./watch_next";
-import { installQoeBlock } from "./stats_qoe";
+import { installStatsBlock, setPlayReported } from "./stats";
 import { isAudioOnly, setAudioOnly, setYmQuality, ymQuality } from "./audio_only";
 import { isYmLive } from "./live";
 import { channelUrl } from "../yt/parse";
@@ -719,6 +719,8 @@ export interface PlayerLoadOptions {
   pitch: number;
   loop: boolean;
   audioBufferSeconds?: number;
+  /** False: YouTube is not told of the play. */
+  reported: boolean;
 }
 
 /** A re-mint's BotGuard run sees the env the first snapshot saw: desktop geometry, real layout. */
@@ -848,7 +850,7 @@ class Player {
     installSabrIntercept();
     installAdaptiveFormatsHeader();
     installWatchNextHarvest();
-    installQoeBlock();
+    installStatsBlock();
 
     out["jsUrl"] = jsUrl;
     out["step"] = "basejs";
@@ -1078,6 +1080,7 @@ class Player {
     };
     this.ensureCreated(out);
     this.pendingBufferPreload = "";
+    setPlayReported(videoId, options.reported);
     activateCaptionVideo(videoId);
     playbackBuffer.load(videoId, ao, options.audioBufferSeconds);
     pictureW = 0;

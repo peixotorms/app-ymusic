@@ -78,6 +78,7 @@ class DynamicEnginePlayer private constructor(
         pitch: Float = 1f,
         loop: Boolean = false,
         audioBufferSeconds: Int? = null,
+        reported: Boolean = true,
     ): JsonObject {
         val response = engine.jsonCommand(
             "player/load",
@@ -92,6 +93,7 @@ class DynamicEnginePlayer private constructor(
                 writer.name("speed").value(speed.toString())
                 writer.name("pitch").value(pitch.toString())
                 writer.name("loop").value(loop)
+                if (!reported) writer.name("reported").value(false)
                 audioBufferSeconds?.let { writer.name("audioBufferSeconds").value(it) }
             },
             logger?.fork("load", mapOf("videoId" to videoId, "audioOnly" to audioOnly)),
