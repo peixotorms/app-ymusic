@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 4.0.40
+
+### 2026-12-22
+
+The video quality stays where you set it. A fork-only release: upstream is still at 4.0.29.
 
 - **YouTube:** the video quality you pick now stays for every later video, also after closing the app. A video
   without that size plays in the next one under it, or else above it, and the one after goes back to your pick. It
