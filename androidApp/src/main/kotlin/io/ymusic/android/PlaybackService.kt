@@ -68,9 +68,7 @@ import io.ymusic.ui.resources.cd_repeat_all
 import io.ymusic.ui.resources.cd_repeat_off
 import io.ymusic.ui.resources.cd_repeat_one
 import io.ymusic.ui.resources.cd_shuffle
-import io.ymusic.ui.resources.own_add_to_kids
 import io.ymusic.ui.resources.own_library_error
-import io.ymusic.ui.resources.own_remove_from_kids
 import io.ymusic.ui.resources.video_details_like
 import io.ymusic.ui.resources.video_details_unlike
 import io.ymusic.ui.youtubeThumbUrl
@@ -94,6 +92,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.getString
@@ -235,13 +234,13 @@ class PlaybackService : MediaLibraryService() {
         val membership = if (store == null) {
             flowOf(Unit)
         } else {
-            merge(*AppMode.entries.flatMap { listOf(store.likedIds(it), store.kidsIds(it)) }.toTypedArray()).map { }
+            merge(*AppMode.entries.map(store::likedIds).toTypedArray()).map { }
         }
         serviceScope.launch {
-            combine(player.status, player.queue, membership) { status, queue, _ ->
-                customButtons(queue, isPlaying(status, queue), ownMembership(queue))
-            }.distinctUntilChanged().collect { buttons ->
-                session?.setMediaButtonPreferences(buttons)
+            combine(player.status, player.queue, membership, carConnected(this@PlaybackService).onStart { emit(false) }) { status, queue, _, inCar ->
+                ButtonState(isPlaying(status, queue), queue.shuffle, queue.loopMode, queue.currentItem.isStation, ownMembership(queue), inCar)
+            }.distinctUntilChanged().collect { state ->
+                session?.setMediaButtonPreferences(customButtons(state))
             }
         }
         serviceScope.launch {
@@ -265,44 +264,43 @@ class PlaybackService : MediaLibraryService() {
     private var errorText: Pair<PlayerError, String>? = null
     private val errorTextChanged = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
-    /** Auto shows custom actions only (a legacy controller sees no shuffle/repeat otherwise). Android 13+
-     *  media controls show two custom actions, so a paused session trades repeat for close. */
-    /** Whether the current video is in its mode's own Liked and Kids lists; null when it is not a video that can be saved. */
-    private class OwnMembership(val videoId: String, val liked: Boolean, val kids: Boolean)
+    /** Whether the current video is in its mode's own Liked list; null when it is not a video that can be saved. */
+    private data class OwnMembership(val videoId: String, val liked: Boolean)
 
-    private fun ownMembership(queue: io.ymusic.player.QueueState): OwnMembership? {
+    /** What the buttons are made from. Compare this, never the buttons: [CommandButton] leaves its extras out of
+     *  equals, so the next song's heart passes for the last one's and keeps that song's id, which a tap then fails on. */
+    private data class ButtonState(
+        val playing: Boolean,
+        val shuffle: Boolean,
+        val loop: LoopMode,
+        val station: Boolean,
+        val own: OwnMembership?,
+        val inCar: Boolean,
+    )
+
+    private fun ownMembership(queue: QueueState): OwnMembership? {
         val store = ownLibrary ?: return null
         val video = coordinator?.downloadable(queue.currentItem) ?: return null
         val mode = modes?.ofQueue(queue.queueId) ?: return null
-        return OwnMembership(video.id, video.id in store.likedIds(mode).value, video.id in store.kidsIds(mode).value)
+        return OwnMembership(video.id, video.id in store.likedIds(mode).value)
     }
 
-    private suspend fun customButtons(queue: QueueState, playing: Boolean, own: OwnMembership?): ImmutableList<CommandButton> {
-        val shuffle = queue.shuffle
-        val station = queue.currentItem.isStation
+    /** Auto shows custom actions only (a legacy controller sees no shuffle/repeat otherwise). Android 13+
+     *  media controls show two custom actions, so a paused session trades repeat for close. */
+    private suspend fun customButtons(state: ButtonState): ImmutableList<CommandButton> {
+        val (playing, shuffle, loop, station, own, inCar) = state
         val buttons = ImmutableList.builder<CommandButton>()
-        val extras = own?.let { Bundle().apply { putString(RATING_VIDEO_ID, it.videoId) } }
-        if (own != null && extras != null) {
-            val command = if (own.liked) COMMAND_UNLIKE else COMMAND_LIKE
-            buttons.add(
-                CommandButton.Builder(if (own.liked) CommandButton.ICON_HEART_FILLED else CommandButton.ICON_HEART_UNFILLED)
-                    .setDisplayName(getString(if (own.liked) Res.string.video_details_unlike else Res.string.video_details_like))
-                    .setSessionCommand(SessionCommand(command.customAction, extras))
-                    .setExtras(extras)
-                    .build(),
-            )
-        }
-        // Last: the phone's media controls show the first two actions, the car shows them all.
-        val kidsButton = if (own != null && extras != null) {
-            CommandButton.Builder(CommandButton.ICON_UNDEFINED)
-                .setCustomIconResId(if (own.kids) R.drawable.ic_kids_on else R.drawable.ic_kids)
-                .setDisplayName(getString(if (own.kids) Res.string.own_remove_from_kids else Res.string.own_add_to_kids))
-                .setSessionCommand(SessionCommand(COMMAND_KIDS.customAction, extras))
+        val heart = own?.let {
+            val extras = Bundle().apply { putString(RATING_VIDEO_ID, it.videoId) }
+            val command = if (it.liked) COMMAND_UNLIKE else COMMAND_LIKE
+            CommandButton.Builder(if (it.liked) CommandButton.ICON_HEART_FILLED else CommandButton.ICON_HEART_UNFILLED)
+                .setDisplayName(getString(if (it.liked) Res.string.video_details_unlike else Res.string.video_details_like))
+                .setSessionCommand(SessionCommand(command.customAction, extras))
                 .setExtras(extras)
                 .build()
-        } else {
-            null
         }
+        // The phone's media controls show the first two buttons only; the car shows them all, and has the heart on the right.
+        if (!inCar) heart?.let(buttons::add)
         val shuffleButton = CommandButton.Builder(if (shuffle) CommandButton.ICON_SHUFFLE_ON else CommandButton.ICON_SHUFFLE_OFF)
             .setDisplayName(getString(Res.string.cd_shuffle))
             .setSessionCommand(COMMAND_SHUFFLE)
@@ -315,11 +313,10 @@ class PlaybackService : MediaLibraryService() {
                 .build()
             if (!station) buttons.add(shuffleButton)
             buttons.add(closeButton)
-            kidsButton?.let(buttons::add)
+            if (inCar) heart?.let(buttons::add)
             return buttons.build()
         }
         if (station) return buttons.build()
-        val loop = queue.loopMode
         buttons.add(
             shuffleButton,
             CommandButton.Builder(
@@ -341,7 +338,7 @@ class PlaybackService : MediaLibraryService() {
                 .setSessionCommand(COMMAND_REPEAT)
                 .build(),
         )
-        kidsButton?.let(buttons::add)
+        if (inCar) heart?.let(buttons::add)
         return buttons.build()
     }
 
@@ -579,7 +576,6 @@ class PlaybackService : MediaLibraryService() {
                         .add(COMMAND_CLOSE)
                         .add(COMMAND_LIKE)
                         .add(COMMAND_UNLIKE)
-                        .add(COMMAND_KIDS)
                         .build(),
                 )
                 .build(),
@@ -604,19 +600,19 @@ class PlaybackService : MediaLibraryService() {
                     },
                 )
                 COMMAND_CLOSE.customAction -> dismiss()
-                COMMAND_LIKE.customAction, COMMAND_UNLIKE.customAction, COMMAND_KIDS.customAction -> {
+                COMMAND_LIKE.customAction, COMMAND_UNLIKE.customAction -> {
                     val id = args.getString(RATING_VIDEO_ID) ?: customCommand.customExtras.getString(RATING_VIDEO_ID)
                     val store = ownLibrary
                     val video = coordinator?.downloadable(queue.currentItem)?.takeIf { it.id == id }
-                    if (store == null || video == null) return Futures.immediateFuture(SessionResult(SessionError.ERROR_BAD_VALUE))
+                    if (store == null || video == null) {
+                        log?.log(Logger.Level.WARN, "a controller's heart is not for the current song")
+                        return Futures.immediateFuture(SessionResult(SessionError.ERROR_BAD_VALUE))
+                    }
                     val mode = modes?.ofQueue(queue.queueId) ?: AppMode.Music
                     val action = customCommand.customAction
                     return future {
                         try {
-                            when (action) {
-                                COMMAND_KIDS.customAction -> store.setKids(mode, video.toOwnItem(), video.id !in store.kidsIds(mode).value)
-                                else -> store.setLiked(mode, video.toOwnItem(), action == COMMAND_LIKE.customAction)
-                            }
+                            store.setLiked(mode, video.toOwnItem(), action == COMMAND_LIKE.customAction)
                             SessionResult(SessionResult.RESULT_SUCCESS)
                         } catch (error: CancellationException) {
                             throw error
@@ -1121,7 +1117,6 @@ class PlaybackService : MediaLibraryService() {
         val COMMAND_CLOSE = SessionCommand("io.ymusic.android.playback.CLOSE", Bundle.EMPTY)
         val COMMAND_LIKE = SessionCommand("io.ymusic.android.playback.LIKE", Bundle.EMPTY)
         val COMMAND_UNLIKE = SessionCommand("io.ymusic.android.playback.UNLIKE", Bundle.EMPTY)
-        val COMMAND_KIDS = SessionCommand("io.ymusic.android.playback.KIDS", Bundle.EMPTY)
         const val RATING_VIDEO_ID = "io.ymusic.android.playback.VIDEO_ID"
         const val DISMISS_REQUEST_CODE = 100
 

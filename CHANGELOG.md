@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.0.44
+
+### 2026-12-25
+
+The heart in the car. A fork-only release: upstream is still at 4.0.29.
+
+- **Fixed:** the heart in the car did nothing after a song change. The car kept the last song's button until something
+  else about the buttons changed, and a tap on it was refused as meant for another song.
+- **Android Auto** no longer shows Add to Kids, and has the heart on the right. The phone's own media controls keep the
+  heart first.
+
 ## 4.0.43
 
 ### 2026-12-22
