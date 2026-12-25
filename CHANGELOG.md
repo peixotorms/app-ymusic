@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.0.45
+
+### 2026-12-25
+
+YouTube's own Shorts. A fork-only release: upstream is still at 4.0.29.
+
+- **Fixed:** the Shorts tab shows YouTube's Shorts feed, with your account's recommendations when signed in. It listed
+  Shorts of channels you follow or have liked videos from.
+- **Shorts go on** for as long as you swipe, and Show more adds to the list. Shorts that YouTube marks as ads are left out.
+
 ## 4.0.44
 
 ### 2026-12-25

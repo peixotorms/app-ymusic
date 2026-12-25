@@ -245,6 +245,7 @@ private suspend fun readItem(r: JsonReader): YtFeedItem {
     var ownerBadge: String? = null
     var accent: String? = null
     var removeToken: String? = null
+    var channelThumbs: List<YtThumb> = emptyList()
     r.beginObject()
     while (r.hasNextObjectKey()) {
         when (r.nextKey()) {
@@ -268,6 +269,7 @@ private suspend fun readItem(r: JsonReader): YtFeedItem {
             "ownerBadge" -> ownerBadge = r.stringOrNull()
             "accent" -> accent = r.stringOrNull()
             "removeToken" -> removeToken = r.stringOrNull()
+            "channelThumbs" -> channelThumbs = r.readArrayOf { readThumb(it) }
             else -> r.skipValue()
         }
     }
@@ -275,7 +277,7 @@ private suspend fun readItem(r: JsonReader): YtFeedItem {
     return YtFeedItem(
         kind, id, title, subtitleLine1, subtitleLine2, channelId, channelTitle, channelUrl, url, thumbs,
         duration, durationMs, itemCount, live, musicVideo, watchedPercent, album, ownerBadge,
-        accent, removeToken,
+        accent, removeToken, channelThumbs,
     )
 }
 

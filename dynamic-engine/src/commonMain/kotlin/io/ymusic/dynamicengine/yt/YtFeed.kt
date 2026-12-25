@@ -60,6 +60,8 @@ data class YtFeedItem(
     /** [removeFromPlaylist]'s token: set when YouTube offers removing this video from the playlist
      *  being shown (the viewer's own); null elsewhere. */
     val removeToken: String? = null,
+    /** The channel's picture, variants in source order; only [extractShortsFeed] brings it. */
+    val channelThumbs: List<YtThumb> = emptyList(),
 ) {
     companion object {
         const val KIND_VIDEO = "video"

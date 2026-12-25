@@ -88,6 +88,15 @@ suspend fun DynamicEngineManager.extractTrendingMusicFeed(logger: Logger? = null
     }
 
 /**
+ * YouTube's Shorts feed: the signed-in viewer's recommendations, general ones when signed out. Without a
+ * [continuation] it starts anew, with other Shorts each time; it does not end.
+ */
+suspend fun DynamicEngineManager.extractShortsFeed(continuation: String? = null, logger: Logger? = null): YtFeedPage =
+    feedCommand("yt/shorts", logger.cmd("extractShortsFeed", "continuation" to continuation.crumbToken())) { w ->
+        w.optionalField("continuation", continuation)
+    }
+
+/**
  * A playlist detail page. [url] is an engine-composed app link ("/playlist?list=…", possibly with
  * engine-private query state) from a [YtFeedItem.url] or [YtSectionHeader.ctaDeeplink] — passed back
  * VERBATIM; the engine decides how to serve it (VL browse, Mix watch-panel, …).

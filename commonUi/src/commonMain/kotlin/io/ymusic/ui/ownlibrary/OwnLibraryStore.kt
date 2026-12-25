@@ -283,27 +283,6 @@ class OwnLibraryStore(private val driver: SqlDriver) {
         pool("l.kind = 'liked'").ifEmpty { pool("l.kind != 'liked'") }
     }
 
-    /** The channels behind the [mode]'s saved items, in no particular order. */
-    suspend fun channelUrls(mode: AppMode, limit: Int = 24): List<String> = withContext(io) {
-        driver.executeQuery(
-            null,
-            """
-            SELECT DISTINCT i.channel_url FROM lib_item i
-            JOIN lib_entry e ON e.item_id = i.id JOIN lib_list l ON l.id = e.list_id
-            WHERE l.mode = ? AND i.channel_url IS NOT NULL AND i.channel_url != '' ORDER BY RANDOM() LIMIT ?
-            """.trimIndent(),
-            { cursor ->
-                val urls = ArrayList<String>()
-                while (cursor.next().value) cursor.getString(0)?.let(urls::add)
-                QueryResult.Value(urls)
-            },
-            2,
-        ) {
-            bindString(0, mode.key)
-            bindLong(1, limit.toLong())
-        }.value
-    }
-
     /** Like or unlike [item] in [mode]. */
     suspend fun setLiked(mode: AppMode, item: OwnItem, liked: Boolean) = setMember(fixedListId(mode, OwnListKind.Liked), item, liked)
 

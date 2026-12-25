@@ -58,6 +58,8 @@ export interface WireFeedItem {
   /** Opaque yt/playlist/remove token: present when YouTube offers removing this video from the
    *  playlist being shown (the viewer's own). */
   removeToken?: string;
+  /** The channel's picture, variants in source order; only the Shorts feed sends it. */
+  channelThumbs?: WireThumb[];
 }
 
 export interface WireChip {

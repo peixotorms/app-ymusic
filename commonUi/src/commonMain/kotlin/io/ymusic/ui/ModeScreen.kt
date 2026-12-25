@@ -187,9 +187,14 @@ internal fun ModeScreen(
 
 /** A Short picked from the tab's list opens on the Shorts screen, with the rest of the list after and before it. */
 private fun playShorts(graph: AppGraph, coordinator: PlaybackCoordinator, pager: Pager, tapped: YtFeedItem) {
-    val shorts = (pager.state.value as? Pager.State.Ready)?.sections.orEmpty().flatMap { it.items }.filter { it.kind == YtFeedItem.KIND_VIDEO }
+    val page = pager.state.value as? Pager.State.Ready
+    val shorts = page?.sections.orEmpty().flatMap { it.items }.filter { it.kind == YtFeedItem.KIND_VIDEO }
     graph.modes.pendingUntracked = true
-    coordinator.playAll(shorts, startIndex = shorts.indexOfFirst { it.id == tapped.id }.coerceAtLeast(0))
+    coordinator.playAll(
+        shorts,
+        startIndex = shorts.indexOfFirst { it.id == tapped.id }.coerceAtLeast(0),
+        source = page?.continuation?.let { ShortsQueueSource(graph, it, shorts.map { short -> short.id }, graph.logger?.fork("shorts-queue")) },
+    )
     graph.pip.nowPlayingOpen.value = true
 }
 
