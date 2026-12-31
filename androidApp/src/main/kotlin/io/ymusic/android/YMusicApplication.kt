@@ -246,6 +246,12 @@ class YMusicApplication : Application() {
     fun graphAsync(): Deferred<AppGraph> =
         builtGraph ?: appScope.async { buildGraph() }.also { builtGraph = it }
 
+    override fun onCreate() {
+        super.onCreate()
+        // The car, a widget or a media button starts the app with no window; [MainActivity] sets it as its own come and go.
+        QuickJsRuntime.timersInBackground = true
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)

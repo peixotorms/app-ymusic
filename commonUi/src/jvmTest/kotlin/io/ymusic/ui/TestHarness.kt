@@ -136,6 +136,7 @@ internal class StubPlayer : Player {
         source: io.ymusic.player.QueueSource?,
         origin: io.ymusic.player.QueueOrigin,
         shuffle: Boolean?,
+        load: Boolean,
     ) {
         lastQueue = items
         lastPlayIndex = playIndex
@@ -181,9 +182,9 @@ internal class StubPlayer : Player {
 
     override fun clearSkipSegments() {}
 
-    override fun skipNext() {}
+    override fun skipNext(andPlay: Boolean) {}
 
-    override fun skipPrev() {}
+    override fun skipPrev(andPlay: Boolean) {}
 
     override fun fastForward(ms: Long) {}
 

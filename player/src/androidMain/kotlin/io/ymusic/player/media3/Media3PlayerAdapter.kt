@@ -72,6 +72,11 @@ class Media3PlayerAdapter(
     /** The user-facing message controllers (Android Auto) show for a playback failure; null = the
      *  raw code + message. Re-read on every [extraInvalidations] emission. */
     private val errorMessage: (PlayerError) -> String? = { null },
+    /** Next (true) and previous from a controller. */
+    private val skip: (next: Boolean) -> Unit = { next -> if (next) player.skipNext() else player.skipPrev() },
+    /** The user closed the player. Only then does an item that is not loaded read as IDLE, for which Android Auto
+     *  takes its player away; otherwise it is a paused one. */
+    private val closed: () -> Boolean = { false },
 ) : SimpleBasePlayer(Looper.getMainLooper()) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
@@ -115,12 +120,13 @@ class Media3PlayerAdapter(
         val error = (status.state as? PlaybackState.Error)?.error
 
         // media3 has no CONNECTING state: an engine still initializing with a queue reads as
-        // BUFFERING, so session surfaces show their loading treatment instead of a dead IDLE.
+        // BUFFERING, so session surfaces show their loading treatment instead of a dead IDLE. Without
+        // the play intent they show BUFFERING as paused.
         val initializing = (status.state as? PlaybackState.Uninitialized)?.isInitializing == true
         val playbackState = when {
             items.isEmpty() || error != null -> Media3Player.STATE_IDLE
             prepared == null ->
-                if (initializing || status.playWhenReady) Media3Player.STATE_BUFFERING else Media3Player.STATE_IDLE
+                if (initializing || status.playWhenReady || !closed()) Media3Player.STATE_BUFFERING else Media3Player.STATE_IDLE
             prepared.ended -> Media3Player.STATE_ENDED
             prepared.buffering -> Media3Player.STATE_BUFFERING
             else -> Media3Player.STATE_READY
@@ -253,9 +259,8 @@ class Media3PlayerAdapter(
 
     override fun handleSeek(mediaItemIndex: Int, positionMs: Long, seekCommand: Int): ListenableFuture<*> = done {
         when (seekCommand) {
-            Media3Player.COMMAND_SEEK_TO_NEXT, Media3Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM -> player.skipNext()
-            Media3Player.COMMAND_SEEK_TO_PREVIOUS, Media3Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM ->
-                player.skipPrev()
+            Media3Player.COMMAND_SEEK_TO_NEXT, Media3Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM -> skip(true)
+            Media3Player.COMMAND_SEEK_TO_PREVIOUS, Media3Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> skip(false)
             Media3Player.COMMAND_SEEK_TO_MEDIA_ITEM -> {
                 val absolute = toAbsolute(mediaItemIndex)
                 if (absolute != C.INDEX_UNSET && absolute != player.queue.value.currentIndex) {

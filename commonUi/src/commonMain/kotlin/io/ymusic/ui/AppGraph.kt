@@ -31,6 +31,7 @@ import kmpcommon.log.Logger
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
@@ -47,6 +48,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import projectcommon.error.DISK_FULL_CODE
@@ -345,6 +347,26 @@ class AppGraph(
         combine(saved, server, ::stations).stateIn(processScope, SharingStarted.Eagerly, stations(saved.value, server.value))
     }
 
+    /** Set for [NOTICE_SHOWN] when the connection goes and when it is back. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val networkNotice: StateFlow<NetworkNotice?> = run {
+        var told = false
+        offline.transformLatest { state ->
+            if (state == OfflineState.NoNetwork) delay(LOSS_SETTLES)
+            val notice = when (state) {
+                OfflineState.NoNetwork -> NetworkNotice.Lost.takeUnless { told }
+                OfflineState.Online -> NetworkNotice.Back.takeIf { told }
+                else -> null
+            }
+            if (notice != null) {
+                told = notice == NetworkNotice.Lost
+                emit(notice)
+                delay(NOTICE_SHOWN)
+            }
+            emit(null)
+        }.stateIn(processScope, SharingStarted.Eagerly, null)
+    }
+
     /** Emits when a connection the user did not switch off comes back. */
     val reconnected = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
@@ -372,7 +394,7 @@ class AppGraph(
                     lost = false
                     reconnected.tryEmit(Unit)
                     val stopped = (player.status.value.state as? io.ymusic.player.PlaybackState.Error)?.error
-                    if (stopped != null && stopped.canRetry) player.reload()
+                    if (stopped != null && stopped.canRetry && player.status.value.playWhenReady) player.reload()
                 }
             }
         }
@@ -529,6 +551,10 @@ class AppGraph(
         val SYNC_AFTER_CHANGE = 2.seconds
         val SYNC_AFTER_TYPING = 1500.milliseconds
         val SYNC_EVERY = 5.minutes
+
+        /** Moving between networks leaves a gap about this long, not worth a notice. */
+        val LOSS_SETTLES = 2.seconds
+        val NOTICE_SHOWN = 3.seconds
     }
 }
 

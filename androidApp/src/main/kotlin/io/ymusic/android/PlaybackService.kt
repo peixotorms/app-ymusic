@@ -94,6 +94,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.getString
 import projectcommon.error.errorCode
@@ -146,6 +148,11 @@ class PlaybackService : MediaLibraryService() {
     /** Closed from the notification: stop() keeps the item, so nothing is posted until playback starts again. */
     private var dismissed = false
 
+    /** What played last is only held for the car to go on with: nothing is posted until it plays. */
+    private var held = false
+    private var inCar = false
+    private val holding = Mutex()
+
     private var notificationPostedAt = 0L
     private var notificationJob: Job? = null
 
@@ -167,6 +174,7 @@ class PlaybackService : MediaLibraryService() {
         // binding, leaving Auto spinning. NEVER block on graphAsync() here: it builds on main.
         val pending = PendingPlayer(
             onPlay = ::resumeWhenReady,
+            onSkip = ::skipWhenReady,
             onSetItems = { items, start -> serviceScope.launch { ready.await(); applyBrowseItems(items, start) } },
         ).also { pendingPlayer = it }
         sessionOwner?.takeIf { it !== this }?.let { stale ->
@@ -203,13 +211,15 @@ class PlaybackService : MediaLibraryService() {
             player,
             describe = { item ->
                 val current = player.queue.value.currentItem
-                item.toMediaMetadata(this, if (item == current) artistText(item, player.status.value) else item.displaySubtitle)
+                item.toMediaMetadata(this, if (item == current) networkText ?: artistText(item, player.status.value) else item.displaySubtitle)
             },
             logger = log,
             applyMediaItems = { _, items, startIndex, _ -> applyBrowseItems(items, startIndex) },
             insertMediaItems = { target, index, items -> insertBrowseItems(target, index, items) },
             errorMessage = { error -> errorText?.takeIf { it.first === error }?.second },
-            extraInvalidations = merge(errorTextChanged, player.status.map { it.streamTitle }.distinctUntilChanged().map { }),
+            extraInvalidations = merge(textChanged, player.status.map { it.streamTitle }.distinctUntilChanged().map { }),
+            skip = ::skip,
+            closed = { dismissed },
         )
         bitmapLoader.delegate = graph.imageLoader?.let {
             ImageLoaderBitmapLoader(
@@ -227,7 +237,19 @@ class PlaybackService : MediaLibraryService() {
         serviceScope.launch {
             player.status.map { (it.state as? PlaybackState.Error)?.error }.distinctUntilChanged().collect { error ->
                 errorText = error?.let { it to playerErrorMessage(it) }
-                errorTextChanged.emit(Unit)
+                textChanged.emit(Unit)
+            }
+        }
+        serviceScope.launch {
+            graph.networkNotice.collect { notice ->
+                networkText = notice?.let { getString(it.text) }
+                textChanged.emit(Unit)
+            }
+        }
+        serviceScope.launch {
+            carConnected(this@PlaybackService).collect { connected ->
+                inCar = connected
+                if (connected) holdLast()
             }
         }
         val store = graph.ownLibrary
@@ -262,7 +284,10 @@ class PlaybackService : MediaLibraryService() {
 
     /** The localized text for the player's current error, for controllers (Android Auto). */
     private var errorText: Pair<PlayerError, String>? = null
-    private val errorTextChanged = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** Stands in for the artist while the connection has just gone or come back: a car shows no other text of ours. */
+    private var networkText: String? = null
+    private val textChanged = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     /** Whether the current video is in its mode's own Liked list; null when it is not a video that can be saved. */
     private data class OwnMembership(val videoId: String, val liked: Boolean)
@@ -353,16 +378,45 @@ class PlaybackService : MediaLibraryService() {
         }
     }
 
+    /** Next or previous from a controller. The car's also start what is paused, and with nothing queued what played last. */
+    private fun skip(next: Boolean) {
+        val player = this.player ?: return
+        if (inCar && (dismissed || player.queue.value.currentItem == null)) return skipWhenReady(next)
+        if (next) player.skipNext(andPlay = inCar) else player.skipPrev(andPlay = inCar)
+    }
+
+    private fun skipWhenReady(next: Boolean) {
+        serviceScope.launch {
+            ready.await()
+            holdLast()
+            val player = this@PlaybackService.player ?: return@launch
+            if (player.queue.value.currentItem == null) return@launch playOrResume()
+            if (next) player.skipNext(andPlay = true) else player.skipPrev(andPlay = true)
+        }
+    }
+
+    /** With no queue, or a closed one, holds the newest "Play again" session paused where it stopped. */
+    private suspend fun holdLast() = holding.withLock {
+        val player = this.player ?: return@withLock
+        if (player.queue.value.currentItem != null && !dismissed) return@withLock
+        val shown = runSuspendCatching {
+            val last = playAgain?.sessions()?.firstOrNull() ?: return@runSuspendCatching false
+            coordinator?.hold(last, tree?.modeOf(last) ?: AppMode.Music) == true
+        }
+            .onFailure { log?.captureUnlessEnvironmental(it, "play-again session failed to load for resume") }
+            .getOrDefault(false)
+        if (!shown) return@withLock
+        dismissed = false
+        held = true
+    }
+
     /** Play, or with an empty queue (fresh process) go on with the newest "Play again" session from where it
      *  stopped; with none, the liked music in a random order. */
     private suspend fun playOrResume() {
         val player = this.player ?: return
+        if (player.queue.value.currentItem == null) holdLast()
         if (player.queue.value.currentItem != null) return player.play()
         val coordinator = this.coordinator ?: return
-        val resumed = runSuspendCatching { playAgain?.sessions()?.firstOrNull()?.let { coordinator.playAgain(it, whereItStopped = true) } }
-            .onFailure { log?.captureUnlessEnvironmental(it, "play-again session failed to load for resume") }
-            .getOrNull() == true
-        if (resumed) return
         modes?.pendingOverride = AppMode.Music
         runSuspendCatching { coordinator.shuffle(AppMode.Music, offline = graphOffline()) }
             .onFailure { log?.captureUnlessEnvironmental(it, "shuffle failed with nothing to resume") }
@@ -889,7 +943,8 @@ class PlaybackService : MediaLibraryService() {
         }
         if (isPlaying(player.status.value, player.queue.value)) {
             dismissed = false
-        } else if (dismissed) {
+            held = false
+        } else if (dismissed || held) {
             return
         }
         val notification = buildNotification()

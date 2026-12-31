@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayCircleOutline
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.CloudDone
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
@@ -117,7 +118,6 @@ import io.ymusic.ui.resources.link_open_failed
 import io.ymusic.ui.resources.link_queued_last
 import io.ymusic.ui.resources.link_queued_next
 import io.ymusic.ui.resources.link_unsupported
-import io.ymusic.ui.resources.network_unavailable
 import io.ymusic.ui.resources.own_files_on_device
 import io.ymusic.ui.resources.own_library_error
 import io.ymusic.ui.resources.own_shuffle_empty
@@ -1517,10 +1517,11 @@ private fun AppRoot(
             // Last, so messages land over everything — the shell, Now Playing — whichever screen is up.
             Box(Modifier.fillMaxSize()) {
                 val barLift = if (nowPlayingOpen) 0.dp else with(LocalDensity.current) { miniHeightPx.toDp() }
-                val noNetwork = offline == OfflineState.NoNetwork
-                // Stays up for as long as the connection is gone; over Now Playing it sits at the top, clear of the controls.
-                if (noNetwork) {
-                    NetworkNotice(
+                val networkNotice by graph.networkNotice.collectAsStateWithLifecycle()
+                // Over Now Playing it sits at the top, clear of the controls.
+                networkNotice?.let { notice ->
+                    NetworkNoticePill(
+                        notice,
                         if (nowPlayingOpen) {
                             Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 8.dp)
                         } else {
@@ -1528,7 +1529,7 @@ private fun AppRoot(
                         },
                     )
                 }
-                val snackbarLift = barLift + if (noNetwork && !nowPlayingOpen) NetworkNoticeHeight else 0.dp
+                val snackbarLift = barLift + if (networkNotice != null && !nowPlayingOpen) NetworkNoticeHeight else 0.dp
                 SnackbarHost(
                     snackbarHostState,
                     Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = snackbarLift),
@@ -1558,7 +1559,7 @@ private fun savedModeTab(graph: AppGraph, mode: AppMode): ModeTab {
 private val NetworkNoticeHeight = 44.dp
 
 @Composable
-private fun NetworkNotice(modifier: Modifier) {
+private fun NetworkNoticePill(notice: NetworkNotice, modifier: Modifier) {
     Row(
         modifier
             .clip(RoundedCornerShape(999.dp))
@@ -1567,8 +1568,8 @@ private fun NetworkNotice(modifier: Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(Icons.Outlined.CloudOff, null, Modifier.size(16.dp), tint = DesignColors.Surface)
-        Text(stringResource(Res.string.network_unavailable), style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.Surface))
+        Icon(if (notice == NetworkNotice.Lost) Icons.Outlined.CloudOff else Icons.Outlined.CloudDone, null, Modifier.size(16.dp), tint = DesignColors.Surface)
+        Text(stringResource(notice.text), style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.Surface))
     }
 }
 

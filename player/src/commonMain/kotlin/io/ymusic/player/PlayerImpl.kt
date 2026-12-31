@@ -61,6 +61,16 @@ internal class PlayerImpl(
     private var sleepJob: Job? = null
     private var prepareJob: Job? = null
 
+    /** Active for [QUICK_SKIP_MS] after a skip. */
+    private var skipWindow: Job? = null
+
+    /** The last of several quick skips waits for [SKIP_SETTLE_MS] before it loads; until then the stopped
+     *  engine's own state is not the item's. */
+    private var settling = false
+
+    /** The queue was set without loading its item. */
+    private var cued = false
+
     /** The bound engine missed the prepare deadline: its not-yet-loaded states (Uninitialized,
      *  Idle) must not replace the published E60052 until it plays, fails, or the user moves on. */
     private var holdPrepareTimeout = false
@@ -154,16 +164,24 @@ internal class PlayerImpl(
         source: QueueSource?,
         origin: QueueOrigin,
         shuffle: Boolean?,
+        load: Boolean,
     ) {
         if (released) return
         queueOrigin = origin
         lastChange = QueueChange.Load
         attachSource(source.takeIf { items.isNotEmpty() })
         controller.setQueue(items, playIndex, queueId ?: Uuid.random().toString(), shuffle)
-        setPlayWhenReadyIntent(playWhenReady)
+        setPlayWhenReadyIntent(playWhenReady && load)
         if (items.isEmpty()) {
             publishQueue()
             stopActive()
+        } else if (!load) {
+            stopActive()
+            bind(null)
+            cued = true
+            publishStatus(PlaybackStatus(state = PlaybackState.Idle))
+            _progress.value = Progress(startPositionMs, controller.state.currentItem?.durationMs ?: Progress.DURATION_UNKNOWN)
+            publishQueue()
         } else {
             publishQueue(refreshNext = false)
             loadCurrent(startPositionMs)
@@ -258,6 +276,7 @@ internal class PlayerImpl(
         setPlayWhenReadyIntent(true)
         // Legacy UniPlayer.play(): Prepared resumes in-place; every other state goes through the
         // load path, which initializes/resets the selected engine when required.
+        if (settling) return
         val s = _status.value
         when (val state = s.state) {
             is PlaybackState.Prepared -> _currentEngine.value?.play()
@@ -295,7 +314,11 @@ internal class PlayerImpl(
     }
 
     override fun seekTo(positionMs: Long) {
-        if (released) return
+        if (released || settling) return
+        if (cued) {
+            _progress.value = _progress.value.copy(positionMs = positionMs.coerceAtLeast(0L))
+            return
+        }
         val engine = _currentEngine.value ?: return
         preloadedItem?.let { item -> engineFor(item, create = false)?.let { preloadOn(it, null) } }
         preloadedItem = null
@@ -316,30 +339,49 @@ internal class PlayerImpl(
         _skipSegments.value = emptyList()
     }
 
-    override fun skipNext() {
+    override fun skipNext(andPlay: Boolean) {
         if (released) return
         val next = controller.advance(userInitiated = true)
         if (next != null) {
-            lastChange = QueueChange.User
-            publishQueue(refreshNext = false)
-            loadCurrent(0L)
+            skipped(andPlay)
+        } else if (andPlay && !_status.value.playWhenReady) {
+            play()
         }
     }
 
-    override fun skipPrev() {
+    override fun skipPrev(andPlay: Boolean) {
         if (released) return
         val introEnd = skipRestartMs()
-        if (!controller.state.currentItem.isStation && progress.value.positionMs > SMART_PREV_THRESHOLD_MS + introEnd) {
-            seekTo(introEnd)
-            return
-        }
-        val prev = controller.previous()
-        if (prev != null) {
-            lastChange = QueueChange.User
-            publishQueue(refreshNext = false)
+        val restarts = !controller.state.currentItem.isStation && progress.value.positionMs > SMART_PREV_THRESHOLD_MS + introEnd
+        if (!restarts && controller.previous() != null) return skipped(andPlay)
+        seekTo(if (restarts) introEnd else 0L)
+        if (andPlay && !_status.value.playWhenReady) play()
+    }
+
+    /** Loads the item a skip landed on. Of skips in quick succession only the last one loads: every load holds the
+     *  engine's one thread and the network for an item nobody stays on. */
+    private fun skipped(andPlay: Boolean) {
+        lastChange = QueueChange.User
+        publishQueue(refreshNext = false)
+        if (andPlay) setPlayWhenReadyIntent(true)
+        val quick = skipWindow?.isActive == true
+        skipWindow?.cancel()
+        skipWindow = scope.launch { delay(QUICK_SKIP_MS) }
+        val item = controller.state.currentItem
+        if (!quick || item !is PlayableItem.YtMedia || item == preloadedItem) return loadCurrent(0L)
+        stopActive()
+        settling = true
+        _progress.value = Progress()
+        publishStatus(
+            _status.value.copy(
+                state = PlaybackState.Prepared(playWhenReadyIntent, buffering = true, ended = false),
+                details = null,
+                streamTitle = null,
+            ),
+        )
+        prepareJob = scope.launch {
+            delay(SKIP_SETTLE_MS)
             loadCurrent(0L)
-        } else {
-            seekTo(0L)
         }
     }
 
@@ -687,6 +729,8 @@ internal class PlayerImpl(
     }
 
     private fun loadCurrent(startPositionMs: Long) {
+        settling = false
+        cued = false
         val item = controller.state.currentItem ?: return
         loadGeneration++
         val gen = loadGeneration
@@ -845,6 +889,7 @@ internal class PlayerImpl(
             // An engine stays Ended until the next load reaches it; only entering Ended ends a track.
             var ended = engine.status.value.state.isEnded()
             engine.status.collect { snapshot ->
+                if (settling) return@collect
                 val error = (snapshot.state as? PlaybackState.Error)?.error
                 val item = controller.state.currentItem
                 if (engine is YtEngine && item is PlayableItem.YtMedia && playWhenReadyIntent &&
@@ -872,6 +917,7 @@ internal class PlayerImpl(
         }
         engineJobs += scope.launch {
             engine.progress.collect {
+                if (settling) return@collect
                 _progress.value = it
                 maybePreloadNext()
             }
@@ -930,6 +976,8 @@ internal class PlayerImpl(
     }
 
     private fun stopActive() {
+        settling = false
+        cued = false
         prepareJob?.cancel()
         holdPrepareTimeout = false
         preloadedItem?.let { item -> engineFor(item, create = false)?.let { preloadOn(it, null) } }
@@ -1044,6 +1092,12 @@ internal class PlayerImpl(
 
         /** Played longer than this, "previous" restarts the current track instead. */
         const val SMART_PREV_THRESHOLD_MS = 3_000L
+
+        /** Skips closer together than this are the user looking for a song. */
+        const val QUICK_SKIP_MS = 1_500L
+
+        /** How long the last of them waits for another before it loads. */
+        const val SKIP_SETTLE_MS = 500L
 
         /** Keep this many items queued past the current one — legacy PlayerPlaylistMaintainer. */
         const val LOAD_AHEAD = 10

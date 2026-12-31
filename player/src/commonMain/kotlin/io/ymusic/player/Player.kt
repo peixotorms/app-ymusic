@@ -57,7 +57,8 @@ interface Player {
 
     /** Replace the queue and load [playIndex]. An empty [items] clears and stops. [queueId] becomes
      *  [QueueState.queueId] — pass a saved queue's id to resume it as the same queue; null mints one.
-     *  [source] grows the queue past [items] (see [QueueSource]). [origin] labels it in the log. */
+     *  [source] grows the queue past [items] (see [QueueSource]). [origin] labels it in the log.
+     *  [load] false only shows the queue, paused at [startPositionMs]: play loads it. */
     fun setQueue(
         items: List<PlayableItem>,
         playIndex: Int = 0,
@@ -67,6 +68,7 @@ interface Player {
         source: QueueSource? = null,
         origin: QueueOrigin = QueueOrigin.Unknown,
         shuffle: Boolean? = null,
+        load: Boolean = true,
     )
 
     /** Fetch the queue source's next page now (the queue's "Load more" / retry). No-op without one. */
@@ -118,10 +120,12 @@ interface Player {
 
     fun clearSkipSegments()
 
-    fun skipNext()
+    /** Goes to the next item; [andPlay] also starts a paused player, on the last item too. */
+    fun skipNext(andPlay: Boolean = false)
 
-    /** Goes to the previous item, or restarts the current one when it has played more than ~3 s. */
-    fun skipPrev()
+    /** Goes to the previous item, or restarts the current one when it has played more than ~3 s.
+     *  [andPlay] also starts a paused player. */
+    fun skipPrev(andPlay: Boolean = false)
 
     fun fastForward(ms: Long = 10_000L)
 

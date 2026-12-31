@@ -197,7 +197,7 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
     }
 
     /** The service whose history has what [session] stopped at; YT Music for anything else, a station say. */
-    private suspend fun modeOf(session: PlayAgainSession): AppMode {
+    suspend fun modeOf(session: PlayAgainSession): AppMode {
         val history = graph.playHistory ?: return AppMode.Music
         val stoppedAt = history.playAgain.load(session.queueId)?.let { (saved, items) -> items.getOrNull(saved.queueIndex) }
         val videoId = (stoppedAt as? PlayableItem.YtMedia)?.videoId ?: return AppMode.Music

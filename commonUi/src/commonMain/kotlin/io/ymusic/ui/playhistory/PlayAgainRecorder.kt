@@ -2,6 +2,7 @@ package io.ymusic.ui.playhistory
 
 import io.ymusic.player.PlayableItem
 import io.ymusic.player.Player
+import io.ymusic.player.QueueOrigin
 import io.ymusic.player.QueueState
 import io.ymusic.player.isPlaying
 import kmpcommon.log.Logger
@@ -69,7 +70,8 @@ class PlayAgainRecorder(
                     when {
                         next?.session?.queueId != prev?.session?.queueId -> {
                             if (prev != null) write(prev)
-                            if (next != null) write(next.atItemStart())
+                            // A queue shown paused came from the store, with its position.
+                            if (next != null && (next.playing || next.queue.origin != QueueOrigin.Resume)) write(next.atItemStart())
                         }
                         next == null || prev == null -> Unit
                         next.queue.currentItem != prev.queue.currentItem -> write(next.atItemStart())

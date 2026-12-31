@@ -13,11 +13,12 @@ import com.google.common.util.concurrent.ListenableFuture
  * The session's player until the app graph exists, so [PlaybackService] can build its session in
  * onCreate: media3 answers a legacy MediaBrowserService bind (Android Auto) from onGetSession once,
  * and the framework caches a null binder for the whole binding. Swapped for the real adapter via
- * `session.player = …`; play / setMediaItems in the gap are handed to the service to replay.
+ * `session.player = …`; play, next, previous and setMediaItems in the gap are handed to the service to replay.
  */
 @OptIn(UnstableApi::class)
 internal class PendingPlayer(
     private val onPlay: () -> Unit,
+    private val onSkip: (next: Boolean) -> Unit,
     private val onSetItems: (items: List<MediaItem>, startIndex: Int) -> Unit,
 ) : SimpleBasePlayer(Looper.getMainLooper()) {
 
@@ -27,6 +28,8 @@ internal class PendingPlayer(
                 Player.COMMAND_PLAY_PAUSE,
                 Player.COMMAND_PREPARE,
                 Player.COMMAND_STOP,
+                Player.COMMAND_SEEK_TO_NEXT,
+                Player.COMMAND_SEEK_TO_PREVIOUS,
                 Player.COMMAND_SET_MEDIA_ITEM,
                 Player.COMMAND_CHANGE_MEDIA_ITEMS,
                 Player.COMMAND_GET_TIMELINE,
@@ -40,6 +43,11 @@ internal class PendingPlayer(
 
     override fun handleSetPlayWhenReady(playWhenReady: Boolean): ListenableFuture<*> {
         if (playWhenReady) onPlay()
+        return Futures.immediateVoidFuture()
+    }
+
+    override fun handleSeek(mediaItemIndex: Int, positionMs: Long, seekCommand: Int): ListenableFuture<*> {
+        onSkip(seekCommand == Player.COMMAND_SEEK_TO_NEXT)
         return Futures.immediateVoidFuture()
     }
 

@@ -853,7 +853,8 @@
     <string name="offline_title">You are offline</string>
     <string name="offline_message">%1$s needs a connection.</string>
     <string name="offline_open_downloads">Open Downloads</string>
-    <string name="network_unavailable">Network not available</string>
+    <string name="network_lost">Network disconnected</string>
+    <string name="network_back">Network is back</string>
     <string name="history_recent">Recent</string>
     <string name="history_most_played">Most played</string>
     <string name="history_removed">Removed</string>

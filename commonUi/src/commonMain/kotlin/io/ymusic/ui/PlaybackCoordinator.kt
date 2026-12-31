@@ -222,13 +222,22 @@ class PlaybackCoordinator(
 
     /** Play [station], with every station of the list as the queue: next and previous go through them, never shuffled. */
     fun playStation(station: RadioStation) {
-        val stations = graph.radio.value.flatMap { it.stations }.takeIf { all -> all.any { it.id == station.id } } ?: listOf(station)
-        val items = stations.map { it.toPlayable() }
-        val index = stations.indexOfFirst { it.id == station.id }
+        val (items, index) = stationQueue(station)
         startOnce(queueRequest(QueueOrigin.Station, items, index, null, shuffle = false)) {
             graph.modes.pendingOverride = AppMode.Music
             player.setQueue(items, playIndex = index, shuffle = false, origin = QueueOrigin.Station)
         }
+    }
+
+    /** Every station of the list, and where [station] is in it. */
+    private fun stationQueue(station: RadioStation): Pair<List<PlayableItem>, Int> {
+        val stations = graph.radio.value.flatMap { it.stations }.takeIf { all -> all.any { it.id == station.id } } ?: listOf(station)
+        return stations.map { it.toPlayable() } to stations.indexOfFirst { it.id == station.id }
+    }
+
+    private fun stationOf(item: PlayableItem): RadioStation? {
+        val id = (item as? PlayableItem.LocalMedia)?.stationId ?: return null
+        return graph.radio.value.flatMap { it.stations }.firstOrNull { it.id == id }
     }
 
     /** Play local library [songs] as the queue, starting at [index]. [shuffle] null keeps the user's shuffle mode. */
@@ -343,8 +352,7 @@ class PlaybackCoordinator(
         val (saved, items) = store.load(session.queueId) ?: return false
         if (items.isEmpty()) return false
         val index = saved.queueIndex.coerceIn(0, items.lastIndex)
-        val stationId = (items[index] as? PlayableItem.LocalMedia)?.stationId
-        val station = graph.radio.value.flatMap { it.stations }.firstOrNull { it.id == stationId }
+        val station = stationOf(items[index])
         if (station != null) {
             playStation(station)
             return true
@@ -361,6 +369,41 @@ class PlaybackCoordinator(
             )
         }
         return true
+    }
+
+    /**
+     * Shows the "Play again" queue [session], [mode]'s, paused where it stopped; nothing loads until play. False
+     * when the session is gone, or another queue started meanwhile.
+     */
+    suspend fun hold(session: PlayAgainSession, mode: AppMode): Boolean {
+        val store = playHistory?.playAgain ?: return false
+        val before = player.queue.value.queueId
+        val (saved, items) = store.load(session.queueId) ?: return false
+        if (items.isEmpty() || player.queue.value.queueId != before) return false
+        val index = saved.queueIndex.coerceIn(0, items.lastIndex)
+        val station = stationOf(items[index])
+        graph.modes.pendingOverride = mode
+        soundOnlyUnseen()
+        if (station != null) {
+            val (stations, at) = stationQueue(station)
+            player.setQueue(stations, playIndex = at, shuffle = false, origin = QueueOrigin.Station, load = false)
+        } else {
+            player.setQueue(
+                items,
+                playIndex = index,
+                startPositionMs = saved.positionMs.takeIf { it < saved.durationMs } ?: 0L,
+                origin = QueueOrigin.Resume,
+                queueId = saved.queueId,
+                source = saved.sourceToken?.let { NextQueueSource.resume(it, graph.engines, items, log?.fork("queue-source")) },
+                load = false,
+            )
+        }
+        return true
+    }
+
+    /** What starts with no view of the app open is sound only, whatever was last watched. */
+    private fun soundOnlyUnseen() {
+        if (graph.pip.pictureHidden.value) graph.pip.onLeaveWithoutPip()
     }
 
     /**
@@ -399,6 +442,8 @@ class PlaybackCoordinator(
             val quality = if (graph.modes.pendingUntracked) ShortsQuality else savedVideoQuality()
             if (config.preferVideoQuality.first != quality || (config.audioOnly && !audioOnly)) player.selectVideoQuality(quality)
             if (audioOnly && !player.config.value.audioOnly) player.setAudioOnly(true)
+        } else {
+            soundOnlyUnseen()
         }
         start()
         lastRequest = request

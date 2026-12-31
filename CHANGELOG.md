@@ -1,5 +1,19 @@
 # Changelog
 
+## 4.0.46
+
+### 2026-12-31
+
+The steering wheel, the network notice and the battery. A fork-only release: upstream is still at 4.0.29.
+
+- **Fixed:** next and previous in the car changed a paused song without playing it, and did nothing once Android had
+  closed the app. They now play, and a car that connects shows the last song paused where it stopped.
+- **Fixed:** started by the car, the app kept its engine at full pace with nothing playing, which used up the battery.
+- **Fixed:** what starts with the app off screen is sound only. After YouTube mode the car kept loading the video too.
+- **Quick skips** load only the song you stop on.
+- **Network notice:** "Network disconnected" and "Network is back" each show for three seconds, in the car in the place
+  of the artist. A paused song stays paused when the network returns.
+
 ## 4.0.45
 
 ### 2026-12-25

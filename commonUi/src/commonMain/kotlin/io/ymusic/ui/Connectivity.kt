@@ -1,7 +1,11 @@
 package io.ymusic.ui
 
 import androidx.compose.runtime.compositionLocalOf
+import io.ymusic.ui.resources.Res
+import io.ymusic.ui.resources.network_back
+import io.ymusic.ui.resources.network_lost
 import kotlinx.coroutines.flow.StateFlow
+import org.jetbrains.compose.resources.StringResource
 
 /** What the shell knows about the network. [recheck] re-reads it now (the app polls with it while disconnected). */
 class NetworkStatus(
@@ -25,6 +29,12 @@ enum class OfflineState {
 
     /** The user chose to be offline: only downloaded content is shown, and nothing is retried. */
     val chosen: Boolean get() = this == OfflineLibrary || this == Airplane
+}
+
+/** A change of the connection the user is told about. */
+enum class NetworkNotice(val text: StringResource) {
+    Lost(Res.string.network_lost),
+    Back(Res.string.network_back),
 }
 
 internal fun offlineStateOf(offlineLibrary: Boolean, connected: Boolean, airplaneMode: Boolean): OfflineState = when {
