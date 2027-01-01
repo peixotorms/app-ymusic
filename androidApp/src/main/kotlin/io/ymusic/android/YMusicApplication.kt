@@ -467,7 +467,7 @@ class YMusicApplication : Application() {
                     }
                 }
         }
-        AudioFocusCoordinator(this, graph.player, graph.settings, appScope, rootLogger.fork("audio-focus")).start()
+        AudioFocusCoordinator(this, graph.player, graph.settings, checkNotNull(castController).casting, appScope, rootLogger.fork("audio-focus")).start()
         SystemAudioEffects(this, graph.player, graph.settings, appScope, rootLogger.fork("system-audio-fx")).start()
         widgets.attach(graph)
         graph.pruneUngrantedFolders?.let { prune -> scope.launch { prune() } }
@@ -555,7 +555,7 @@ class YMusicApplication : Application() {
         }
         val cast = io.ymusic.android.cast.CastController(
             applicationContext, appScope, ytResolver, sabrClient,
-            WebSettings.getDefaultUserAgent(applicationContext), rootLogger.fork("cast"),
+            WebSettings.getDefaultUserAgent(applicationContext), playerCache, rootLogger.fork("cast"),
         )
         castController = cast
         player = createPlayer(

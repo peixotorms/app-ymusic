@@ -15,11 +15,9 @@ import kotlinx.coroutines.flow.StateFlow
 internal class CastYtEngine(
     private val local: YtEngine,
     private val routed: CastRoutingEngine<PlayableItem.YtMedia>,
+    castQuality: StateFlow<VideoQualityState>,
 ) : YtEngine by local, AudioSessionSource {
-    override val videoQuality = routed.routeState(
-        local.videoQuality,
-        VideoQualityState(emptyList(), VideoQualityState.AUDIO_ONLY, VideoQualityState.AUDIO_ONLY),
-    )
+    override val videoQuality = routed.routeState(local.videoQuality, castQuality)
     override val captionLines = routed.routeState(local.captionLines, emptyList())
     override val captions = routed.routeState(local.captions, CaptionState.DEFAULT)
     override val audioTracks = routed.routeState(local.audioTracks, AudioTrackState.DEFAULT)

@@ -24,6 +24,8 @@ data class VideoQualityState(
     val actualQuality: String,
     val preferredQuality: String,
     val hasVideo: Boolean? = null,
+    /** The picture is on another device (a TV). This screen shows none; the pick is [Player.selectCastQuality]'s. */
+    val onOtherScreen: Boolean = false,
 ) {
     companion object {
         const val AUTO = "auto"

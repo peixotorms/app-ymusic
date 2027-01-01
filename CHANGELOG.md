@@ -1,5 +1,19 @@
 # Changelog
 
+## 4.0.47
+
+### 2027-01-01
+
+Video on the Chromecast with Google TV. A fork-only release: upstream is still at 4.0.29.
+
+- **Added:** a TV with video output gets the picture as well as the sound, from YouTube songs and videos. Speakers and
+  speaker groups still play the sound only.
+- **Quality:** the Now Playing menu lists the sizes for a TV. Auto is the best up to 1080p, in H.264; 1080p at 60 frames
+  per second is there to pick by hand. Audio only keeps the sound on the TV, with no picture.
+- **Fixed:** recording with the camera, a call or unplugging headphones no longer stops casting.
+- **Fixed:** a sound from another app, such as a notification, no longer lowers the cast to 30%.
+- **Fallback:** a TV that refuses the picture plays the sound alone, and the app logs E60078.
+
 ## 4.0.46
 
 ### 2026-12-31

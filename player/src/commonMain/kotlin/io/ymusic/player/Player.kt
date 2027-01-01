@@ -180,6 +180,10 @@ interface Player {
     /** Sets [PlaybackConfig.preferVideoQuality]. [VideoQualityState.AUDIO_ONLY] maps to [setAudioOnly]. */
     fun selectVideoQuality(quality: String)
 
+    /** [selectVideoQuality] for a picture on another device: [VideoQualityState.AUDIO_ONLY] maps to
+     *  [PlaybackConfig.castAudioOnly], and [PlaybackConfig.audioOnly] stays. */
+    fun selectCastQuality(quality: String) {}
+
     /** Sets [PlaybackConfig.preferCaptionLanguage] (a language code, or null for undetermined). */
     fun selectCaption(languageCode: String?)
 
@@ -263,3 +267,7 @@ data class WatchNextSeen(val videoId: String, val contentsJson: String)
 
 /** A SponsorBlock skip range in media time. [startMs] is the play-head that arms the skip. */
 data class SkipSegment(val startMs: Long, val lengthMs: Long)
+
+/** The viewer's pick from the quality menu, for the screen the picture is on. */
+fun Player.pickQuality(quality: String) =
+    if (videoQuality.value.onOtherScreen) selectCastQuality(quality) else selectVideoQuality(quality)

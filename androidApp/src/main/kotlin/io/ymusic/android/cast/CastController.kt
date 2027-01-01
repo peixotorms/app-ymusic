@@ -33,10 +33,12 @@ import io.ymusic.ui.LocalActionGlyphOffset
 import io.ymusic.ui.LocalActionIndication
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.cast_play_on
+import io.ymusic.ytmedia.cache.MediaCache
 import kmpcommon.log.Logger
 import kmphttp.KmpHttpClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import org.jetbrains.compose.resources.stringResource
 
 internal class CastController(
@@ -45,13 +47,20 @@ internal class CastController(
     resolver: SabrSpecResolver,
     client: KmpHttpClient,
     userAgent: String,
+    playerCache: MediaCache,
     private val logger: Logger,
 ) {
     private val preferences = CastDevicePreferences(context.getSharedPreferences("cast_devices", Context.MODE_PRIVATE))
     val volume = CastVolumeController(context, scope, preferences, logger)
     private val connected = MutableStateFlow(false)
+    val casting: StateFlow<Boolean> get() = connected
     private val routeRevision = MutableStateFlow(0L)
-    private val remote = CastAudioEngine(scope, CastAudioSource(context, resolver, client, userAgent, logger), logger)
+    private val remote = CastEngine(
+        scope,
+        CastAudioSource(context, resolver, client, userAgent, logger),
+        CastVideoSource(resolver, client, userAgent, playerCache, logger),
+        logger,
+    )
     private var castContext: CastContext? = null
     private val listener = object : SessionManagerListener<CastSession> {
         override fun onSessionStarted(session: CastSession, sessionId: String) = attach(session)
@@ -99,7 +108,7 @@ internal class CastController(
         attach(null)
     }
 
-    fun route(local: YtEngine): YtEngine = CastYtEngine(local, CastRoutingEngine(local, remote, connected, scope, logger))
+    fun route(local: YtEngine): YtEngine = CastYtEngine(local, CastRoutingEngine(local, remote, connected, scope, logger), remote.videoQuality)
     fun route(local: LocalPlayer): LocalPlayer = CastLocalPlayer(local, CastRoutingEngine(local, remote, connected, scope, logger))
 
     @Composable

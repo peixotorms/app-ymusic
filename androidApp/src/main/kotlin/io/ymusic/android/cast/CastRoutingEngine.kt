@@ -97,10 +97,12 @@ internal class CastRoutingEngine<S : PlayableItem>(
 
     val isCasting: Boolean get() = connected.value
 
-    fun <T> routeState(local: StateFlow<T>, castValue: T): StateFlow<T> {
-        val state = MutableStateFlow(if (connected.value) castValue else local.value)
+    fun <T> routeState(local: StateFlow<T>, castValue: T): StateFlow<T> = routeState(local, MutableStateFlow(castValue))
+
+    fun <T> routeState(local: StateFlow<T>, remote: StateFlow<T>): StateFlow<T> {
+        val state = MutableStateFlow(if (connected.value) remote.value else local.value)
         jobs += scope.launch {
-            combine(connected, local) { cast, value -> if (cast) castValue else value }.collect { state.value = it }
+            combine(connected, local, remote) { cast, here, there -> if (cast) there else here }.collect { state.value = it }
         }
         return state
     }

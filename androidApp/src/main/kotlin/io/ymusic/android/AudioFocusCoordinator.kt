@@ -26,6 +26,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -39,12 +40,14 @@ import kotlinx.coroutines.launch
  * the rest: [AppSettings.AUDIO_FOCUS_APPS] holds audio focus (pause on loss, duck on can-duck) while
  * anything is queued; [AppSettings.AUDIO_FOCUS_CALLS] never requests focus and only pauses for the
  * length of a phone call. While a car is connected focus is always followed: Android Auto plays the
- * phone's media audio only for the focus holder, so unfocused playback is silent there.
+ * phone's media audio only for the focus holder, so unfocused playback is silent there. While [casting] the
+ * sound is another device's, and none of this applies: a camera, a call or an unplugged headset leaves it playing.
  */
 class AudioFocusCoordinator(
     private val context: Context,
     private val player: Player,
     private val settings: SettingsStore,
+    private val casting: StateFlow<Boolean>,
     private val scope: CoroutineScope,
     private val log: Logger,
 ) {
@@ -93,7 +96,7 @@ class AudioFocusCoordinator(
 
     private val noisyReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY && playing()) {
+            if (intent.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY && playing() && !casting.value) {
                 log.info("becoming noisy, pause")
                 player.pause()
             }
@@ -107,12 +110,18 @@ class AudioFocusCoordinator(
                 .collect { playing -> if (playing) registerNoisy() else unregisterNoisy() }
         }
         scope.launch {
-            combine(settings.flow(AppSettings.audioFocus), carConnected(context)) { mode, inCar ->
-                log.info("mode $mode car=$inCar")
-                mode != AppSettings.AUDIO_FOCUS_CALLS || inCar
+            combine(settings.flow(AppSettings.audioFocus), carConnected(context), casting) { mode, inCar, casting ->
+                log.info("mode $mode car=$inCar casting=$casting")
+                if (casting) null else mode != AppSettings.AUDIO_FOCUS_CALLS || inCar
             }
                 .distinctUntilChanged()
-                .collectLatest { followFocus -> if (followFocus) followFocus() else pauseForCalls() }
+                .collectLatest { followFocus ->
+                    when (followFocus) {
+                        true -> followFocus()
+                        false -> pauseForCalls()
+                        null -> Unit
+                    }
+                }
         }
     }
 

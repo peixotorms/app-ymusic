@@ -95,6 +95,7 @@ import io.ymusic.player.LoopMode
 import io.ymusic.player.PlayableItem
 import io.ymusic.player.Player
 import io.ymusic.player.Progress
+import io.ymusic.player.pickQuality
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.cd_back
 import io.ymusic.ui.resources.cd_captions
@@ -455,7 +456,7 @@ private fun ShortsMore(coordinator: PlaybackCoordinator, feedItem: YtFeedItem?, 
                 qualityOpen,
                 choices.options,
                 choices.selectedId,
-                onSelect = { id -> qualityOpen = false; onQuality(id); player.selectVideoQuality(id) },
+                onSelect = { id -> qualityOpen = false; onQuality(id); player.pickQuality(id) },
                 onDismiss = { qualityOpen = false },
             )
         }

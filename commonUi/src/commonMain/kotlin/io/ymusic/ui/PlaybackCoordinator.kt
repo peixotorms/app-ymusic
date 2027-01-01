@@ -17,6 +17,7 @@ import io.ymusic.player.QueueSource
 import io.ymusic.player.QueueState
 import io.ymusic.player.VideoQualityState
 import io.ymusic.player.isEnded
+import io.ymusic.player.pickQuality
 import io.ymusic.ui.playhistory.PlayAgainSession
 import kmpcommon.log.Logger
 import kmpcommon.log.info
@@ -453,7 +454,7 @@ class PlaybackCoordinator(
     /** The user's pick in Now Playing: applies now and to every later video. Audio-only is no quality and leaves the saved one. */
     fun pickVideoQuality(quality: String) {
         if (quality != VideoQualityState.AUDIO_ONLY) scope.launch { graph.settings.putString(PlaybackQualitySettingKey, quality) }
-        player.selectVideoQuality(quality)
+        player.pickQuality(quality)
     }
 
     private fun savedVideoQuality(): String =

@@ -205,6 +205,7 @@ E60076 D Changing the Cast device volume failed
 E70072 D Bulk deletion of downloaded files failed
 
 E60077 D Playlist browse continuation repeated without advancing
+E60078 D A Cast TV did not play the picture stream; logged, and the item goes on as sound only (androidApp CastEngine)
 
 # Fork-only engine codes live in E28xxx so they cannot collide with codes upstream assigns later.
 E28001 D YouTube Music next omitted the requested song's rating (was E20165 before the 4.0.29 merge)

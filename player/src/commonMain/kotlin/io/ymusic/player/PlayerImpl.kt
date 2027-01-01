@@ -477,6 +477,13 @@ internal class PlayerImpl(
         )
     }
 
+    override fun selectCastQuality(quality: String) {
+        pushConfig(
+            if (quality == VideoQualityState.AUDIO_ONLY) currentConfig.copy(castAudioOnly = true)
+            else currentConfig.copy(castAudioOnly = false, preferVideoQuality = quality to nextSeq()),
+        )
+    }
+
     override fun selectCaption(languageCode: String?) =
         pushConfig(currentConfig.copy(preferCaptionLanguage = (languageCode ?: PlaybackConfig.UNDETERMINED_LANGUAGE) to nextSeq()))
 

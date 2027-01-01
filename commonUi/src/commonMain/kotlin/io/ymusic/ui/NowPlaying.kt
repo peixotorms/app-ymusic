@@ -1760,7 +1760,7 @@ private fun PlayerQuality(coordinator: PlaybackCoordinator) {
     val audioOnly = showsAudioOnly(player)
     val enabled = !(audioOnly && quality.hasVideo == false)
     QualityChip(
-        if (audioOnly) audioOnlyLabel else label(quality.actualQuality),
+        if (audioOnly && !quality.onOtherScreen) audioOnlyLabel else label(quality.actualQuality),
         quality.options.ifEmpty { VideoQualityState.LOCAL_BASE_OPTIONS }.map { it.quality to label(it.quality) },
         quality.preferredQuality,
         enabled = enabled,

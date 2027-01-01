@@ -72,7 +72,7 @@ On a software emulator, build with `-Pymusic.strictEngineStints=false` to log sl
 without the debug watchdog killing the process. The default remains strict for debug builds;
 release builds already log without throwing. This flag does not change playback timeouts.
 
-## Google Cast audio
+## Google Cast
 
 Keep `MainActivity` on `AppCompatActivity` and both activity themes on `Theme.AppCompat.DayNight.NoActionBar` when merging upstream. The earlier SDK picker crashed with the incompatible activity theme. The current output selector uses a Compose sheet; an Android emulator check opened it and selected This device while speaker discovery was unavailable. This checks the local UI path, not a physical Cast connection.
 
@@ -85,7 +85,12 @@ can prevent the receiver from reaching the phone.
 timer, and history use the remote status/progress. Connecting transfers the current position and
 play intent; disconnecting restores local playback. Receiver suspension keeps the remote route
 selected to avoid starting a second audible copy on the phone. Local playback retains its native
-audio-session handle for system effects; casting exposes audio-only capabilities.
+audio-session handle for system effects.
+
+While casting, nothing that concerns the phone's own sound pauses or lowers playback: `AudioFocusCoordinator` lets go of
+audio focus and ignores calls and unplugged headsets. A camera takes focus for good when it starts to record, for one.
+
+### Sound: speakers, groups, and a TV set to audio only
 
 YouTube audio uses the existing authenticated SABR resolver to select default-track AAC-LC/HE-AAC in an MP4 container, then downloads it to app cache.
 Then an HTTP server bound to the phone's receiver-facing address serves that one file at an
@@ -95,7 +100,7 @@ media sessions are disabled because `PlaybackService` already supplies those con
 
 The picker also has a volume slider, mute and volume buttons. These affect receiver device volume; the player's own audio gain remains separate. Rapid presses accumulate against the pending level, with receiver confirmation or a delayed reconciliation. A failed volume request reports E60076 without stopping playback. Foreground key interception and Media3 remote volume handling must both survive upstream merges. The picker follows the layout in the user's Symfonium reference using Compose and Material icons. [Symfonium's renderer settings](https://docs.symfonium.app/wiki/settings/settings-renderer-settings/) describe volume steps and protocol-specific options; UPnP options do not apply here, and this YouTube source requires the phone proxy rather than an optional proxy toggle.
 
-Current limits: each track is fully buffered before the receiver starts, so track changes may pause;
+Current limits: without a picture each track is fully buffered before the receiver starts, so track changes may pause;
 live YouTube streams are unsupported; local media is copied without transcoding, so receiver codec
 support applies. Receiver speed is limited to 0.5–2×, and phone equalizer/pitch effects do not process
 remote audio. The phone must remain reachable while casting. Runtime errors surface through the
@@ -103,11 +108,27 @@ existing player error UI. The user confirmed speaker playback works. The updated
 long queues need hardware validation; HTTP/routing checks and Android compilation alone cannot
 establish receiver compatibility.
 
-Cast failures distinguish audio preparation (E60072), local server/address setup (E60073), rejected or unanswered receiver loads (E60074), receiver media errors (E60075), and device-volume changes (E60076). Local logs record receiver HTTP request and served-byte counts to distinguish an unreachable sender from a media decoding failure.
+Cast failures distinguish audio preparation (E60072), local server/address setup (E60073), rejected or unanswered receiver loads (E60074), receiver media errors (E60075), device-volume changes (E60076), and a picture the TV did not play (E60078, logged only). Local logs record receiver HTTP request and served-byte counts to distinguish an unreachable sender from a media decoding failure.
 
 Cast SDK session/device/client access must stay on the main thread. Capture the receiver address before moving socket routing and server startup to IO; `CastSession.getCastDevice()` throws off-main, before the receiver receives a media load. Handoffs read play intent from `PlaybackState.Prepared`, because the native engines update that state while the facade maintains the outer `PlaybackStatus.playWhenReady`. Preserve the last requested intent through errors and initialization, reset a destination that requires it, and surface preparation failure or timeout instead of leaving a pending transfer.
 
-YouTube casting is audio-only in both phone modes and for both speakers and TVs. Video-on-TV casting is not implemented. The phone serves authenticated YouTube audio locally; no external proxy server is required. Symfonium's documented direct URL/proxy choices use the same receiver-fetches-media model ([proxy settings](https://docs.symfonium.app/faq/casting-issues-with-chromecast/)); its registered receiver and transcoding features are separate from this fork's default Google receiver.
+### Picture: receivers with video output
+
+`CastEngine` sends a YouTube video with its picture when the session's device has `CAPABILITY_VIDEO_OUT` and is no group, in
+both phone modes and whether the app is on screen or not. `CastVideoFormat` picks an H.264 MP4 stream up to 1080p: the size
+chosen in the quality menu or the next smaller one. Auto takes the best stream at level 4.1 or lower, which every Chromecast
+decodes (1080p30 or 720p60); the SDK has no way to ask a TV for more, so 1080p60 is there to pick by hand. No 4K: YouTube has
+none in H.264. A failed picture is logged as E60078 and the item goes on, first with such a common stream, then with the sound alone.
+
+`DashStream` (`:yt-media`) describes the two YouTube files in an on-demand DASH manifest by their own `sidx` index, and
+answers any byte range of them. It fetches through `SabrSession` into the player cache what the TV reads and up to four
+minutes beyond, starting a new session where the TV jumps to. `CastMediaServer` serves the manifest and both files.
+
+The phone keeps showing the cover. `VideoQualityState.onOtherScreen` says so to the UI, and the quality menu then sets
+`PlaybackConfig.castAudioOnly` or the preferred size, never `audioOnly`, which stays about the phone's own screen. Captions
+and the other audio tracks are not sent.
+
+The phone serves authenticated YouTube media locally; no external proxy server is required. Symfonium's documented direct URL/proxy choices use the same receiver-fetches-media model ([proxy settings](https://docs.symfonium.app/faq/casting-issues-with-chromecast/)); its registered receiver and transcoding features are separate from this fork's default Google receiver.
 
 Implementation references: [Google Cast sender integration](https://developers.google.com/cast/docs/android_sender/integrate), [supported media](https://developers.google.com/cast/docs/media), [SessionManager](https://developers.google.com/android/reference/com/google/android/gms/cast/framework/SessionManager), [UAMP player switching](https://github.com/android/uamp/blob/main/common/src/main/java/com/example/android/uamp/media/MusicService.kt), and [storage-cast local HTTP serving](https://github.com/ak800i/storage-cast).
 

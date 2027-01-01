@@ -764,7 +764,7 @@
     <string name="cast_sort_ascending">Name (A–Z)</string>
     <string name="cast_sort_descending">Name (Z–A)</string>
     <string name="cast_info">About playback devices</string>
-    <string name="cast_info_text">Choose a device to move playback to it. Local device returns playback to this phone. Use the gear to configure volume steps. Hidden devices can be shown again with Show hidden devices. Cast devices must be reachable on the same network.</string>
+    <string name="cast_info_text">Choose a device to move playback to it. TVs show the video, speakers play the sound. Local device returns playback to this phone. Use the gear to configure volume steps. Hidden devices can be shown again with Show hidden devices. Cast devices must be reachable on the same network.</string>
     <string name="cast_volume_steps">Volume steps: %1$s</string>
     <string name="cast_volume_steps_hint">Amount changed by each volume-button press. Phone volume is limited to the steps supported by Android.</string>
     <string name="cast_select">Select</string>

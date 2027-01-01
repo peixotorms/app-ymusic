@@ -36,6 +36,7 @@ fun PlaybackState.isEnded(): Boolean = (this as? PlaybackState.Prepared)?.ended 
  *  report [VideoQualityState.AUDIO_ONLY] as the actual quality when it has none). */
 fun showsVideo(config: PlaybackConfig, quality: VideoQualityState): Boolean =
     !config.audioOnly &&
+        !quality.onOtherScreen &&
         quality.hasVideo != false &&
         quality.preferredQuality != VideoQualityState.AUDIO_ONLY &&
         quality.actualQuality != VideoQualityState.AUDIO_ONLY
@@ -64,6 +65,8 @@ enum class ScaleMode { COVER, FILL, CONTAIN }
 data class PlaybackConfig(
     val preferVideoQuality: Pair<String, Long> = VideoQualityState.AUTO to 0L,
     val audioOnly: Boolean = true,
+    /** [audioOnly]'s counterpart for a picture on another device, where this screen's mode and state don't count. */
+    val castAudioOnly: Boolean = false,
     val audioBufferAheadSeconds: Int = 120,
     val captionVisible: Boolean = false,
     val volume: Float = 1f,
